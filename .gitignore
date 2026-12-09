@@ -24,3 +24,6 @@ AGENTS.md
 
 # Prisma Client gerado (npm install / prisma generate)
 lib/generated/
+
+# Prova do Canva: ids de selos enviados (não é segredo, mas é por conta)
+scripts/prova-canva/.selos-cache.json

@@ -17,7 +17,8 @@
     "test:banco": "vitest run --config vitest.banco.config.mts",
     "testar:completo": "npm run testar && npm run test:banco",
     "db:migrar": "prisma migrate dev",
-    "db:aplicar": "prisma migrate deploy"
+    "db:aplicar": "prisma migrate deploy",
+    "prova:canva": "node --no-warnings scripts/prova-canva/index.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
