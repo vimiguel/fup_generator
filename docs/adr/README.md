@@ -1,0 +1,17 @@
+# Decisões (ADR)
+
+> Uma decisão por arquivo: Status · Contexto · Decisão · Consequências.
+> Decisões nascem no Notion e chegam aqui por `/sincronizar` quando aprovadas. "Proposta" fica só no Notion.
+
+| ID | Decisão | Status |
+|---|---|---|
+| [D1](D1-stack-da-aplicacao.md) | Stack da aplicação | Aprovada |
+| [D2](D2-integracoes-isoladas-em-modulos.md) | Integrações isoladas em módulos (Notion, Anthropic, Canva) | Aprovada |
+| [D3](D3-papel-do-llm.md) | Papel do LLM: só redige, a aplicação copia os dados | Aprovada |
+| [D4](D4-escopo-de-leitura-do-notion.md) | Escopo de leitura do Notion no MVP | Aprovada |
+| [D5](D5-cabecalho-do-report-lido-do-notion.md) | Cabeçalho do report lido do Notion | Aprovada |
+| [D6](D6-periodo-coberto-por-uma-analise.md) | Período coberto por uma análise | Aprovada |
+| [D7](D7-modelo-de-dados-do-mvp.md) | Modelo de dados do MVP: Projeto, Ciclo de FUP e Análise | Aprovada |
+| [D8](D8-protecao-minima-de-acesso.md) | Proteção mínima de acesso no MVP | Aprovada |
+| [D9](D9-ambientes-producao-e-preview.md) | Ambientes: produção e preview por PR | Aprovada |
+| [D10](D10-canva-via-app-proprio.md) | Canva via app próprio no Canva Developers (prova de conceito na Sprint 00) | Aprovada |

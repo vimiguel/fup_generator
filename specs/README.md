@@ -1,0 +1,19 @@
+# Specs
+
+Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven Development).
+
+## Ciclo de vida
+0. **Feature:** nasce no Notion (banco Features, `FTE-NNN-Nome`) e é refinada até "Pronta para Spec".
+1. **Escrever:** `/spec FTE-NNN` quebra a feature em `SPEC-NNN-slug.md` (`rascunho`) e cria as linhas no banco Specs.
+2. **Aprovar:** o PMO responde a seção 9 e roda `/aprovar SPEC-NNN` (`aprovada`).
+3. **Implementar:** `/implementar SPEC-NNN` (`implementada`). Última spec da feature → feature "Implementada".
+4. **Fechar a sprint:** `/fechar-sprint N`. Spec não feita vira `descartada` (motivo na spec).
+
+## Regras
+- Uma spec cabe em ~1 página. Se não couber, divida.
+- Toda spec cita as RN e D que usa. Regra nova nasce na seção 3 como proposta e vai para o Notion antes da aprovação.
+- Critérios de aceite são testáveis; os marcados com `[auto]` viram checagem automática.
+
+## Índice
+| Spec | Título | Feature | Sprint | Status |
+|---|---|---|---|---|

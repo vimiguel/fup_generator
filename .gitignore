@@ -1,0 +1,17 @@
+# Segredos
+.env
+.env.local
+.env.*.local
+
+# Dependências e build
+node_modules/
+.next/
+dist/
+build/
+*.tsbuildinfo
+
+# Sistema
+.DS_Store
+
+# Claude: preferências locais de cada máquina
+.claude/settings.local.json
