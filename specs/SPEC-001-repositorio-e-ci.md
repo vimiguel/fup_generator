@@ -1,6 +1,6 @@
 # SPEC-001: Repositório, projeto Next.js e CI
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** N/A (infraestrutura, exceção do CLAUDE.md com ok do PMO)
 **Sprint:** 00
 **Depende de:** N/A
@@ -36,8 +36,8 @@ Como PMO (dono do produto), quero um repositório com projeto Next.js e testes a
 
 ## 6. Critérios de aceite
 - [x] Dado o repositório clonado, quando rodo `npm install && npm run dev`, então vejo "olá mundo" em localhost.
-- [ ] Dado um push em qualquer branch, quando o Actions termina, então o job `testar` aparece verde.
-- [ ] Dado um teste propositalmente quebrado em um PR, quando o Actions roda, então o job fica vermelho e o merge é bloqueado.
+- [x] Dado um push em qualquer branch, quando o Actions termina, então o job `testar` aparece verde.
+- [x] Dado um teste propositalmente quebrado em um PR, quando o Actions roda, então o job fica vermelho e o merge é bloqueado.
 - [x] Dado `git push origin main` local, quando executo, então o push é recusado.
 - [x] [auto] Dado o comando `npm run testar`, quando executo, então ao menos um teste unitário roda e passa.
 
