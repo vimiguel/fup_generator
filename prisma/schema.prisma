@@ -1,0 +1,76 @@
+// Espelha docs/entidades.md (D7). Nomes em português e snake_case (SPEC-003).
+// Conexão: definida em prisma.config.ts (migrações) e lib/db.ts (aplicação).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StatusCiclo {
+  aberto
+  finalizado
+
+  @@map("status_ciclo")
+}
+
+enum StatusAnalise {
+  rascunho
+  aprovada
+  descartada
+
+  @@map("status_analise")
+}
+
+model Projeto {
+  id                   String    @id @default(uuid()) @db.Uuid
+  nome                 String
+  descricao            String
+  analista_responsavel String
+  notion_page_id       String
+  stakeholders_db_id   String
+  roadmap_db_id        String
+  criado_em            DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em        DateTime  @updatedAt @db.Timestamptz(6)
+  analises             Analise[]
+
+  @@map("projeto")
+}
+
+model CicloFUP {
+  id              String      @id @default(uuid()) @db.Uuid
+  data_referencia DateTime    @db.Date
+  status          StatusCiclo @default(aberto)
+  canva_link      String?
+  criado_em       DateTime    @default(now()) @db.Timestamptz(6)
+  finalizado_em   DateTime?   @db.Timestamptz(6)
+  analises        Analise[]
+
+  @@map("ciclo_fup")
+}
+
+model Analise {
+  id             String        @id @default(uuid()) @db.Uuid
+  projeto_id     String        @db.Uuid
+  ciclo_fup_id   String        @db.Uuid
+  periodo_inicio DateTime      @db.Date // RN03 (D6)
+  periodo_fim    DateTime      @db.Date
+  conteudo       Json          @db.JsonB
+  versao_formato Int           @default(1)
+  status         StatusAnalise @default(rascunho)
+  criado_em      DateTime      @default(now()) @db.Timestamptz(6)
+  aprovada_em    DateTime?     @db.Timestamptz(6)
+
+  // Sem cascata: projeto ou ciclo com análises não pode ser apagado (SPEC-003).
+  projeto   Projeto  @relation(fields: [projeto_id], references: [id], onDelete: Restrict)
+  ciclo_fup CicloFUP @relation(fields: [ciclo_fup_id], references: [id], onDelete: Restrict)
+
+  // "No mesmo Ciclo, cada Projeto tem no máximo uma Análise aprovada" (D7):
+  // índice único parcial criado em SQL na migração inicial.
+  @@index([projeto_id])
+  @@index([ciclo_fup_id])
+  @@map("analise")
+}

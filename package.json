@@ -7,14 +7,21 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint .",
     "tipos": "tsc --noEmit",
     "test": "vitest run",
-    "testar": "npm run lint && npm run tipos && npm run test"
+    "testar": "npm run lint && npm run tipos && npm run test",
+    "postinstall": "prisma generate",
+    "test:banco": "vitest run --config vitest.banco.config.mts",
+    "testar:completo": "npm run testar && npm run test:banco",
+    "db:migrar": "prisma migrate dev",
+    "db:aplicar": "prisma migrate deploy"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -25,6 +32,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
+    "prisma": "^7.10.1",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

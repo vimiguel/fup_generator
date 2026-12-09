@@ -1,6 +1,6 @@
 # SPEC-003: Banco de dados (Neon + Prisma) com entidades do MVP
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** N/A (infraestrutura, exceção do CLAUDE.md com ok do PMO)
 **Sprint:** 00
 **Depende de:** SPEC-001
@@ -42,11 +42,11 @@ Como PMO, quero o banco criado com as tabelas Projeto, Ciclo de FUP e Análise e
 - Exclusão: Análise não é apagada em cascata ao apagar Projeto (bloquear exclusão de Projeto com análises).
 
 ## 6. Critérios de aceite
-- [ ] Dado o Neon, quando listo as branches, então existem `production` e `development`.
-- [ ] Dado o schema, quando comparo com `docs/entidades.md`, então todos os campos e relacionamentos batem.
-- [ ] Dado um banco vazio, quando rodo a migração, então as 3 tabelas são criadas sem erro (nas duas branches).
-- [ ] Dada a aplicação rodando localmente contra a branch `development`, quando abro a página inicial, então vejo o dado lido do banco.
-- [ ] [auto] Dado que `DATABASE_URL` não existe, quando o módulo `lib/db` é carregado, então ele falha com mensagem clara.
+- [x] Dado o Neon, quando listo as branches, então existem `production` e `development`.
+- [x] Dado o schema, quando comparo com `docs/entidades.md`, então todos os campos e relacionamentos batem.
+- [x] Dado um banco vazio, quando rodo a migração, então as 3 tabelas são criadas sem erro (nas duas branches).
+- [x] Dada a aplicação rodando localmente contra a branch `development`, quando abro a página inicial, então vejo o dado lido do banco.
+- [x] [auto] Dado que `DATABASE_URL` não existe, quando o módulo `lib/db` é carregado, então ele falha com mensagem clara.
 
 ## 7. Requisitos não funcionais
 - Conexão "pooled" para a aplicação e "direta" para migrações (exigência do Neon com Prisma).
