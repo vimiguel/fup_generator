@@ -1,6 +1,6 @@
 # SPEC-004: Proteção por senha única
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** N/A (infraestrutura, exceção do CLAUDE.md com ok do PMO)
 **Sprint:** 00
 **Depende de:** SPEC-001, SPEC-002
@@ -37,8 +37,8 @@ Como PMO, quero que todas as telas e rotas exijam uma senha única, para que dad
 - [x] [auto] Dada uma requisição sem cookie, quando acesso `/`, então sou redirecionado para `/entrar`.
 - [x] [auto] Dada uma requisição sem cookie, quando chamo `/api/*`, então recebo 401.
 - [x] [auto] Dado um cookie adulterado, quando acesso `/`, então sou redirecionado para `/entrar`.
-- [ ] Dada a senha correta, quando entro, então acesso a página inicial e continuo logado ao reabrir o navegador.
-- [ ] Dado o preview de um PR, quando acesso, então a senha também é exigida.
+- [x] Dada a senha correta, quando entro, então acesso a página inicial e continuo logado ao reabrir o navegador.
+- [x] Dado o preview de um PR, quando acesso, então a senha também é exigida.
 
 ## 7. Requisitos não funcionais
 - Comparação da senha em tempo constante; senha nunca aparece em log nem na URL.
