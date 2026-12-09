@@ -9,6 +9,9 @@ export default async function Home() {
     <main>
       <h1>Gerador de report executivo</h1>
       <p>Projetos cadastrados: {total}</p>
+      <form method="post" action="/sair">
+        <button type="submit">Sair</button>
+      </form>
     </main>
   );
 }

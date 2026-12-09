@@ -1,6 +1,6 @@
 # SPEC-004: Proteção por senha única
 
-**Status:** rascunho
+**Status:** aprovada
 **Feature:** N/A (infraestrutura, exceção do CLAUDE.md com ok do PMO)
 **Sprint:** 00
 **Depende de:** SPEC-001, SPEC-002
@@ -13,15 +13,16 @@ Como PMO, quero que todas as telas e rotas exijam uma senha única, para que dad
 **Inclui:**
 - Tela `/entrar` com um campo de senha.
 - Verificação central (middleware) cobrindo todas as páginas e rotas de API, em produção e preview.
-- Sessão por cookie assinado (`httpOnly`, `secure`, `sameSite=lax`), validade de 7 dias.
+- Sessão por cookie assinado com chave derivada de `APP_PASSWORD` (sem `SESSION_SECRET` no MVP), `httpOnly`, `secure`, `sameSite=lax`, validade de 7 dias.
 - Botão/rota "sair".
+- Senhas diferentes em produção e preview: `APP_PASSWORD` cadastrada por ambiente na Vercel, para compartilhar um preview sem expor produção.
 
 **Não inclui:**
 - Usuários, perfis, recuperação de senha (v1).
 
 ## 3. Regras de negócio
 - D8: senha em variável de ambiente (`APP_PASSWORD`); solução descartável na v1.
-- Trocar `APP_PASSWORD` ou `SESSION_SECRET` derruba todas as sessões.
+- Trocar `APP_PASSWORD` derruba todas as sessões.
 
 ## 4. Fluxo esperado
 1. Usuário abre qualquer URL do app sem sessão → vai para `/entrar`.
@@ -33,9 +34,9 @@ Como PMO, quero que todas as telas e rotas exijam uma senha única, para que dad
 - N/A (nada gravado no banco).
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dada uma requisição sem cookie, quando acesso `/`, então sou redirecionado para `/entrar`.
-- [ ] [auto] Dada uma requisição sem cookie, quando chamo `/api/*`, então recebo 401.
-- [ ] [auto] Dado um cookie adulterado, quando acesso `/`, então sou redirecionado para `/entrar`.
+- [x] [auto] Dada uma requisição sem cookie, quando acesso `/`, então sou redirecionado para `/entrar`.
+- [x] [auto] Dada uma requisição sem cookie, quando chamo `/api/*`, então recebo 401.
+- [x] [auto] Dado um cookie adulterado, quando acesso `/`, então sou redirecionado para `/entrar`.
 - [ ] Dada a senha correta, quando entro, então acesso a página inicial e continuo logado ao reabrir o navegador.
 - [ ] Dado o preview de um PR, quando acesso, então a senha também é exigida.
 
@@ -46,8 +47,13 @@ Como PMO, quero que todas as telas e rotas exijam uma senha única, para que dad
 ## 8. Casos de borda
 - `APP_PASSWORD` não definida: o app **bloqueia tudo** (falha fechada), nunca libera.
 - Tentativas repetidas: aceito no MVP sem limite; registrar como risco (força bruta) para a v1.
+- Chave da sessão derivada da senha (decisão do PMO): risco aceito no MVP; separar em `SESSION_SECRET` na v1.
 - Arquivos estáticos (`/_next`, favicon) ficam fora da verificação.
 
 ## 9. Perguntas em aberto
+N/A
+
+_Registro:_
 - Mesma senha em produção e preview? Recomendação: senhas diferentes, para poder compartilhar um preview sem expor produção.
 Resposta: podem ser senhas diferentesm eu salvo
+Resolvido: seção 2.
