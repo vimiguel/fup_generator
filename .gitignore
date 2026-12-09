@@ -15,3 +15,9 @@ build/
 
 # Claude: preferências locais de cada máquina
 .claude/settings.local.json
+
+# Next.js
+next-env.d.ts
+
+# Gerado pelo next dev (regras de agente do Next.js); a governança fica no CLAUDE.md
+AGENTS.md
