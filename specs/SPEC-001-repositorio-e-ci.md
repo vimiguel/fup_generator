@@ -1,6 +1,6 @@
 # SPEC-001: Repositório, projeto Next.js e CI
 
-**Status:** rascunho
+**Status:** aprovada
 **Feature:** N/A (infraestrutura, exceção do CLAUDE.md com ok do PMO)
 **Sprint:** 00
 **Depende de:** N/A
@@ -15,7 +15,7 @@ Como PMO (dono do produto), quero um repositório com projeto Next.js e testes a
 - Projeto Next.js + TypeScript (App Router) com uma página "olá mundo".
 - Comando `testar` (`npm run testar`) = lint + tipos + testes unitários sem banco (Vitest), conforme CLAUDE.md.
 - GitHub Actions rodando `testar` em todo push e todo PR.
-- Trava contra push direto na `main`: hook local já instalado (`.git/hooks/pre-push`); falta a proteção no GitHub (ver Perguntas em aberto).
+- Trava contra push direto na `main`: hook local (feito, `.git/hooks/pre-push`) + proteção de branch no GitHub (repositório público), exigindo PR e o job `testar` verde.
 - `.env.example` com as variáveis previstas (sem valores) e `.env*` no `.gitignore`.
 - Seções "Stack" e "Comandos técnicos" do CLAUDE.md preenchidas (D1).
 
@@ -39,7 +39,7 @@ Como PMO (dono do produto), quero um repositório com projeto Next.js e testes a
 - [ ] Dado um push em qualquer branch, quando o Actions termina, então o job `testar` aparece verde.
 - [ ] Dado um teste propositalmente quebrado em um PR, quando o Actions roda, então o job fica vermelho e o merge é bloqueado.
 - [ ] Dado `git push origin main` local, quando executo, então o push é recusado.
-- [ ] [auto] Existe ao menos um teste unitário trivial rodando no `testar`.
+- [ ] [auto] Dado o comando `npm run testar`, quando executo, então ao menos um teste unitário roda e passa.
 
 ## 7. Requisitos não funcionais
 - `testar` roda em menos de 2 min no Actions e **não depende de banco nem de internet** (testes que tocam serviços externos ficam fora do CI).
@@ -49,5 +49,9 @@ Como PMO (dono do produto), quero um repositório com projeto Next.js e testes a
 - Push com `.env` acidental: `.gitignore` impede; se vazar, a chave é rotacionada (não basta apagar o commit).
 
 ## 9. Perguntas em aberto
+N/A
+
+_Registro:_
 - O repositório é **privado** e sua conta GitHub é **Free**? Se sim, a proteção de branch do GitHub não está disponível; a trava será um hook local `pre-push` (protege só a sua máquina) + regra "PR obrigatório" quando/se houver GitHub Pro. Confirmar.
 Resposta: o projeto nao é privado e minha conta é free
+Resolvido: repositório público, proteção de branch do GitHub disponível no Free.
