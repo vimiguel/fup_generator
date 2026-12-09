@@ -1,0 +1,32 @@
+{
+  "cabecalho": {
+    "projeto": "Portal do Cliente (fictício)",
+    "atualizado_em": "09/12/2026",
+    "analista": "Ana Exemplo",
+    "krs": ["KR1: Reduzir em 30% o tempo de atendimento do portal"],
+    "foco": "Autoatendimento completo para segunda via e renegociação.",
+    "prioridades": ["Estabilizar o novo login", "Lançar a renegociação online"],
+    "stakeholders": [
+      { "papel": "Patrocinador", "nome": "Bruno Fictício" },
+      { "papel": "Gerente de produto", "nome": "Carla Modelo" }
+    ],
+    "meses": ["Outubro", "Novembro", "Dezembro"]
+  },
+  "entregas": [
+    { "entrega": "Novo login com verificação em duas etapas", "prioridade": "Alta", "status": "Entregue", "prazo": "15/10/2026", "replanejamento": "", "data_entrega": "14/10/2026" },
+    { "entrega": "Segunda via em PDF", "prioridade": "Alta", "status": "Em andamento", "prazo": "30/11/2026", "replanejamento": "12/12/2026", "data_entrega": "" },
+    { "entrega": "Renegociação online", "prioridade": "Média", "status": "Em andamento", "prazo": "20/12/2026", "replanejamento": "", "data_entrega": "" },
+    { "entrega": "Pesquisa de satisfação no portal", "prioridade": "Baixa", "status": "Backlog", "prazo": "", "replanejamento": "", "data_entrega": "" }
+  ],
+  "destaques": [
+    { "titulo": "Novo login no ar", "descricao": "100% dos acessos migrados sem incidentes; chamados de senha caíram 40% em 30 dias." },
+    { "titulo": "Segunda via em PDF", "descricao": "Piloto com 10% da base; conclusão replanejada para 12/12 por ajuste no layout fiscal." }
+  ],
+  "outras_entregas": ["Ajustes de acessibilidade na página inicial", "Atualização da central de ajuda"],
+  "proximos_passos": [
+    { "titulo": "Segunda via", "descricao": "Liberar para 100% da base após validação fiscal." },
+    { "titulo": "Renegociação", "descricao": "Concluir testes com o time de cobrança e abrir piloto." }
+  ],
+  "backlog": ["Pesquisa de satisfação no portal", "Notificações por WhatsApp"],
+  "links": [{ "titulo": "Painel do projeto (exemplo)", "url": "https://exemplo.com/painel" }]
+}
