@@ -1,6 +1,6 @@
 # SPEC-002: Deploy na Vercel (produção + preview por PR)
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** N/A (infraestrutura, exceção do CLAUDE.md com ok do PMO)
 **Sprint:** 00
 **Depende de:** SPEC-001, SPEC-003
@@ -32,10 +32,10 @@ Como PMO, quero que cada PR gere um link de preview e cada merge na `main` publi
 - N/A (variáveis: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `APP_PASSWORD`, `SESSION_SECRET`; Canva e Anthropic entram quando forem usados no app).
 
 ## 6. Critérios de aceite
-- [ ] Dado um PR aberto, quando o build termina, então há um link de preview funcionando.
-- [ ] Dado um merge na `main`, quando o build termina, então a URL de produção mostra a nova versão.
-- [ ] Dado o painel da Vercel, quando confiro as variáveis, então `DATABASE_URL` de Preview aponta para a branch `development` do Neon e a de Production para `production`.
-- [ ] Dado o repositório, quando busco por valores de variáveis, então nenhum aparece (só nomes no `.env.example`).
+- [x] Dado um PR aberto, quando o build termina, então há um link de preview funcionando.
+- [x] Dado um merge na `main`, quando o build termina, então a URL de produção mostra a nova versão.
+- [x] Dado o painel da Vercel, quando confiro as variáveis, então `DATABASE_URL` de Preview aponta para a branch `development` do Neon e a de Production para `production`.
+- [x] Dado o repositório, quando busco por valores de variáveis, então nenhum aparece (só nomes no `.env.example`).
 
 ## 7. Requisitos não funcionais
 - Custo zero no MVP: plano Hobby da Vercel (D11).
