@@ -15,3 +15,4 @@
 | [D8](D8-protecao-minima-de-acesso.md) | Proteção mínima de acesso no MVP | Aprovada |
 | [D9](D9-ambientes-producao-e-preview.md) | Ambientes: produção e preview por PR | Aprovada |
 | [D10](D10-canva-via-app-proprio.md) | Canva via app próprio no Canva Developers (prova de conceito na Sprint 00) | Aprovada |
+| [D11](D11-plano-hobby-da-vercel-no-mvp.md) | Plano Hobby da Vercel no MVP | Aprovada |

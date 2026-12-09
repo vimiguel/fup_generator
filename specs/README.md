@@ -18,7 +18,7 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | Spec | Título | Feature | Sprint | Status |
 |---|---|---|---|---|
 | SPEC-001 | Repositório, projeto Next.js e CI | N/A (infra) | 00 | implementada |
-| SPEC-002 | Deploy na Vercel (produção + preview por PR) | N/A (infra) | 00 | rascunho |
-| SPEC-003 | Banco de dados (Neon + Prisma) com entidades do MVP | N/A (infra) | 00 | rascunho |
+| SPEC-002 | Deploy na Vercel (produção + preview por PR) | N/A (infra) | 00 | aprovada |
+| SPEC-003 | Banco de dados (Neon + Prisma) com entidades do MVP | N/A (infra) | 00 | implementada |
 | SPEC-004 | Proteção por senha única | N/A (infra) | 00 | rascunho |
 | SPEC-005 | Prova de conceito do Canva | N/A (infra) | 00 | rascunho |

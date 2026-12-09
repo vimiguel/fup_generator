@@ -59,7 +59,9 @@ Quem opera é PMO, não desenvolvedor: explique decisões em linguagem de negóc
 - `testar`: verificação rápida (lint + tipos + checagens sem banco). Roda a cada spec.
 - `testar:completo`: inclui checagens com banco. Roda quando a spec mexe em dados.
 - `npm run testar`: lint (ESLint) + tipos (`tsc`) + testes unitários (Vitest). Sem banco e sem internet. Roda no GitHub Actions a cada push e PR.
-- `testar:completo`: ainda não existe; nasce com o banco (SPEC-003).
+- `npm run testar:completo`: `testar` + checagens com banco (`*.banco.test.ts`) contra a branch `development` do Neon (lê `.env.local`).
+- `npm run db:migrar -- --name <nome>`: cria e aplica migração na branch `development` (Prisma). Confira se o SQL gerado não apaga o índice `analise_uma_aprovada_por_projeto_ciclo` (SQL manual, o Prisma não o conhece).
+- `npm run db:aplicar`: aplica migrações pendentes no banco de `DATABASE_URL_UNPOOLED`. Produção: roda no `build` da Vercel.
 - `npm run dev` (localhost:3000) · `npm run build` · `npm run lint` · `npm run tipos` · `npm test`.
 
 ## Variáveis de ambiente

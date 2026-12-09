@@ -1,6 +1,6 @@
 # SPEC-002: Deploy na Vercel (produção + preview por PR)
 
-**Status:** rascunho
+**Status:** aprovada
 **Feature:** N/A (infraestrutura, exceção do CLAUDE.md com ok do PMO)
 **Sprint:** 00
 **Depende de:** SPEC-001, SPEC-003

@@ -21,3 +21,6 @@ next-env.d.ts
 
 # Gerado pelo next dev (regras de agente do Next.js); a governança fica no CLAUDE.md
 AGENTS.md
+
+# Prisma Client gerado (npm install / prisma generate)
+lib/generated/
