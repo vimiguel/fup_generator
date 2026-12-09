@@ -35,11 +35,11 @@ Como PMO (dono do produto), quero um repositório com projeto Next.js e testes a
 - N/A.
 
 ## 6. Critérios de aceite
-- [ ] Dado o repositório clonado, quando rodo `npm install && npm run dev`, então vejo "olá mundo" em localhost.
+- [x] Dado o repositório clonado, quando rodo `npm install && npm run dev`, então vejo "olá mundo" em localhost.
 - [ ] Dado um push em qualquer branch, quando o Actions termina, então o job `testar` aparece verde.
 - [ ] Dado um teste propositalmente quebrado em um PR, quando o Actions roda, então o job fica vermelho e o merge é bloqueado.
-- [ ] Dado `git push origin main` local, quando executo, então o push é recusado.
-- [ ] [auto] Dado o comando `npm run testar`, quando executo, então ao menos um teste unitário roda e passa.
+- [x] Dado `git push origin main` local, quando executo, então o push é recusado.
+- [x] [auto] Dado o comando `npm run testar`, quando executo, então ao menos um teste unitário roda e passa.
 
 ## 7. Requisitos não funcionais
 - `testar` roda em menos de 2 min no Actions e **não depende de banco nem de internet** (testes que tocam serviços externos ficam fora do CI).

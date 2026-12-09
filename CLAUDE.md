@@ -50,14 +50,17 @@ Quem opera é PMO, não desenvolvedor: explique decisões em linguagem de negóc
 
 ## Stack
 <!-- Preencher na Sprint 0, a partir da ADR de stack aprovada no Notion. Ex.: -->
-- {{framework, banco, ORM, hospedagem}}
+- Next.js 16 (TypeScript, App Router) · Postgres no Neon · Prisma · Vercel · GitHub Actions · SDK da Anthropic (D1).
+- Node 22 LTS (`.nvmrc` e `engines`). Testes unitários com Vitest.
 - Proibido: recurso exclusivo de uma hospedagem. Configuração só por variáveis de ambiente.
 
 ## Comandos técnicos
 <!-- Preencher na Sprint 0. Os comandos /implementar e /aprovar usam estes nomes. -->
 - `testar`: verificação rápida (lint + tipos + checagens sem banco). Roda a cada spec.
 - `testar:completo`: inclui checagens com banco. Roda quando a spec mexe em dados.
-- {{dev, build, migrate...}}
+- `npm run testar`: lint (ESLint) + tipos (`tsc`) + testes unitários (Vitest). Sem banco e sem internet. Roda no GitHub Actions a cada push e PR.
+- `testar:completo`: ainda não existe; nasce com o banco (SPEC-003).
+- `npm run dev` (localhost:3000) · `npm run build` · `npm run lint` · `npm run tipos` · `npm test`.
 
 ## Variáveis de ambiente
 - Ficam em `.env.local` (fora do git). Modelo em `.env.example`, sem valores.
