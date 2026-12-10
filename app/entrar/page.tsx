@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Botao, Campo, MensagemErro } from "@/components/ui";
 import { entrar } from "./acoes";
 
-export const metadata: Metadata = { title: "Entrar · Gerador de report executivo" };
+export const metadata: Metadata = { title: "Entrar · FUP generator" };
 
+// Tela de entrada (D8, SPEC-004) no padrão visual da SPEC-010, sem o menu.
 export default async function Entrar({
   searchParams,
 }: {
@@ -10,29 +12,23 @@ export default async function Entrar({
 }) {
   const { erro, de } = await searchParams;
   return (
-    <main style={{ maxWidth: 360, margin: "15vh auto", padding: "0 16px", fontFamily: "system-ui, sans-serif" }}>
-      <h1 style={{ fontSize: 22 }}>Gerador de report executivo</h1>
-      <form action={entrar} style={{ display: "grid", gap: 12 }}>
+    <main className="entrada">
+      <form action={entrar} className="cartao">
+        <h1>FUP generator</h1>
         <input type="hidden" name="de" value={de ?? "/"} />
-        <label style={{ display: "grid", gap: 6 }}>
-          Senha
+        <Campo id="senha" rotulo="Senha">
           <input
+            id="senha"
             type="password"
             name="senha"
             required
             autoFocus
             autoComplete="current-password"
-            style={{ fontSize: 16, padding: "10px 12px" }}
+            aria-invalid={erro ? true : undefined}
           />
-        </label>
-        {erro && (
-          <p role="alert" style={{ color: "#b42318", margin: 0 }}>
-            Senha incorreta
-          </p>
-        )}
-        <button type="submit" style={{ fontSize: 16, padding: "10px 12px" }}>
-          Entrar
-        </button>
+        </Campo>
+        {erro && <MensagemErro>Senha incorreta</MensagemErro>}
+        <Botao type="submit">Entrar</Botao>
       </form>
     </main>
   );

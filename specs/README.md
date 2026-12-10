@@ -26,3 +26,5 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-007 | Cadastrar e listar projetos | FTE-001 | 01 | implementada |
 | SPEC-008 | Editar projeto | FTE-001 | 01 | implementada |
 | SPEC-009 | Excluir projeto | FTE-001 | 01 | implementada |
+| SPEC-010 | Padrão visual e estrutura de telas | FTE-002 | 02 | implementada |
+| SPEC-011 | Cadastro de projeto no novo padrão | FTE-002 | 02 | implementada |

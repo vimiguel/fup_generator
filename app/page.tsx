@@ -1,21 +1,6 @@
-import Link from "next/link";
-import { contarProjetos } from "@/lib/db";
+import { redirect } from "next/navigation";
 
-// Lê do banco a cada acesso.
-export const dynamic = "force-dynamic";
-
-export default async function Home() {
-  const total = await contarProjetos();
-  return (
-    <main>
-      <h1>Gerador de report executivo</h1>
-      <p>Projetos cadastrados: {total}</p>
-      <p>
-        <Link href="/projetos">Projetos</Link>
-      </p>
-      <form method="post" action="/sair">
-        <button type="submit">Sair</button>
-      </form>
-    </main>
-  );
+// Página inicial abre direto em Projetos até existir a tela de Ciclos (SPEC-010).
+export default function Inicio() {
+  redirect("/projetos");
 }
