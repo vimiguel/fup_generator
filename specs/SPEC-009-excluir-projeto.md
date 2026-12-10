@@ -41,7 +41,7 @@ Como analista, quero excluir um projeto que não acompanho mais, para manter a l
 - [x] [auto] (banco) Dado um projeto sem análises, quando excluído, então ele some do banco.
 - [x] [auto] (banco) Dado um projeto com análises, quando excluído, então o projeto e todas as suas análises somem, e as análises de outros projetos continuam.
 - [x] [auto] (banco) Dado um projeto com análises, quando a exclusão falha no meio, então nada é apagado.
-- [ ] Dado a confirmação aberta, quando cancelo, então o projeto continua na lista.
+- [x] Dado a confirmação aberta, quando cancelo, então o projeto continua na lista.
 
 ## 7. Requisitos não funcionais
 - Ação destrutiva sempre com confirmação explícita.
