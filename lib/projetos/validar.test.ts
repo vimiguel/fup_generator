@@ -1,12 +1,14 @@
 // Critérios [auto] da SPEC-007 que não dependem do banco.
 import { describe, expect, it } from "vitest";
-import { ERRO_CAMPO_OBRIGATORIO, ERRO_NAO_E_NOTION } from "../notion/extrair-id.ts";
+import { ERRO_CAMPO_OBRIGATORIO, ERRO_NAO_E_NOTION, extrairIdNotion } from "../notion/extrair-id.ts";
 import {
   ERRO_LINKS_IGUAIS,
   LIMITE_DESCRICAO,
   LIMITE_NOME,
   lerFormulario,
+  linkNotion,
   validarProjeto,
+  valoresDoProjeto,
   type ValoresFormulario,
 } from "./validar.ts";
 
@@ -76,5 +78,18 @@ describe("validarProjeto (SPEC-007)", () => {
     f.set("nome", "  PIX  ");
     expect(lerFormulario(f).nome).toBe("PIX");
     expect(lerFormulario(f).descricao).toBe("");
+  });
+});
+
+describe("valores para edição (SPEC-008)", () => {
+  it("o link montado a partir do ID devolve o mesmo ID", () => {
+    const id = "efcb4fdf253e82bbb2a6810c720c79c4";
+    expect(extrairIdNotion(linkNotion(id))).toEqual({ ok: true, id });
+  });
+
+  it("o formulário preenchido com o projeto salvo passa na validação sem mudanças", () => {
+    const r = validarProjeto(valido());
+    if (!r.ok) throw new Error("exemplo inválido");
+    expect(validarProjeto(valoresDoProjeto(r.dados))).toEqual(r);
   });
 });

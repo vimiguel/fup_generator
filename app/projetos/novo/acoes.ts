@@ -2,9 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { cadastrarProjeto } from "@/lib/projetos/cadastrar";
-import { lerFormulario, type ErrosFormulario, type ValoresFormulario } from "@/lib/projetos/validar";
-
-export type EstadoFormulario = { valores: ValoresFormulario; erros: ErrosFormulario; tentativa: number };
+import { lerFormulario, type EstadoFormulario } from "@/lib/projetos/validar";
 
 // Salva o novo Projeto (SPEC-007). Com erro, devolve o que foi digitado para o formulário (RN07).
 export async function salvarProjeto(estado: EstadoFormulario, formulario: FormData): Promise<EstadoFormulario> {

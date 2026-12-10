@@ -14,6 +14,9 @@ export type CampoFormulario =
 export type ValoresFormulario = Record<CampoFormulario, string>;
 export type ErrosFormulario = Partial<Record<CampoFormulario | "geral", string>>;
 
+/** Estado do formulário entre tentativas de salvar (SPEC-007, SPEC-008). */
+export type EstadoFormulario = { valores: ValoresFormulario; erros: ErrosFormulario; tentativa: number };
+
 export type ResultadoValidacao = { ok: true; dados: DadosProjeto } | { ok: false; erros: ErrosFormulario };
 
 // RN10: limites de tamanho.
@@ -27,6 +30,23 @@ const LINKS: { campo: CampoFormulario; destino: "notion_page_id" | "stakeholders
   { campo: "link_stakeholders", destino: "stakeholders_db_id" },
   { campo: "link_roadmap", destino: "roadmap_db_id" },
 ];
+
+/** Link montado a partir do ID guardado, pois o link original não é guardado (RN04, SPEC-008). */
+export function linkNotion(id: string): string {
+  return `https://app.notion.com/p/${id}`;
+}
+
+/** Valores do formulário de edição a partir do Projeto salvo (SPEC-008). */
+export function valoresDoProjeto(projeto: DadosProjeto): ValoresFormulario {
+  return {
+    nome: projeto.nome,
+    descricao: projeto.descricao,
+    analista_responsavel: projeto.analista_responsavel,
+    link_pagina: linkNotion(projeto.notion_page_id),
+    link_stakeholders: linkNotion(projeto.stakeholders_db_id),
+    link_roadmap: linkNotion(projeto.roadmap_db_id),
+  };
+}
 
 /** Lê os seis campos de um FormData, sem espaços nas pontas. */
 export function lerFormulario(formulario: FormData): ValoresFormulario {
