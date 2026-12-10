@@ -44,7 +44,7 @@ Como analista, quero editar um projeto, inclusive trocar os links do Notion na v
 - [x] [auto] Dado um projeto, quando salvo sem mudar nada, então ele continua igual e não há erro de duplicidade com ele mesmo.
 - [x] [auto] Dado o link de página de outro projeto já cadastrado, quando salvo, então nada é gravado e a mensagem cita o projeto que já usa a página.
 - [x] [auto] Dado o link montado `https://app.notion.com/p/<id>`, quando a SPEC-006 extrai o ID, então o ID é o mesmo do banco.
-- [ ] Dado um campo esvaziado ou link inválido, quando salvo, então nada é gravado e a mensagem aponta o campo.
+- [x] Dado um campo esvaziado ou link inválido, quando salvo, então nada é gravado e a mensagem aponta o campo.
 
 ## 7. Requisitos não funcionais
 - Mesma tela e mesmo layout simples da SPEC-007.

@@ -77,3 +77,32 @@ export async function buscarProjeto(id: string) {
 export async function atualizarProjeto(id: string, dados: DadosProjeto) {
   return db.projeto.update({ where: { id }, data: dados, select: { id: true } });
 }
+
+/** Projeto com a quantidade de análises, para a confirmação de exclusão (SPEC-009). */
+export async function buscarProjetoParaExcluir(id: string) {
+  if (!UUID.test(id)) return null;
+  return db.projeto.findUnique({
+    where: { id },
+    select: { id: true, nome: true, _count: { select: { analises: true } } },
+  });
+}
+
+/**
+ * RN08 (provisória): excluir o Projeto apaga também as suas Análises, numa única operação.
+ * A trava do banco (SPEC-003) continua: a aplicação apaga as análises antes do projeto.
+ * `antesDeApagarProjeto` existe só para o teste simular uma falha no meio.
+ */
+export async function excluirProjeto(
+  id: string,
+  opcoes: { antesDeApagarProjeto?: () => Promise<void> } = {},
+): Promise<{ ok: true } | { ok: false; naoEncontrado: true }> {
+  if (!UUID.test(id)) return { ok: false, naoEncontrado: true };
+  return db.$transaction(async (tx) => {
+    const projeto = await tx.projeto.findUnique({ where: { id }, select: { id: true } });
+    if (!projeto) return { ok: false, naoEncontrado: true } as const;
+    await tx.analise.deleteMany({ where: { projeto_id: id } });
+    await opcoes.antesDeApagarProjeto?.();
+    await tx.projeto.delete({ where: { id } });
+    return { ok: true } as const;
+  });
+}
