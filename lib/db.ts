@@ -53,3 +53,27 @@ export async function buscarProjetoPorPaginaNotion(notionPageId: string) {
 export async function criarProjeto(dados: DadosProjeto) {
   return db.projeto.create({ data: dados, select: { id: true } });
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Projeto para edição (SPEC-008); id fora do formato UUID é tratado como não encontrado. */
+export async function buscarProjeto(id: string) {
+  if (!UUID.test(id)) return null;
+  return db.projeto.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      nome: true,
+      descricao: true,
+      analista_responsavel: true,
+      notion_page_id: true,
+      stakeholders_db_id: true,
+      roadmap_db_id: true,
+    },
+  });
+}
+
+/** atualizado_em muda sozinho (@updatedAt). */
+export async function atualizarProjeto(id: string, dados: DadosProjeto) {
+  return db.projeto.update({ where: { id }, data: dados, select: { id: true } });
+}

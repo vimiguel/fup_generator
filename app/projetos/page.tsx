@@ -8,8 +8,12 @@ export const dynamic = "force-dynamic";
 
 const formatoData = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: "America/Sao_Paulo" });
 
-export default async function Projetos({ searchParams }: { searchParams: Promise<{ criado?: string }> }) {
-  const { criado } = await searchParams;
+export default async function Projetos({
+  searchParams,
+}: {
+  searchParams: Promise<{ criado?: string; atualizado?: string; erro?: string }>;
+}) {
+  const { criado, atualizado, erro } = await searchParams;
   const projetos = await listarProjetos();
 
   return (
@@ -21,6 +25,16 @@ export default async function Projetos({ searchParams }: { searchParams: Promise
       {criado && (
         <p role="status" style={{ color: "#067647" }}>
           Projeto cadastrado.
+        </p>
+      )}
+      {atualizado && (
+        <p role="status" style={{ color: "#067647" }}>
+          Projeto atualizado.
+        </p>
+      )}
+      {erro === "nao-encontrado" && (
+        <p role="alert" style={{ color: "#b42318" }}>
+          Projeto não encontrado.
         </p>
       )}
       <p>
@@ -36,6 +50,7 @@ export default async function Projetos({ searchParams }: { searchParams: Promise
               <th style={{ padding: 8 }}>Nome</th>
               <th style={{ padding: 8 }}>Analista responsável</th>
               <th style={{ padding: 8 }}>Atualizado em</th>
+              <th style={{ padding: 8 }}></th>
             </tr>
           </thead>
           <tbody>
@@ -44,6 +59,9 @@ export default async function Projetos({ searchParams }: { searchParams: Promise
                 <td style={{ padding: 8 }}>{p.nome}</td>
                 <td style={{ padding: 8 }}>{p.analista_responsavel}</td>
                 <td style={{ padding: 8 }}>{formatoData.format(p.atualizado_em)}</td>
+                <td style={{ padding: 8 }}>
+                  <Link href={`/projetos/${p.id}/editar`}>Editar</Link>
+                </td>
               </tr>
             ))}
           </tbody>

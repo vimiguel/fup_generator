@@ -1,8 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import type { CampoFormulario, ValoresFormulario } from "@/lib/projetos/validar";
-import { salvarProjeto, type EstadoFormulario } from "./acoes";
+import type { CampoFormulario, EstadoFormulario, ValoresFormulario } from "@/lib/projetos/validar";
 
 const CAMPOS: { campo: CampoFormulario; rotulo: string; tipo: "texto" | "area" | "link" }[] = [
   { campo: "nome", rotulo: "Nome", tipo: "texto" },
@@ -24,9 +23,16 @@ const VAZIO: ValoresFormulario = {
 
 const estiloCampo = { fontSize: 16, padding: "8px 10px", fontFamily: "inherit" } as const;
 
-export function FormularioProjeto() {
-  const [estado, acao, salvando] = useActionState<EstadoFormulario, FormData>(salvarProjeto, {
-    valores: VAZIO,
+// Formulário de Projeto, usado no cadastro (SPEC-007) e na edição (SPEC-008).
+export function FormularioProjeto({
+  salvar,
+  valoresIniciais = VAZIO,
+}: {
+  salvar: (estado: EstadoFormulario, formulario: FormData) => Promise<EstadoFormulario>;
+  valoresIniciais?: ValoresFormulario;
+}) {
+  const [estado, acao, salvando] = useActionState<EstadoFormulario, FormData>(salvar, {
+    valores: valoresIniciais,
     erros: {},
     tentativa: 0,
   });

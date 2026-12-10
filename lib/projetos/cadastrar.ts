@@ -4,7 +4,7 @@ import { validarProjeto, type ErrosFormulario, type ValoresFormulario } from "./
 
 export type ResultadoCadastro = { ok: true; id: string } | { ok: false; erros: ErrosFormulario };
 
-function mensagemDuplicado(nome: string): string {
+export function mensagemDuplicado(nome: string): string {
   return `Esta página do Notion já está cadastrada no projeto ${nome}`;
 }
 
