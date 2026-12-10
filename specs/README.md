@@ -28,3 +28,4 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-009 | Excluir projeto | FTE-001 | 01 | implementada |
 | SPEC-010 | Padrão visual e estrutura de telas | FTE-002 | 02 | implementada |
 | SPEC-011 | Cadastro de projeto no novo padrão | FTE-002 | 02 | implementada |
+| SPEC-012 | Telas do ciclo de FUP | FTE-003 | 02 | implementada |

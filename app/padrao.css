@@ -248,3 +248,100 @@ a:hover { color: var(--cor-acao-forte); }
 /* Tela de entrada (sem menu) */
 .entrada { max-width: 380px; margin: 15vh auto; padding: 0 var(--espaco-4); }
 .entrada form { display: grid; gap: var(--espaco-4); }
+
+/* Jornada do ciclo de FUP (SPEC-012) */
+.aviso-exemplo {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--canto-m);
+  background: var(--cor-selo-revisar);
+  color: var(--cor-selo-revisar-texto);
+  font-weight: 600;
+}
+.texto-pequeno { font-size: 12px; }
+.texto-alteracao { color: var(--cor-alteracao-texto); font-weight: 600; }
+.rotulo-secao { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cor-texto-apoio); }
+
+.lista-ciclos { display: flex; flex-direction: column; gap: var(--espaco-3); }
+.cartao-ciclo { display: flex; flex-wrap: wrap; gap: var(--espaco-4); align-items: center; justify-content: space-between; }
+.cartao-ciclo p { margin: var(--espaco-1) 0 0; }
+.cartao-ciclo .formulario-acoes { align-items: center; }
+
+.campo-data { max-width: 260px; }
+.grade-projetos { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--espaco-3); }
+.grade-projetos legend { margin-bottom: var(--espaco-2); }
+.cartao-projeto {
+  display: flex;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: var(--canto-g);
+  background: var(--cor-superficie);
+  border: 2px solid var(--cor-borda);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.cartao-projeto:has(input:checked) { border-color: var(--cor-acao); }
+.cartao-projeto input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--cor-acao); flex: none; }
+.cartao-projeto > span { display: flex; flex-direction: column; gap: 2px; }
+.rodape-acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-4); align-items: center; justify-content: flex-end; padding-top: var(--espaco-2); border-top: 1px solid var(--cor-borda); }
+
+.link-voltar { border: 0; background: none; padding: 0; font: inherit; color: var(--cor-acao); text-decoration: underline; cursor: pointer; min-height: 0; }
+.progresso { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.progresso progress { width: 160px; height: 8px; accent-color: var(--cor-aprovado); }
+
+.revisao { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.revisao-lista { flex: 1 1 260px; max-width: 300px; display: flex; flex-direction: column; gap: var(--espaco-2); }
+button.item-lista { font: inherit; color: var(--cor-texto); text-align: left; cursor: pointer; align-items: flex-start; }
+button.item-lista:hover { border-color: var(--cor-borda-forte); }
+button.item-lista[aria-current="true"] { border-color: var(--cor-acao); }
+.painel-vazio {
+  flex: 999 1 480px;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--espaco-5);
+  border: 2px dashed var(--cor-borda-forte);
+  border-radius: 16px;
+  color: var(--cor-texto-apoio);
+}
+.painel {
+  flex: 999 1 480px;
+  min-width: 0;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px var(--cor-sombra);
+  display: flex;
+  flex-direction: column;
+}
+.painel-topo { display: flex; gap: var(--espaco-4); justify-content: space-between; align-items: flex-start; padding: var(--espaco-5) 28px; border-bottom: 1px solid var(--cor-borda); }
+.painel-topo p { margin: 0; }
+.painel-topo .formulario-acoes { align-items: center; }
+.painel-corpo { padding: var(--espaco-5) 28px; display: flex; flex-direction: column; gap: 22px; }
+.painel-corpo ul { margin: 6px 0 0; padding-left: 18px; }
+.painel-corpo h3 { margin-bottom: 6px; }
+.painel-gerando { text-align: center; padding: 48px 28px; }
+.painel-gerando p { margin: 6px 0 0; }
+.duas-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.painel-rodape {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  justify-content: flex-end;
+  align-items: center;
+  padding: var(--espaco-4) 28px;
+  border-top: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+  border-radius: 0 0 16px 16px;
+}
+.painel-rodape > span { margin-right: auto; }
+.painel-rodape:empty { display: none; }
+.painel .tabela { min-width: 520px; }
+.ciclo-fechado { max-width: 560px; margin: var(--espaco-6) auto; }
+
+@media (max-width: 800px) {
+  .revisao-lista { max-width: none; }
+}

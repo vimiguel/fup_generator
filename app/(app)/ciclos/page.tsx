@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
-import { CabecalhoPagina, Cartao } from "@/components/ui";
+import { listarProjetos } from "@/lib/db";
+import { Jornada } from "./jornada";
 
-// Ciclos de FUP: página provisória até as telas da FTE-003 (SPEC-010).
+// Ciclos de FUP (SPEC-012): jornada com dados de exemplo; projetos reais só para leitura.
 export const metadata: Metadata = { title: "Ciclos de FUP · FUP generator" };
+export const dynamic = "force-dynamic";
 
-export default function Ciclos() {
-  return (
-    <>
-      <CabecalhoPagina titulo="Ciclos de FUP" />
-      <Cartao>
-        <h2>Em breve</h2>
-        <p className="texto-apoio">Aqui você vai abrir ciclos de FUP, revisar as análises de cada projeto e gerar o report.</p>
-      </Cartao>
-    </>
-  );
+const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+
+export default async function Ciclos() {
+  const projetos = await listarProjetos();
+  return <Jornada projetos={projetos} dataInicial={hoje()} />;
 }

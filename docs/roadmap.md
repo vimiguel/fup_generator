@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|---|
 | 00 - Criar entidades, relacionamentos e estrutura da aplicação | MVP | 07/12–08/12/2026 | Entregar a base do projeto para que as funcionalidades sejam implementadas: fluxo de desenvolvimento (GitHub → Vercel), banco de dados configurado com as primeiras entidades e a validação técnica do Canva, que é o maior risco do MVP. | — (sprint de infraestrutura) | SPEC-001, SPEC-002, SPEC-003, SPEC-004, SPEC-005 | Completed |
 | 01 - Cadastro de projeto | MVP | 10/12–11/12/2026 | Permitir que o analista cadastre, consulte, edite e exclua seus projetos numa tela simples, informando os links do Notion do projeto; a aplicação extrai e guarda apenas os IDs, prontos para a leitura do Notion na Sprint 03. | FTE-001 | SPEC-006, SPEC-007, SPEC-008, SPEC-009 | Completed |
-| 02 - Primeiro layout e design do projeto | MVP | 09/12–10/12/2026 | Construir a identidade visual, os padrões de design e os mocks das jornadas principais: definir o padrão visual da aplicação (cores, tipografia, componentes e estrutura de telas) e deixar prontas, com dados de exemplo, as jornadas de cadastro de projeto e de ciclo de FUP, para que as próximas sprints só conectem dados reais, sem retrabalho de design. | FTE-002, FTE-003 | — | Planned |
+| 02 - Primeiro layout e design do projeto | MVP | 09/12–10/12/2026 | Construir a identidade visual, os padrões de design e os mocks das jornadas principais: definir o padrão visual da aplicação (cores, tipografia, componentes e estrutura de telas) e deixar prontas, com dados de exemplo, as jornadas de cadastro de projeto e de ciclo de FUP, para que as próximas sprints só conectem dados reais, sem retrabalho de design. | FTE-002, FTE-003 | SPEC-010, SPEC-011 | Planned |
 | 03 - Conectar ao Notion e transformar informação tática em analise estratégica | MVP | 10/12–11/12/2026 | — | — | — | Planned |
 | 04 - Gerar layout no Canva | MVP | 11/12/2026 | Com um clique, a Análise aprovada de um projeto vira o report FUP no Canva, no layout oficial e com a tabela colorida, e o analista recebe o link do design pronto. | — | — | Planned |
 | 05 - Comparar analises | MVP | — | — | — | — | Planned |
@@ -57,7 +57,7 @@ Sprint de infraestrutura: as specs nascem sem feature, com ok explícito do PMO.
 
 Specs previstas (nascem via `/spec`): padrão visual e estrutura de telas; cadastro de projeto no novo padrão; telas do ciclo de FUP. Mock de referência: https://claude.ai/artifact/3AgJj1sfWVpx4W9WWcG387
 
-**Fora da sprint:** ler o Notion e gerar a análise com IA (Sprint 03; aqui as análises são dados de exemplo); gerar o report no Canva (Sprint 04; "Abrir no Canva" é só visual); comparar com a análise anterior (Sprint 05); nome definitivo do app e logo (marcador "[Nome do app]").
+**Fora da sprint:** ler o Notion e gerar a análise com IA (Sprint 03; aqui as análises são dados de exemplo); gerar o report no Canva (Sprint 04; "Abrir no Canva" é só visual); comparar com a análise anterior (Sprint 05); logo do app (por enquanto só o nome "FUP generator").
 
 **Ganhos esperados:** padrão visual único, documentado em componentes, que as próximas specs só reutilizam; jornada principal (revisar e aprovar análises do ciclo) validada visualmente antes de ligar Notion e IA; cadastro de projeto apresentável, no mesmo padrão do resto.
 
