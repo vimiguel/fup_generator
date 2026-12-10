@@ -23,3 +23,33 @@ if (process.env.NODE_ENV !== "production") global.prisma = db;
 export async function contarProjetos(): Promise<number> {
   return db.projeto.count();
 }
+
+/** Dados de um Projeto informados pelo usuário (IDs já extraídos dos links – RN04). */
+export type DadosProjeto = {
+  nome: string;
+  descricao: string;
+  analista_responsavel: string;
+  notion_page_id: string;
+  stakeholders_db_id: string;
+  roadmap_db_id: string;
+};
+
+/** Lista para a tela de Projetos, ordenada por nome (SPEC-007). */
+export async function listarProjetos() {
+  return db.projeto.findMany({
+    select: { id: true, nome: true, analista_responsavel: true, atualizado_em: true },
+    orderBy: [{ nome: "asc" }, { criado_em: "asc" }],
+  });
+}
+
+/** Projeto que já usa esta página do Notion, se houver (RN06). */
+export async function buscarProjetoPorPaginaNotion(notionPageId: string) {
+  return db.projeto.findUnique({
+    where: { notion_page_id: notionPageId },
+    select: { id: true, nome: true },
+  });
+}
+
+export async function criarProjeto(dados: DadosProjeto) {
+  return db.projeto.create({ data: dados, select: { id: true } });
+}
