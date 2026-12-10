@@ -37,7 +37,7 @@ export type DadosProjeto = {
 /** Lista para a tela de Projetos, ordenada por nome (SPEC-007). */
 export async function listarProjetos() {
   return db.projeto.findMany({
-    select: { id: true, nome: true, analista_responsavel: true, atualizado_em: true },
+    select: { id: true, nome: true, descricao: true, analista_responsavel: true },
     orderBy: [{ nome: "asc" }, { criado_em: "asc" }],
   });
 }
