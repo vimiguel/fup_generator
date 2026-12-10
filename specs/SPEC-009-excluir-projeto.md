@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** rascunho
+**Status:** implementada
 **Feature:** FTE-001
 **Sprint:** 01
 **Depende de:** SPEC-007
@@ -21,6 +21,8 @@ Como analista, quero excluir um projeto que não acompanho mais, para manter a l
 **Não inclui:**
 - Lixeira, arquivamento ou desfazer.
 - Regra definitiva para projetos com análises (RN08 é provisória).
+- Tratamento de Ciclo de FUP que fica sem análises: o ciclo é mantido como está; decidir junto com a revisão da RN08 (PMO, 10/12/2026).
+- Travas ligadas a Ciclo de FUP aberto (ex.: RN09): valem na sprint que criar o Ciclo de FUP.
 
 ## 3. Regras de negócio
 - RN08: excluir um Projeto exclui também as suas Análises, após confirmação do usuário. Regra provisória do MVP.
@@ -36,18 +38,17 @@ Como analista, quero excluir um projeto que não acompanho mais, para manter a l
 - Nenhum campo novo; nenhuma migração.
 
 ## 6. Critérios de aceite
-- [ ] [auto] (banco) Dado um projeto sem análises, quando excluído, então ele some do banco.
-- [ ] [auto] (banco) Dado um projeto com análises, quando excluído, então o projeto e todas as suas análises somem, e as análises de outros projetos continuam.
-- [ ] [auto] (banco) Dado uma falha no meio da exclusão, então nada é apagado.
-- [ ] Dado a confirmação aberta, quando cancelo, então o projeto continua na lista.
+- [x] [auto] (banco) Dado um projeto sem análises, quando excluído, então ele some do banco.
+- [x] [auto] (banco) Dado um projeto com análises, quando excluído, então o projeto e todas as suas análises somem, e as análises de outros projetos continuam.
+- [x] [auto] (banco) Dado um projeto com análises, quando a exclusão falha no meio, então nada é apagado.
+- [x] Dado a confirmação aberta, quando cancelo, então o projeto continua na lista.
 
 ## 7. Requisitos não funcionais
 - Ação destrutiva sempre com confirmação explícita.
 
 ## 8. Casos de borda
 - Projeto já excluído em outra aba: mensagem "projeto não encontrado" e a lista é recarregada.
-- Ciclo de FUP que fica sem nenhuma análise após a exclusão: ver seção 9.
+- Ciclo de FUP que fica sem nenhuma análise após a exclusão: o ciclo é mantido (decisão provisória do MVP).
 
 ## 9. Perguntas em aberto
-- Se a exclusão deixar um Ciclo de FUP sem nenhuma análise (as entidades dizem que um ciclo tem 1..N análises), o que fazer com o ciclo? Recomendação: manter o ciclo como está no MVP (hoje não existem ciclos) e decidir junto com a revisão da RN08.
-Concordo, mas no futuro, precisamos não deixar que seja possivel editar um projeto enquanto um ciclo de FUP estiver aberto
+N/A

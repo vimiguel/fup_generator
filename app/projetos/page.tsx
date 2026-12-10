@@ -11,9 +11,9 @@ const formatoData = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZ
 export default async function Projetos({
   searchParams,
 }: {
-  searchParams: Promise<{ criado?: string; atualizado?: string; erro?: string }>;
+  searchParams: Promise<{ criado?: string; atualizado?: string; excluido?: string; erro?: string }>;
 }) {
-  const { criado, atualizado, erro } = await searchParams;
+  const { criado, atualizado, excluido, erro } = await searchParams;
   const projetos = await listarProjetos();
 
   return (
@@ -30,6 +30,11 @@ export default async function Projetos({
       {atualizado && (
         <p role="status" style={{ color: "#067647" }}>
           Projeto atualizado.
+        </p>
+      )}
+      {excluido && (
+        <p role="status" style={{ color: "#067647" }}>
+          Projeto excluído.
         </p>
       )}
       {erro === "nao-encontrado" && (
@@ -61,6 +66,8 @@ export default async function Projetos({
                 <td style={{ padding: 8 }}>{formatoData.format(p.atualizado_em)}</td>
                 <td style={{ padding: 8 }}>
                   <Link href={`/projetos/${p.id}/editar`}>Editar</Link>
+                  {" · "}
+                  <Link href={`/projetos/${p.id}/excluir`}>Excluir</Link>
                 </td>
               </tr>
             ))}
