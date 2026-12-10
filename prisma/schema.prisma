@@ -30,7 +30,7 @@ model Projeto {
   nome                 String
   descricao            String
   analista_responsavel String
-  notion_page_id       String
+  notion_page_id       String    @unique // RN06
   stakeholders_db_id   String
   roadmap_db_id        String
   criado_em            DateTime  @default(now()) @db.Timestamptz(6)

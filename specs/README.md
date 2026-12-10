@@ -23,6 +23,6 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-004 | Proteção por senha única | N/A (infra) | 00 | implementada |
 | SPEC-005 | Prova de conceito do Canva | N/A (infra) | 00 | implementada |
 | SPEC-006 | Extrair ID do Notion a partir do link | FTE-001 | 01 | implementada |
-| SPEC-007 | Cadastrar e listar projetos | FTE-001 | 01 | aprovada |
+| SPEC-007 | Cadastrar e listar projetos | FTE-001 | 01 | implementada |
 | SPEC-008 | Editar projeto | FTE-001 | 01 | rascunho |
 | SPEC-009 | Excluir projeto | FTE-001 | 01 | rascunho |

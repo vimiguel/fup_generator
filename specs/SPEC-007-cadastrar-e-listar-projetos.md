@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-001
 **Sprint:** 01
 **Depende de:** SPEC-006
@@ -48,14 +48,14 @@ Como analista, quero cadastrar um projeto com nome, descrição, analista respon
 
 ## 6. Critérios de aceite
 - [ ] Dado o formulário preenchido com os links de exemplo da FTE-001, quando salvo, então o projeto aparece na lista e o banco guarda só os três IDs.
-- [ ] [auto] Dado qualquer campo obrigatório vazio, quando salvo, então nada é gravado e a mensagem aponta o campo.
-- [ ] [auto] Dado um link inválido, quando salvo, então nada é gravado e a mensagem diz o campo e o motivo.
-- [ ] [auto] Dado um projeto já cadastrado com a mesma página do Notion, quando salvo, então nada é gravado e a mensagem diz "Esta página do Notion já está cadastrada no projeto <nome>".
-- [ ] [auto] Dado dois projetos com o mesmo nome e páginas diferentes, quando salvos, então os dois são gravados.
-- [ ] [auto] Dado dois links iguais em campos diferentes (ex.: o link da página também no campo de Stakeholders), quando salvo, então nada é gravado e a mensagem diz "os links da página, de Stakeholders e de Roadmap devem ser diferentes".
-- [ ] [auto] Dado nome com mais de 120 caracteres ou descrição com mais de 1.000, quando salvo, então nada é gravado e a mensagem aponta o campo e o limite.
-- [ ] [auto] (banco) Dado um projeto gravado no banco, quando outro projeto com o mesmo `notion_page_id` é gravado direto no banco, então o banco recusa.
-- [ ] Dado acesso sem a senha, quando abro `/projetos`, então sou levado para a tela de entrar.
+- [x] [auto] Dado qualquer campo obrigatório vazio, quando salvo, então nada é gravado e a mensagem aponta o campo.
+- [x] [auto] Dado um link inválido, quando salvo, então nada é gravado e a mensagem diz o campo e o motivo.
+- [x] [auto] Dado um projeto já cadastrado com a mesma página do Notion, quando salvo, então nada é gravado e a mensagem diz "Esta página do Notion já está cadastrada no projeto <nome>".
+- [x] [auto] Dado dois projetos com o mesmo nome e páginas diferentes, quando salvos, então os dois são gravados.
+- [x] [auto] Dado dois links iguais em campos diferentes (ex.: o link da página também no campo de Stakeholders), quando salvo, então nada é gravado e a mensagem diz "os links da página, de Stakeholders e de Roadmap devem ser diferentes".
+- [x] [auto] Dado nome com mais de 120 caracteres ou descrição com mais de 1.000, quando salvo, então nada é gravado e a mensagem aponta o campo e o limite.
+- [x] [auto] (banco) Dado um projeto gravado no banco, quando outro projeto com o mesmo `notion_page_id` é gravado direto no banco, então o banco recusa.
+- [x] Dado acesso sem a senha, quando abro `/projetos`, então sou levado para a tela de entrar.
 
 ## 7. Requisitos não funcionais
 - Funciona em navegador de desktop; não precisa estar otimizado para celular.
