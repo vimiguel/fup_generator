@@ -47,7 +47,7 @@ Como analista, quero cadastrar um projeto com nome, descrição, analista respon
 - Nenhum campo novo na entidade.
 
 ## 6. Critérios de aceite
-- [ ] Dado o formulário preenchido com os links de exemplo da FTE-001, quando salvo, então o projeto aparece na lista e o banco guarda só os três IDs.
+- [x] Dado o formulário preenchido com os links de exemplo da FTE-001, quando salvo, então o projeto aparece na lista e o banco guarda só os três IDs.
 - [x] [auto] Dado qualquer campo obrigatório vazio, quando salvo, então nada é gravado e a mensagem aponta o campo.
 - [x] [auto] Dado um link inválido, quando salvo, então nada é gravado e a mensagem diz o campo e o motivo.
 - [x] [auto] Dado um projeto já cadastrado com a mesma página do Notion, quando salvo, então nada é gravado e a mensagem diz "Esta página do Notion já está cadastrada no projeto <nome>".
