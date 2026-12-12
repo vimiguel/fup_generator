@@ -38,5 +38,5 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-019 | Ler o Notion no ciclo, guardar o pacote e avisar o que veio vazio | FTE-006 | 03 | implementada |
 | SPEC-020 | Dados estruturados da análise, sem LLM | FTE-007 | 03 | implementada |
 | SPEC-021 | Agentes de sinais e redator | FTE-007 | 03 | implementada |
-| SPEC-022 | Agente revisor e conferência final | FTE-007 | 03 | rascunho |
+| SPEC-022 | Agente revisor e conferência final | FTE-007 | 03 | aprovada |
 | SPEC-023 | Gerar a análise no ciclo | FTE-007 | 03 | rascunho |
