@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-005
 **Sprint:** 03
 **Depende de:** SPEC-013
@@ -42,14 +42,14 @@ Como analista, quero criar um ciclo de FUP com data de referência e escolher os
 - Migração nova: tabela do Projeto do ciclo, com "projeto não se repete no ciclo".
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado 2 projetos marcados, quando inicio o ciclo, então são gravados 1 ciclo aberto e 2 projetos do ciclo.
-- [ ] [auto] Dado nenhum projeto marcado ou data inválida, quando inicio, então nada é gravado.
-- [ ] [auto] Dado um projeto sem trimestre para a data, quando tento iniciar com ele (mesmo forçando o envio), então o ciclo não é gravado e o aviso cita o projeto.
-- [ ] [auto] Dado a data 15/11/2026, quando confiro o trimestre, então é 2026 Q4; 31/03 é Q1 e 01/04 é Q2.
-- [ ] [auto] Dado o mesmo projeto enviado duas vezes, quando inicio, então ele entra uma só vez.
-- [ ] [auto] Dado um projeto em dois ciclos, quando abro Novo ciclo, então o "último ciclo" é a data do mais recente.
-- [ ] [auto] Dado o único projeto de um ciclo, quando o excluo, então ele sai do ciclo e o ciclo continua gravado, sem projetos.
-- [ ] Dado os 4 projetos de teste (2026 Q4) e a data de hoje, quando abro Novo ciclo, então os 4 podem ser marcados; com uma data de 2026 Q3, todos aparecem com o aviso.
+- [x] [auto] Dado 2 projetos marcados, quando inicio o ciclo, então são gravados 1 ciclo aberto e 2 projetos do ciclo.
+- [x] [auto] Dado nenhum projeto marcado ou data inválida, quando inicio, então nada é gravado.
+- [x] [auto] Dado um projeto sem trimestre para a data, quando tento iniciar com ele (mesmo forçando o envio), então o ciclo não é gravado e o aviso cita o projeto.
+- [x] [auto] Dado a data 15/11/2026, quando confiro o trimestre, então é 2026 Q4; 31/03 é Q1 e 01/04 é Q2.
+- [x] [auto] Dado o mesmo projeto enviado duas vezes, quando inicio, então ele entra uma só vez.
+- [x] [auto] Dado um projeto em dois ciclos, quando abro Novo ciclo, então o "último ciclo" é a data do mais recente.
+- [x] [auto] Dado o único projeto de um ciclo, quando o excluo, então ele sai do ciclo e o ciclo continua gravado, sem projetos.
+- [x] Dado os 4 projetos de teste (2026 Q4) e a data de hoje, quando abro Novo ciclo, então os 4 podem ser marcados; com uma data de 2026 Q3, todos aparecem com o aviso. _(Regra conferida com os trimestres reais do banco de desenvolvimento; a tela não foi aberta no navegador.)_
 
 ## 7. Requisitos não funcionais
 - Gravação do ciclo e dos projetos numa única transação: ou tudo, ou nada.

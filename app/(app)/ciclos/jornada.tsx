@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Botao, BotaoLink, CabecalhoPagina, Cartao, DestaqueMudou, Selo, Tabela, type Status } from "@/components/ui";
+import { useState, useTransition } from "react";
+import { Botao, BotaoLink, CabecalhoPagina, Cartao, DestaqueMudou, MensagemErro, MensagemSucesso, Selo, Tabela, type Status } from "@/components/ui";
 import {
   aprovar,
   concluirGeracao,
@@ -14,10 +14,20 @@ import {
   type CicloNaTela,
   type StatusAnalise,
 } from "@/lib/ciclo/ciclo";
-import { CICLOS_DE_EXEMPLO, conteudoDeExemplo } from "@/lib/ciclo/exemplo";
+import { CICLOS_DE_EXEMPLO } from "@/lib/ciclo/exemplo";
+import { temTrimestreDaData, trimestreDaData } from "@/lib/ciclo/trimestre-da-data";
+import { iniciarCicloAcao } from "./acoes";
 
-// Jornada do ciclo de FUP (SPEC-012). Tudo fica só na tela: recarregar volta ao início (aceito nesta sprint).
-type Projeto = { id: string; nome: string; descricao: string; analista_responsavel: string };
+// Jornada do ciclo de FUP (SPEC-012). Novo ciclo grava no banco (SPEC-015); lista e revisão seguem com
+// exemplos até a SPEC-016.
+type Projeto = {
+  id: string;
+  nome: string;
+  descricao: string;
+  analista_responsavel: string;
+  trimestres: { ano: number; trimestre: string }[];
+  ultimo_ciclo: string | null;
+};
 type Tela = { tipo: "lista" } | { tipo: "novo" } | { tipo: "revisar"; cicloId: string } | { tipo: "fechado"; cicloId: string };
 
 const TEMPO_GERANDO_MS = 2000;
@@ -28,7 +38,15 @@ function dataBr(iso: string) {
   return a && m && d ? `${d}/${m}/${a}` : iso;
 }
 
-export function Jornada({ projetos, dataInicial }: { projetos: Projeto[]; dataInicial: string }) {
+export function Jornada({
+  projetos,
+  dataInicial,
+  iniciados,
+}: {
+  projetos: Projeto[];
+  dataInicial: string;
+  iniciados?: number;
+}) {
   const [ciclos, setCiclos] = useState<CicloNaTela[]>(CICLOS_DE_EXEMPLO);
   const [tela, setTela] = useState<Tela>({ tipo: "lista" });
 
@@ -39,34 +57,19 @@ export function Jornada({ projetos, dataInicial }: { projetos: Projeto[]; dataIn
   const gerar = (cicloId: string, projetoIds: string[]) =>
     setTimeout(() => atualizar(cicloId, (c) => concluirGeracao(c, projetoIds)), TEMPO_GERANDO_MS);
 
-  const iniciar = (dataReferencia: string, selecionados: Projeto[]) => {
-    const ciclo: CicloNaTela = {
-      id: `ciclo-${Date.now()}`,
-      dataReferencia: dataBr(dataReferencia),
-      status: "aberto",
-      analises: selecionados.map((p, i) => ({
-        projetoId: p.id,
-        projeto: p.nome,
-        analista: p.analista_responsavel,
-        status: "gerando",
-        conteudo: conteudoDeExemplo(i),
-      })),
-    };
-    setCiclos((todos) => [ciclo, ...todos]);
-    setTela({ tipo: "revisar", cicloId: ciclo.id });
-    gerar(ciclo.id, selecionados.map((p) => p.id));
-  };
-
   const cicloDa = (id: string) => ciclos.find((c) => c.id === id);
 
   return (
     <>
       <p className="aviso-exemplo" role="note">
-        Tela de demonstração: ciclos e análises são exemplos e não ficam salvos. A leitura do Notion chega na próxima etapa.
+        Tela de demonstração: a lista de ciclos e as análises ainda são exemplos. O Novo ciclo já grava os ciclos de verdade.
       </p>
+      {iniciados !== undefined && tela.tipo === "lista" && (
+        <MensagemSucesso>Ciclo iniciado com {iniciados} {iniciados === 1 ? "projeto" : "projetos"}.</MensagemSucesso>
+      )}
       {tela.tipo === "lista" && <ListaCiclos ciclos={ciclos} irPara={setTela} />}
       {tela.tipo === "novo" && (
-        <NovoCiclo projetos={projetos} dataInicial={dataInicial} iniciar={iniciar} cancelar={() => setTela({ tipo: "lista" })} />
+        <NovoCiclo projetos={projetos} dataInicial={dataInicial} cancelar={() => setTela({ tipo: "lista" })} />
       )}
       {tela.tipo === "revisar" && cicloDa(tela.cicloId) && (
         <Revisar
@@ -133,18 +136,28 @@ function ListaCiclos({ ciclos, irPara }: { ciclos: CicloNaTela[]; irPara: (t: Te
 function NovoCiclo({
   projetos,
   dataInicial,
-  iniciar,
   cancelar,
 }: {
   projetos: Projeto[];
   dataInicial: string;
-  iniciar: (data: string, selecionados: Projeto[]) => void;
   cancelar: () => void;
 }) {
   const [data, setData] = useState(dataInicial);
   const [marcados, setMarcados] = useState<string[]>([]);
-  const selecionados = projetos.filter((p) => marcados.includes(p.id));
+  const [erro, setErro] = useState<string | null>(null);
+  const [iniciando, comecar] = useTransition();
+  const alvo = trimestreDaData(data);
+  const rotulo = alvo ? `${alvo.ano} ${alvo.trimestre}` : null;
+  // RN19: só entra no ciclo o projeto com o trimestre que contém a data de referência.
+  const podeEntrar = (p: Projeto) => temTrimestreDaData(p.trimestres, data);
+  const selecionados = projetos.filter((p) => marcados.includes(p.id) && podeEntrar(p));
   const alternar = (id: string) => setMarcados((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
+  const iniciar = () =>
+    comecar(async () => {
+      setErro(null);
+      const r = await iniciarCicloAcao(data, selecionados.map((p) => p.id));
+      if (r?.erro) setErro(r.erro);
+    });
 
   return (
     <>
@@ -152,6 +165,7 @@ function NovoCiclo({
         titulo="Novo ciclo"
         subtitulo="Escolha os projetos: para cada um, a aplicação prepara uma análise para você revisar."
       />
+      {erro && <MensagemErro>{erro}</MensagemErro>}
       <div className="campo campo-data">
         <label htmlFor="data-referencia">Data de referência da FUP</label>
         <input id="data-referencia" type="date" value={data} onChange={(e) => setData(e.target.value)} />
@@ -165,25 +179,41 @@ function NovoCiclo({
       ) : (
         <fieldset className="grade-projetos">
           <legend className="texto-apoio">Projetos do ciclo</legend>
-          {projetos.map((p) => (
-            <label key={p.id} className="cartao-projeto">
-              <input type="checkbox" checked={marcados.includes(p.id)} onChange={() => alternar(p.id)} />
-              <span>
-                <strong>{p.nome}</strong>
-                <span className="texto-apoio">{p.descricao}</span>
-                <span className="texto-apoio texto-pequeno">Último ciclo: Nenhum</span>
-              </span>
-            </label>
-          ))}
+          {projetos.map((p) => {
+            const pode = podeEntrar(p);
+            return (
+              <label key={p.id} className={pode ? "cartao-projeto" : "cartao-projeto cartao-projeto-bloqueado"}>
+                <input
+                  type="checkbox"
+                  checked={pode && marcados.includes(p.id)}
+                  disabled={!pode}
+                  onChange={() => alternar(p.id)}
+                />
+                <span>
+                  <strong>{p.nome}</strong>
+                  <span className="texto-apoio">{p.descricao}</span>
+                  <span className="texto-apoio texto-pequeno">
+                    Último ciclo: {p.ultimo_ciclo ? dataBr(p.ultimo_ciclo) : "Nenhum"}
+                  </span>
+                  {!pode && (
+                    <span className="texto-pequeno aviso-trimestre">
+                      Sem trimestre cadastrado para {rotulo ?? "a data informada"}.{" "}
+                      <a href={`/projetos/${p.id}/editar`}>Abrir o projeto</a>
+                    </span>
+                  )}
+                </span>
+              </label>
+            );
+          })}
         </fieldset>
       )}
       <div className="rodape-acoes">
         <span className="texto-apoio">{selecionados.length} projetos selecionados</span>
-        <Botao variante="secundario" onClick={cancelar}>
+        <Botao variante="secundario" onClick={cancelar} disabled={iniciando}>
           Cancelar
         </Botao>
-        <Botao onClick={() => iniciar(data, selecionados)} disabled={selecionados.length === 0}>
-          Iniciar ciclo
+        <Botao onClick={iniciar} disabled={selecionados.length === 0 || !alvo || iniciando}>
+          {iniciando ? "Iniciando…" : "Iniciar ciclo"}
         </Botao>
       </div>
     </>

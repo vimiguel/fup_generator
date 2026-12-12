@@ -48,6 +48,54 @@ export async function listarProjetos() {
   });
 }
 
+/** Projetos para o Novo ciclo (SPEC-015): trimestres (RN19) e a data de referência do ciclo mais recente. */
+export async function listarProjetosParaCiclo() {
+  const projetos = await db.projeto.findMany({
+    select: {
+      id: true,
+      nome: true,
+      descricao: true,
+      analista_responsavel: true,
+      trimestres: { select: { ano: true, trimestre: true }, orderBy: ORDEM_TRIMESTRES },
+      ciclos: {
+        select: { ciclo_fup: { select: { data_referencia: true } } },
+        orderBy: { ciclo_fup: { data_referencia: "desc" } },
+        take: 1,
+      },
+    },
+    orderBy: [{ nome: "asc" }, { criado_em: "asc" }],
+  });
+  return projetos.map(({ ciclos, ...p }) => ({
+    ...p,
+    ultimo_ciclo: ciclos[0]?.ciclo_fup.data_referencia.toISOString().slice(0, 10) ?? null,
+  }));
+}
+
+/** Grava o Ciclo de FUP aberto e os Projetos do ciclo numa só transação (SPEC-015, D7).
+ *  `conferir` roda dentro da transação, com os projetos lidos nela; se devolver erro, nada é gravado. */
+export async function criarCicloComProjetos<E>(
+  dataReferencia: string,
+  projetoIds: string[],
+  conferir: (projetos: { id: string; nome: string; trimestres: { ano: number; trimestre: Trimestre }[] }[]) => E | null,
+): Promise<{ ok: true; id: string } | { ok: false; erro: E }> {
+  return db.$transaction(async (tx) => {
+    const projetos = await tx.projeto.findMany({
+      where: { id: { in: projetoIds } },
+      select: { id: true, nome: true, trimestres: { select: { ano: true, trimestre: true } } },
+    });
+    const erro = conferir(projetos);
+    if (erro !== null) return { ok: false, erro } as const;
+    const ciclo = await tx.cicloFUP.create({
+      data: {
+        data_referencia: new Date(`${dataReferencia}T00:00:00Z`),
+        projetos: { create: projetoIds.map((projeto_id) => ({ projeto_id })) },
+      },
+      select: { id: true },
+    });
+    return { ok: true, id: ciclo.id } as const;
+  });
+}
+
 export async function criarProjeto(dados: DadosProjeto) {
   return db.projeto.create({ data: dados, select: { id: true } });
 }
