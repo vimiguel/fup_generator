@@ -87,7 +87,8 @@ model Analise {
   ciclo_fup_id   String        @db.Uuid
   periodo_inicio DateTime      @db.Date // RN03 (D6)
   periodo_fim    DateTime      @db.Date
-  conteudo       Json          @db.JsonB
+  pacote         Json?         @db.JsonB // o que foi lido do Notion, antes de qualquer LLM (SPEC-019, D3)
+  conteudo       Json?         @db.JsonB // vazio até a geração do texto (FTE-007)
   versao_formato Int           @default(1)
   status         StatusAnalise @default(rascunho)
   criado_em      DateTime      @default(now()) @db.Timestamptz(6)

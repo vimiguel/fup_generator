@@ -1,5 +1,5 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, type Trimestre } from "./generated/prisma/client";
+import { Prisma, PrismaClient, type Trimestre } from "./generated/prisma/client";
 
 // Módulo único de acesso ao banco (SPEC-003). Nenhuma consulta fora daqui.
 
@@ -143,7 +143,7 @@ export async function buscarCiclo(id: string) {
               nome: true,
               analista_responsavel: true,
               trimestres: { select: { ano: true, trimestre: true } },
-              analises: { where: { ciclo_fup_id: id }, select: { status: true } },
+              analises: { where: { ciclo_fup_id: id }, select: { status: true, conteudo: true, pacote: true } },
             },
           },
         },
@@ -186,7 +186,7 @@ export async function finalizarCiclo(
                 nome: true,
                 analista_responsavel: true,
                 trimestres: { select: { ano: true, trimestre: true } },
-                analises: { where: { ciclo_fup_id: id }, select: { status: true } },
+                analises: { where: { ciclo_fup_id: id }, select: { status: true, conteudo: true, pacote: true } },
               },
             },
           },
@@ -197,6 +197,72 @@ export async function finalizarCiclo(
     if (!pode(lido)) return "recusado" as const;
     await tx.cicloFUP.update({ where: { id }, data: { status: "finalizado", finalizado_em: new Date() } });
     return "fechado" as const;
+  });
+}
+
+/** SPEC-019: o que a leitura do Notion precisa saber sobre o projeto no ciclo. */
+export async function buscarProjetoNoCiclo(cicloId: string, projetoId: string) {
+  if (!UUID.test(cicloId) || !UUID.test(projetoId)) return null;
+  const ciclo = await db.cicloFUP.findUnique({
+    where: { id: cicloId },
+    select: { status: true, data_referencia: true, projetos: { where: { projeto_id: projetoId }, select: { id: true } } },
+  });
+  if (!ciclo) return null;
+  const projeto = await db.projeto.findUnique({
+    where: { id: projetoId },
+    select: {
+      trimestres: {
+        select: {
+          ano: true,
+          trimestre: true,
+          notion_page_id: true,
+          stakeholders_db_id: true,
+          roadmap_db_id: true,
+          evolucoes_db_id: true,
+        },
+      },
+      analises: { where: { status: "aprovada" }, select: { ciclo_fup_id: true, aprovada_em: true } },
+    },
+  });
+  if (!projeto) return null;
+  const aprovadas = projeto.analises.map((a) => a.aprovada_em).filter((d): d is Date => d !== null);
+  return {
+    ciclo: { status: ciclo.status, data_referencia: dataIso(ciclo.data_referencia), temProjeto: ciclo.projetos.length > 0 },
+    trimestres: projeto.trimestres,
+    aprovadaNoCiclo: projeto.analises.some((a) => a.ciclo_fup_id === cicloId),
+    ultimaAprovadaEm: aprovadas.length ? new Date(Math.max(...aprovadas.map((d) => d.getTime()))) : null,
+  };
+}
+
+/** SPEC-019, RN29: guarda o pacote no rascunho do projeto no ciclo (cria ou substitui), numa transação.
+ *  Dentro dela, confere de novo: ciclo aberto e nenhuma análise aprovada do projeto no ciclo. */
+export async function gravarPacote(
+  cicloId: string,
+  projetoId: string,
+  periodo: { inicio: string; fim: string },
+  pacote: object,
+): Promise<"gravado" | "ciclo-finalizado" | "ja-aprovada"> {
+  return db.$transaction(async (tx) => {
+    // Trava o ciclo: duas leituras ao mesmo tempo terminam com 1 Análise (a última).
+    const [c] = await tx.$queryRaw<{ status: string }[]>`SELECT status::text FROM ciclo_fup WHERE id = ${cicloId}::uuid FOR UPDATE`;
+    if (!c || c.status !== "aberto") return "ciclo-finalizado" as const;
+    const analises = await tx.analise.findMany({
+      where: { ciclo_fup_id: cicloId, projeto_id: projetoId },
+      select: { id: true, status: true },
+      orderBy: { criado_em: "asc" },
+    });
+    if (analises.some((a) => a.status === "aprovada")) return "ja-aprovada" as const;
+    const dados = {
+      periodo_inicio: new Date(`${periodo.inicio}T00:00:00Z`),
+      periodo_fim: new Date(`${periodo.fim}T00:00:00Z`),
+      pacote,
+      // O texto gerado a partir do pacote anterior deixa de valer (RN29).
+      conteudo: Prisma.DbNull,
+    };
+    const rascunho = analises.find((a) => a.status === "rascunho");
+    if (rascunho) await tx.analise.update({ where: { id: rascunho.id }, data: dados });
+    else await tx.analise.create({ data: { ...dados, projeto_id: projetoId, ciclo_fup_id: cicloId, status: "rascunho" } });
+    return "gravado" as const;
   });
 }
 

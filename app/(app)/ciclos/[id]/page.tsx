@@ -3,11 +3,24 @@ import { redirect } from "next/navigation";
 import { podeFecharCiclo, statusDoProjeto, trimestreUsado } from "@/lib/ciclo/ciclo";
 import { dataBr } from "@/lib/ciclo/datas";
 import { buscarCiclo } from "@/lib/db";
+import type { PacoteGuardado } from "@/lib/ciclo/ler-notion";
 import { TelaCiclo, type ProjetoNaTela } from "./tela-ciclo";
 
 // Tela do ciclo (SPEC-016).
 export const metadata: Metadata = { title: "Ciclo de FUP · FUP generator" };
 export const dynamic = "force-dynamic";
+
+/** SPEC-019: leitura do Notion guardada no rascunho do projeto neste ciclo. */
+function leituraGuardada(analises: { status: string; pacote: unknown }[]) {
+  const p = analises.find((a) => a.status === "rascunho")?.pacote as PacoteGuardado | null | undefined;
+  if (!p?.lido_em) return null;
+  const lidoEm = new Date(p.lido_em).toLocaleString("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+  return { lidoEm, vazios: p.vazios ?? [] };
+}
 
 export default async function Ciclo({
   params,
@@ -27,6 +40,7 @@ export default async function Ciclo({
     analista: p.analista_responsavel,
     trimestre: trimestreUsado(p.trimestres, ciclo.data_referencia),
     status: statusDoProjeto(p.analises),
+    leitura: leituraGuardada(p.analises),
   }));
 
   return (

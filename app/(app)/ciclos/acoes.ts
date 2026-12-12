@@ -1,8 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fecharCiclo } from "@/lib/ciclo/fechar";
 import { iniciarCiclo } from "@/lib/ciclo/iniciar";
+import { lerNotionNoCiclo } from "@/lib/ciclo/ler-notion";
 
 // Iniciar ciclo (SPEC-015): grava e abre a tela do ciclo (SPEC-016).
 export async function iniciarCicloAcao(dataReferencia: string, projetoIds: string[]): Promise<{ erro: string }> {
@@ -19,4 +21,12 @@ export async function fecharCicloAcao(cicloId: string): Promise<{ erro: string }
     return { erro: "O ciclo só pode ser fechado quando todos os projetos têm a análise aprovada." };
   }
   redirect(`/ciclos/${cicloId}/fechado`);
+}
+
+// Ler o Notion do projeto no ciclo e guardar o pacote (SPEC-019).
+export async function lerNotionAcao(cicloId: string, projetoId: string): Promise<{ erro?: string }> {
+  const r = await lerNotionNoCiclo(cicloId, projetoId);
+  if (!r.ok) return { erro: r.erro };
+  revalidatePath(`/ciclos/${cicloId}`);
+  return {};
 }

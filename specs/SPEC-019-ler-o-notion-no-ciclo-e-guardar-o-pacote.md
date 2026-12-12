@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-006
 **Sprint:** 03
 **Depende de:** SPEC-018, SPEC-016
@@ -43,13 +43,13 @@ Como analista, quero que, ao escolher um projeto no ciclo, a aplicação leia o 
 - Lê: CicloFUP, ProjetoCiclo, TrimestreProjeto, Analise (última aprovada do projeto, RN03).
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado um projeto do ciclo sem análise, quando leio o Notion, então é criada 1 Análise rascunho com o pacote e o período.
-- [ ] [auto] Dado um rascunho com pacote, quando leio de novo, então o pacote é substituído e continua 1 Análise.
-- [ ] [auto] Dado uma Análise só com o pacote (conteúdo vazio), quando abro o ciclo, então o projeto aparece como "Notion lido, aguardando a geração" e o ciclo não pode ser fechado.
-- [ ] [auto] Dado uma análise aprovada do projeto em ciclo anterior, quando leio, então o período começa na data dessa aprovação; sem nenhuma, na segunda-feira da semana.
-- [ ] [auto] Dado projeto sem trimestre para a data, ciclo finalizado ou análise aprovada no ciclo, quando leio, então nada é gravado, com aviso.
-- [ ] [auto] Dado erro do Notion, quando leio, então nada é gravado e aparece o aviso de conexão.
-- [ ] Dado o Antifraude num ciclo de 2026 Q4, quando leio o Notion, então vejo "Notion lido" e os avisos esperados.
+- [x] [auto] Dado um projeto do ciclo sem análise, quando leio o Notion, então é criada 1 Análise rascunho com o pacote e o período.
+- [x] [auto] Dado um rascunho com pacote, quando leio de novo, então o pacote é substituído e continua 1 Análise.
+- [x] [auto] Dado uma Análise só com o pacote (conteúdo vazio), quando abro o ciclo, então o projeto aparece como "Notion lido, aguardando a geração" e o ciclo não pode ser fechado.
+- [x] [auto] Dado uma análise aprovada do projeto em ciclo anterior, quando leio, então o período começa na data dessa aprovação; sem nenhuma, na segunda-feira da semana.
+- [x] [auto] Dado projeto sem trimestre para a data, ciclo finalizado ou análise aprovada no ciclo, quando leio, então nada é gravado, com aviso.
+- [x] [auto] Dado erro do Notion, quando leio, então nada é gravado e aparece o aviso de conexão.
+- [x] Dado o Antifraude num ciclo de 2026 Q4, quando leio o Notion, então vejo "Notion lido" e os avisos esperados. _Conferido pela regra num ciclo temporário (status "Notion lido", 2 avisos: cards de teste sem Evolução); a tela não foi aberta no navegador._
 
 ## 7. Requisitos não funcionais
 - Leitura de um projeto em poucos segundos; o botão fica travado enquanto lê.
