@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-005
 **Sprint:** 03
 **Depende de:** SPEC-015
@@ -36,11 +36,11 @@ Como PMO, quero que os dados de um projeto não mudem enquanto ele estiver em um
 - Lê: CicloFUP (status) e ProjetoCiclo. Nada novo.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado o projeto em um ciclo aberto, quando salvo a edição do projeto, então nada é gravado e recebo a mensagem da RN30.
-- [ ] [auto] Dado um ciclo aberto sem o projeto, quando salvo a edição do projeto, então é gravada.
-- [ ] [auto] Dado o projeto só em ciclos finalizados, quando salvo a edição, então é gravada.
-- [ ] [auto] Dado o projeto em um ciclo aberto, quando edito um trimestre do projeto, então é gravado (RN18).
-- [ ] Dado o projeto em um ciclo aberto, quando abro a tela do projeto, então vejo os dados somente leitura com o aviso.
+- [x] [auto] Dado o projeto em um ciclo aberto, quando salvo a edição do projeto, então nada é gravado e recebo a mensagem da RN30.
+- [x] [auto] Dado um ciclo aberto sem o projeto, quando salvo a edição do projeto, então é gravada.
+- [x] [auto] Dado o projeto só em ciclos finalizados, quando salvo a edição, então é gravada.
+- [x] [auto] Dado o projeto em um ciclo aberto, quando edito um trimestre do projeto, então é gravado (RN18).
+- [ ] Dado o projeto em um ciclo aberto, quando abro a tela do projeto, então vejo os dados somente leitura com o aviso. _(Implementado; não conferido no navegador.)_
 
 ## 7. Requisitos não funcionais
 - A regra é conferida no servidor, não só na tela.

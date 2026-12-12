@@ -200,6 +200,17 @@ export async function finalizarCiclo(
   });
 }
 
+/** RN30: ciclo aberto em que o projeto está, se houver (o mais recente). */
+export async function buscarCicloAbertoDoProjeto(projetoId: string) {
+  if (!UUID.test(projetoId)) return null;
+  const pc = await db.projetoCiclo.findFirst({
+    where: { projeto_id: projetoId, ciclo_fup: { status: "aberto" } },
+    select: { ciclo_fup: { select: { id: true, data_referencia: true } } },
+    orderBy: { ciclo_fup: { data_referencia: "desc" } },
+  });
+  return pc ? { id: pc.ciclo_fup.id, data_referencia: dataIso(pc.ciclo_fup.data_referencia) } : null;
+}
+
 export async function criarProjeto(dados: DadosProjeto) {
   return db.projeto.create({ data: dados, select: { id: true } });
 }

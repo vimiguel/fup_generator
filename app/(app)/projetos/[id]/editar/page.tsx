@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BotaoLink, CabecalhoPagina, Cartao, MensagemErro, MensagemSucesso, Selo, Tabela } from "@/components/ui";
-import { buscarProjeto } from "@/lib/db";
+import { buscarCicloAbertoDoProjeto, buscarProjeto } from "@/lib/db";
+import { dataBr } from "@/lib/ciclo/datas";
+import { ERRO_CICLO_ABERTO } from "@/lib/projetos/editar";
 import { valoresDoProjeto } from "@/lib/projetos/validar";
 import { rotuloTrimestre } from "@/lib/trimestres/validar";
 import { FormularioProjeto } from "../../formulario";
 import { salvarEdicao } from "./acoes";
 
-// Tela do projeto (SPEC-008, SPEC-013): dados do projeto e os seus trimestres, do mais recente para o mais antigo.
+// Tela do projeto (SPEC-008, SPEC-013, SPEC-017): dados do projeto e os seus trimestres, do mais recente para o mais antigo.
 export const metadata: Metadata = { title: "Projeto · FUP generator" };
 export const dynamic = "force-dynamic";
 
@@ -22,6 +25,8 @@ export default async function EditarProjeto({
   const { criado, trimestre, erro } = await searchParams;
   const projeto = await buscarProjeto(id);
   if (!projeto) redirect("/projetos?erro=nao-encontrado");
+  // RN30: em ciclo aberto, os dados do projeto ficam só para leitura; os trimestres seguem editáveis (RN18).
+  const cicloAberto = await buscarCicloAbertoDoProjeto(projeto.id);
 
   const adicionar = (
     <BotaoLink href={`/projetos/${projeto.id}/trimestres/novo`}>+ Adicionar trimestre</BotaoLink>
@@ -35,8 +40,18 @@ export default async function EditarProjeto({
       {trimestre === "atualizado" && <MensagemSucesso>Trimestre atualizado.</MensagemSucesso>}
       {erro === "trimestre-nao-encontrado" && <MensagemErro>Trimestre não encontrado.</MensagemErro>}
 
+      {cicloAberto && (
+        <MensagemErro>
+          {ERRO_CICLO_ABERTO}{" "}
+          <Link href={`/ciclos/${cicloAberto.id}`}>Abrir o ciclo de {dataBr(cicloAberto.data_referencia)}</Link>
+        </MensagemErro>
+      )}
       <Cartao>
-        <FormularioProjeto salvar={salvarEdicao.bind(null, projeto.id)} valoresIniciais={valoresDoProjeto(projeto)} />
+        <FormularioProjeto
+          salvar={salvarEdicao.bind(null, projeto.id)}
+          valoresIniciais={valoresDoProjeto(projeto)}
+          somenteLeitura={!!cicloAberto}
+        />
       </Cartao>
 
       <CabecalhoPagina
