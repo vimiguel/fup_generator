@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-007
 **Sprint:** 03
 **Depende de:** SPEC-020
@@ -39,11 +39,11 @@ Como analista, quero que a análise executiva seja escrita a partir do Notion, c
 - Lê: pacote e parte estruturada (SPEC-020). Não grava nada nesta spec.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado o modelo simulado, quando gero com 5 entregas, então o agente de sinais é chamado 5 vezes e o redator 1 vez, cada um com o seu modelo da variável de ambiente.
-- [ ] [auto] Dado uma saída do modelo fora do formato, quando gero, então há 1 nova tentativa e, persistindo, um erro claro.
-- [ ] [auto] Dado o modelo simulado, quando o redator devolve uma entrega que não está no pacote, então ela é recusada (RN01).
-- [ ] [auto] Dado a requisição montada, quando confiro, então o texto fixo do agente está marcado para cache e o pacote vai como JSON enxuto, sem a página bruta.
-- [ ] Dado os 4 projetos de teste, quando gero com Sonnet e com Opus no redator, então o PMO compara lado a lado (D13).
+- [x] [auto] Dado o modelo simulado, quando gero com 5 entregas, então o agente de sinais é chamado 5 vezes e o redator 1 vez, cada um com o seu modelo da variável de ambiente.
+- [x] [auto] Dado uma saída do modelo fora do formato, quando gero, então há 1 nova tentativa e, persistindo, um erro claro.
+- [x] [auto] Dado o modelo simulado, quando o redator devolve uma entrega que não está no pacote, então ela é recusada (RN01).
+- [x] [auto] Dado a requisição montada, quando confiro, então o texto fixo do agente está marcado para cache e o pacote vai como JSON enxuto, sem a página bruta.
+- [ ] Dado os 4 projetos de teste, quando gero com Sonnet e com Opus no redator, então o PMO compara lado a lado (D13). _Gerado em 12/12/2026 em `comparacao-redator.md` (fora do git): sinais com Haiku, redator com Sonnet e com Opus, nos 4 projetos; custo total < US$ 0,50. Aguarda a comparação do PMO._
 
 ## 7. Requisitos não funcionais
 - Custo estimado ~US$ 0,13 por projeto (D13); medir tokens e tempo na primeira rodada.
