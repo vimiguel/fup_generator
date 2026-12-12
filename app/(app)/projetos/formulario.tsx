@@ -14,12 +14,15 @@ const CAMPOS: { campo: CampoFormulario; rotulo: string; tipo: "texto" | "area" }
 const VAZIO: ValoresFormulario = { nome: "", descricao: "", analista_responsavel: "" };
 
 // Formulário de Projeto, usado no cadastro (SPEC-007) e na edição (SPEC-008), no padrão da SPEC-011.
+// somenteLeitura: projeto em ciclo de FUP aberto (RN30, SPEC-017).
 export function FormularioProjeto({
   salvar,
   valoresIniciais = VAZIO,
+  somenteLeitura = false,
 }: {
   salvar: (estado: EstadoFormulario, formulario: FormData) => Promise<EstadoFormulario>;
   valoresIniciais?: ValoresFormulario;
+  somenteLeitura?: boolean;
 }) {
   const [estado, acao, salvando] = useActionState<EstadoFormulario, FormData>(salvar, {
     valores: valoresIniciais,
@@ -37,6 +40,7 @@ export function FormularioProjeto({
           id: campo,
           name: campo,
           defaultValue: estado.valores[campo],
+          readOnly: somenteLeitura,
           "aria-invalid": erro ? true : undefined,
           "aria-describedby": erro ? `${campo}-erro` : undefined,
         };
@@ -47,11 +51,13 @@ export function FormularioProjeto({
         );
       })}
       <div className="formulario-acoes">
-        <Botao type="submit" disabled={salvando}>
-          {salvando ? "Salvando..." : "Salvar"}
-        </Botao>
+        {!somenteLeitura && (
+          <Botao type="submit" disabled={salvando}>
+            {salvando ? "Salvando..." : "Salvar"}
+          </Botao>
+        )}
         <BotaoLink href="/projetos" variante="secundario">
-          Cancelar
+          {somenteLeitura ? "Voltar" : "Cancelar"}
         </BotaoLink>
       </div>
     </form>

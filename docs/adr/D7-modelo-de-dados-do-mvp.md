@@ -21,3 +21,9 @@ Três entidades: Projeto, Ciclo de FUP e Análise.
 - A comparação usa a última análise aprovada do mesmo projeto em ciclo anterior.
 
 _Alternativa descartada:_ Report executivo com um projeto e lista de análises (contraditório para FUP com vários projetos).
+
+## Atualização em 12/12/2026 (FTE-005, durante a Sprint 03)
+- Entra o **Projeto do ciclo** (ciclo, projeto, criado em): guarda os projetos escolhidos ao iniciar o ciclo, antes de existir análise. Um projeto aparece só uma vez em cada ciclo.
+- O Ciclo passa a ter 1..N Projetos do ciclo e 0..N Análises; a Análise nasce na geração, sempre de um Projeto do ciclo.
+- O Ciclo só é finalizado quando todos os seus Projetos do ciclo têm uma Análise aprovada.
+- _Alternativa descartada:_ criar a Análise na seleção com status "pendente" (análise vazia e um status novo, misturando escolha do projeto com geração).

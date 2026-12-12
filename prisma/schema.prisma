@@ -43,6 +43,7 @@ model Projeto {
   atualizado_em        DateTime           @updatedAt @db.Timestamptz(6)
   analises             Analise[]
   trimestres           TrimestreProjeto[]
+  ciclos               ProjetoCiclo[]
 
   @@map("projeto")
 }
@@ -75,6 +76,7 @@ model CicloFUP {
   criado_em       DateTime    @default(now()) @db.Timestamptz(6)
   finalizado_em   DateTime?   @db.Timestamptz(6)
   analises        Analise[]
+  projetos        ProjetoCiclo[]
 
   @@map("ciclo_fup")
 }
@@ -100,4 +102,20 @@ model Analise {
   @@index([projeto_id])
   @@index([ciclo_fup_id])
   @@map("analise")
+}
+
+// Projeto escolhido para o ciclo (D7, SPEC-015). Um projeto aparece uma vez em cada ciclo.
+// Excluir o projeto o tira dos ciclos; o ciclo continua, mesmo sem projetos (SPEC-015).
+model ProjetoCiclo {
+  id           String   @id @default(uuid()) @db.Uuid
+  ciclo_fup_id String   @db.Uuid
+  projeto_id   String   @db.Uuid
+  criado_em    DateTime @default(now()) @db.Timestamptz(6)
+
+  ciclo_fup CicloFUP @relation(fields: [ciclo_fup_id], references: [id], onDelete: Restrict)
+  projeto   Projeto  @relation(fields: [projeto_id], references: [id], onDelete: Cascade)
+
+  @@unique([ciclo_fup_id, projeto_id])
+  @@index([projeto_id])
+  @@map("projeto_ciclo")
 }

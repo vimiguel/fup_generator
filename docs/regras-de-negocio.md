@@ -10,7 +10,7 @@
 - ~~**RN06:** _(FTE-001)_ Não pode haver dois Projetos com a mesma página do Notion (`notion_page_id`). O nome do Projeto pode se repetir.~~ Substituída pela RN15.
 - **RN07:** _(FTE-001)_ Link do qual não se extrai um ID do Notion é recusado; a mensagem indica o campo e o motivo. Nada é salvo enquanto houver erro.
 - **RN08:** _(FTE-001)_ Excluir um Projeto exclui também as suas Análises, após confirmação do usuário. Regra provisória do MVP, a revisar quando houver análises reais.
-- **RN09:** _(FTE-001, SPEC-009)_ Não é possível editar um Projeto enquanto houver um Ciclo de FUP aberto. Passa a valer na sprint que criar o Ciclo de FUP; não é implementada na Sprint 01.
+- ~~**RN09:** _(FTE-001, SPEC-009)_ Não é possível editar um Projeto enquanto houver um Ciclo de FUP aberto. Passa a valer na sprint que criar o Ciclo de FUP; não é implementada na Sprint 01.~~ Substituída pela RN30.
 - ~~**RN10:** _(FTE-001, SPEC-007)_ Os links da página, de Stakeholders e de Roadmap de um Projeto devem ser diferentes entre si. O nome do Projeto tem até 120 caracteres e a descrição até 1.000.~~ Substituída pela RN16.
 - **RN11:** _(FTE-003)_ A aprovação de uma Análise pode ser desfeita enquanto o Ciclo de FUP estiver aberto: a Análise volta para rascunho ("Para revisar") e a data de aprovação é apagada. Ciclo de FUP finalizado não é reaberto, e suas Análises não podem ter a aprovação desfeita.
 - **RN12:** _(FTE-003)_ Um Projeto pode participar de mais de um Ciclo de FUP aberto ao mesmo tempo; cada Ciclo tem a sua própria Análise do Projeto.
@@ -19,7 +19,7 @@
 - **RN15:** _(FTE-004, D12)_ Ano + trimestre não se repete no mesmo Projeto. Não pode haver dois Trimestres com a mesma página do Notion. O nome do Projeto pode se repetir.
 - **RN16:** _(FTE-004, D12)_ Os 4 links de um Trimestre devem ser diferentes entre si. O nome do Projeto tem até 120 caracteres e a descrição até 1.000.
 - **RN17:** _(FTE-004, D4)_ Ao salvar um Trimestre, a aplicação confere se a integração acessa cada link e se as tabelas de Evoluções e de Entregas têm os campos esperados. Link sem acesso é recusado com mensagem que diz qual página conectar à integração; campo faltando é indicado pelo nome.
-- **RN18:** _(FTE-004)_ Editar um Trimestre não é bloqueado por Ciclo de FUP aberto. A RN09 vale para os dados do Projeto.
+- **RN18:** _(FTE-004)_ Editar um Trimestre não é bloqueado por Ciclo de FUP aberto. A RN30 vale para os dados do Projeto.
 - **RN19:** _(FTE-005, D12)_ O Ciclo de FUP usa, de cada Projeto, o Trimestre que contém a data de referência do ciclo. Projeto sem Trimestre para essa data não pode ser selecionado, e o analista é avisado.
 - **RN20:** _(FTE-006, D4)_ Status, prioridade, prazo, replanejamento e data de entrega pertencem à Entrega, não ao card semanal. O status do épico não vai para a FUP.
 - **RN21:** _(FTE-006, D4)_ "Mudou no período" usa a data de edição registrada pelo Notion, nunca uma data digitada. Toda Entrega ainda não entregue entra na análise, mesmo sem card no período.
@@ -31,3 +31,4 @@
 - **RN27:** _(FTE-007)_ O backlog da FUP lista os épicos com status Backlog no Roadmap: nome vindo do Notion e descrição escrita pelo agente redator.
 - **RN28:** _(FTE-007, FTE-008)_ O que é destaque e o que é outra entrega é julgado pelo agente, não por regra fixa de prioridade. Com mais de 6 entregas, o redator é mais objetivo nos destaques para o report caber no Canva.
 - **RN29:** _(FTE-008)_ Gerar a análise novamente substitui o rascunho anterior; só a última versão é guardada.
+- **RN30:** _(FTE-005, SPEC-017)_ Não é possível editar os dados de um Projeto (nome, descrição, analista) enquanto ele estiver em um Ciclo de FUP aberto. Projetos fora dos ciclos abertos continuam editáveis. Substitui a RN09.
