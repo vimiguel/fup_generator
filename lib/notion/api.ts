@@ -7,8 +7,9 @@ const URL_BASE = "https://api.notion.com/v1";
 /** Resposta crua de uma leitura: status HTTP e o corpo em JSON. */
 export type RespostaNotion = { status: number; corpo: Record<string, unknown> };
 
-/** Lê um caminho da API (ex.: "/pages/<id>"). Os testes trocam por respostas simuladas. */
-export type LeitorNotion = (caminho: string) => Promise<RespostaNotion>;
+/** Lê um caminho da API (ex.: "/pages/<id>"). Com `corpo`, faz uma consulta (POST, ex.: "/data_sources/<id>/query"),
+ *  que continua sendo só leitura. Os testes trocam por respostas simuladas. */
+export type LeitorNotion = (caminho: string, corpo?: Record<string, unknown>) => Promise<RespostaNotion>;
 
 /** Falta a chave ou ela foi recusada: problema de configuração, não do analista. */
 export class ErroConfiguracaoNotion extends Error {}
@@ -21,7 +22,8 @@ type Opcoes = {
   fetch?: typeof fetch;
   /** Tempo máximo de cada chamada. */
   tempoLimiteMs?: number;
-  /** Pausa antes de cada chamada: o Notion aceita cerca de 3 por segundo. */
+  /** Intervalo mínimo entre o início de duas chamadas: o Notion aceita cerca de 3 por segundo.
+   *  As chamadas podem correr ao mesmo tempo; só a saída de cada uma é espaçada. */
   pausaMs?: number;
 };
 
@@ -30,17 +32,29 @@ export function criarLeitorNotion(opcoes: Opcoes = {}): LeitorNotion {
   const buscar = opcoes.fetch ?? fetch;
   const tempoLimiteMs = opcoes.tempoLimiteMs ?? 10_000;
   const pausaMs = opcoes.pausaMs ?? 340;
+  let proximaSaida = 0;
 
-  return async (caminho) => {
+  return async (caminho, corpo) => {
     if (!chave) {
       throw new ErroConfiguracaoNotion("NOTION_API_KEY não definida (modelo em .env.example).");
     }
-    if (pausaMs > 0) await new Promise((r) => setTimeout(r, pausaMs));
+    if (pausaMs > 0) {
+      const agora = Date.now();
+      const espera = Math.max(0, proximaSaida - agora);
+      proximaSaida = Math.max(agora, proximaSaida) + pausaMs;
+      if (espera > 0) await new Promise((r) => setTimeout(r, espera));
+    }
 
     let resposta: Response;
     try {
       resposta = await buscar(`${URL_BASE}${caminho}`, {
-        headers: { Authorization: `Bearer ${chave}`, "Notion-Version": VERSAO_API_NOTION },
+        method: corpo ? "POST" : "GET",
+        headers: {
+          Authorization: `Bearer ${chave}`,
+          "Notion-Version": VERSAO_API_NOTION,
+          ...(corpo ? { "Content-Type": "application/json" } : {}),
+        },
+        body: corpo ? JSON.stringify(corpo) : undefined,
         signal: AbortSignal.timeout(tempoLimiteMs),
         cache: "no-store",
       });
@@ -54,12 +68,12 @@ export function criarLeitorNotion(opcoes: Opcoes = {}): LeitorNotion {
       throw new ErroConexaoNotion("O Notion não respondeu agora.");
     }
 
-    let corpo: Record<string, unknown> = {};
+    let lido: Record<string, unknown> = {};
     try {
-      corpo = (await resposta.json()) as Record<string, unknown>;
+      lido = (await resposta.json()) as Record<string, unknown>;
     } catch {
       throw new ErroConexaoNotion("Resposta inesperada do Notion.");
     }
-    return { status: resposta.status, corpo };
+    return { status: resposta.status, corpo: lido };
   };
 }
