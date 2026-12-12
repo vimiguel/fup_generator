@@ -157,7 +157,8 @@ function notion(c: Cenario = {}): LeitorNotion {
 describe("SPEC-018: pacote do período", () => {
   it("Notion completo: traz cabeçalho, stakeholders, épicos, entregas e cards, sem vazios", async () => {
     const p = await lerPacote(trimestre, periodo, notion());
-    expect(p.versao).toBe(1);
+    expect(p.versao).toBe(2);
+    expect(p.epicos[0].no_backlog).toBe(false);
     expect(p.cabecalho).toEqual({ key_results: ["KR 1"], foco: "Foco do trimestre", prioridades: ["Motor"] });
     expect(p.stakeholders).toEqual([{ papel: "CTO", nome: "Ana" }]);
     expect(p.epicos[0]).toMatchObject({ nome: "Motor de regras", prazo_inicio: "2026-10-01", prazo_fim: "2026-12-20" });

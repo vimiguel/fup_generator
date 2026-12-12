@@ -1,0 +1,35 @@
+// Formato v2 do conteúdo da Análise (SPEC-020, D3, D13). A v1 (lib/canva/campos.ts) continua legível;
+// o preenchimento do roadmap e dos alertas no Canva fica para a Sprint 04.
+import type { ConteudoAnalise } from "../canva/campos";
+
+export const VERSAO_FORMATO_CONTEUDO = 2;
+
+export type BarraDoRoadmap = {
+  epico: string;
+  inicio: string; // AAAA-MM-DD, já cortado nos limites do trimestre
+  fim: string;
+  /** Posição no trimestre, de 0 (primeiro dia) a 1 (último dia). */
+  posicao_inicio: number;
+  posicao_fim: number;
+};
+
+export type Roadmap = {
+  inicio: string; // primeiro dia do trimestre
+  fim: string; // último dia do trimestre
+  /** Posição da data da geração no trimestre (0 a 1); null se estiver fora dele. */
+  hoje: number | null;
+  /** RN26: épicos mais curtos primeiro. */
+  barras: BarraDoRoadmap[];
+  /** Épicos com Prazo sem início ou sem fim: ficam fora das barras (RN23: o LLM aponta). */
+  sem_prazo: string[];
+};
+
+export type ConteudoAnaliseV2 = Omit<ConteudoAnalise, "backlog"> & {
+  roadmap: Roadmap;
+  /** RN27: épicos com status Backlog; a descrição é escrita pelo redator (SPEC-021). */
+  backlog: { epico: string; descricao: string }[];
+  /** Alertas do agente de sinais (SPEC-021). */
+  alertas: { entrega: string | null; texto: string }[];
+  /** RN01: o que veio vazio do Notion. */
+  vazios: string[];
+};
