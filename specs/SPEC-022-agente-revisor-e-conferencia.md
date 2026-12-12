@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-007
 **Sprint:** 03
 **Depende de:** SPEC-021
@@ -35,11 +35,11 @@ Como analista, quero uma revisão crítica do texto gerado e uma conferência au
 - Lê: pacote e saída da SPEC-021. Não grava nada nesta spec.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado o modelo simulado, quando reviso, então recebo ajustes com criticidade, pontos de exposição e o sinal "pronta para enviar".
-- [ ] [auto] Dado um destaque que cita uma entrega fora do pacote, quando confiro, então ele é marcado como citação sem fonte e "pronta para enviar" = não, mesmo com o revisor dizendo sim.
-- [ ] [auto] Dado uma seção vazia (ex.: próximos passos), quando confiro, então ela aparece marcada.
-- [ ] [auto] Dado uma saída do revisor fora do formato, quando reviso, então há 1 nova tentativa e, persistindo, um erro claro.
-- [ ] Dado a análise gerada do Antifraude, quando reviso, então os ajustes fazem sentido para o PMO.
+- [x] [auto] Dado o modelo simulado, quando reviso, então recebo ajustes com criticidade, pontos de exposição e o sinal "pronta para enviar".
+- [x] [auto] Dado um destaque que cita uma entrega fora do pacote, quando confiro, então ele é marcado como citação sem fonte e "pronta para enviar" = não, mesmo com o revisor dizendo sim.
+- [x] [auto] Dado uma seção vazia (ex.: próximos passos), quando confiro, então ela aparece marcada.
+- [x] [auto] Dado uma saída do revisor fora do formato, quando reviso, então há 1 nova tentativa e, persistindo, um erro claro.
+- [ ] Dado a análise gerada do Antifraude, quando reviso, então os ajustes fazem sentido para o PMO. _Gerado em 12/12/2026 em `revisao-antifraude.md` (fora do git): revisor Sonnet 5.5, 90 s, ~US$ 0,14. Aguarda a leitura do PMO._
 
 ## 7. Requisitos não funcionais
 - Testes sem internet (modelo simulado). Medir tokens e tempo na primeira rodada.
