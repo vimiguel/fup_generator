@@ -4,23 +4,14 @@ import { useActionState } from "react";
 import { Botao, BotaoLink, Campo, MensagemErro } from "@/components/ui";
 import type { CampoFormulario, EstadoFormulario, ValoresFormulario } from "@/lib/projetos/validar";
 
-const CAMPOS: { campo: CampoFormulario; rotulo: string; tipo: "texto" | "area" | "link" }[] = [
+// SPEC-013: os links do Notion saíram do Projeto e ficam em cada Trimestre (RN13).
+const CAMPOS: { campo: CampoFormulario; rotulo: string; tipo: "texto" | "area" }[] = [
   { campo: "nome", rotulo: "Nome", tipo: "texto" },
   { campo: "descricao", rotulo: "Descrição", tipo: "area" },
   { campo: "analista_responsavel", rotulo: "Analista responsável", tipo: "texto" },
-  { campo: "link_pagina", rotulo: "Link da página do projeto no Notion", tipo: "link" },
-  { campo: "link_stakeholders", rotulo: "Link do banco de Stakeholders", tipo: "link" },
-  { campo: "link_roadmap", rotulo: "Link do banco de Roadmap", tipo: "link" },
 ];
 
-const VAZIO: ValoresFormulario = {
-  nome: "",
-  descricao: "",
-  analista_responsavel: "",
-  link_pagina: "",
-  link_stakeholders: "",
-  link_roadmap: "",
-};
+const VAZIO: ValoresFormulario = { nome: "", descricao: "", analista_responsavel: "" };
 
 // Formulário de Projeto, usado no cadastro (SPEC-007) e na edição (SPEC-008), no padrão da SPEC-011.
 export function FormularioProjeto({
@@ -51,7 +42,7 @@ export function FormularioProjeto({
         };
         return (
           <Campo key={campo} id={campo} rotulo={rotulo} erro={erro ? `${rotulo}: ${erro}` : undefined}>
-            {tipo === "area" ? <textarea rows={4} {...props} /> : <input type={tipo === "link" ? "url" : "text"} {...props} />}
+            {tipo === "area" ? <textarea rows={4} {...props} /> : <input type="text" {...props} />}
           </Campo>
         );
       })}

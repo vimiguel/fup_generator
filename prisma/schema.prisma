@@ -1,4 +1,4 @@
-// Espelha docs/entidades.md (D7). Nomes em português e snake_case (SPEC-003).
+// Espelha docs/entidades.md (D7, D12). Nomes em português e snake_case (SPEC-003).
 // Conexão: definida em prisma.config.ts (migrações) e lib/db.ts (aplicação).
 
 generator client {
@@ -25,19 +25,46 @@ enum StatusAnalise {
   @@map("status_analise")
 }
 
+enum Trimestre {
+  Q1
+  Q2
+  Q3
+  Q4
+
+  @@map("trimestre")
+}
+
 model Projeto {
-  id                   String    @id @default(uuid()) @db.Uuid
+  id                   String             @id @default(uuid()) @db.Uuid
   nome                 String
   descricao            String
   analista_responsavel String
-  notion_page_id       String    @unique // RN06
-  stakeholders_db_id   String
-  roadmap_db_id        String
-  criado_em            DateTime  @default(now()) @db.Timestamptz(6)
-  atualizado_em        DateTime  @updatedAt @db.Timestamptz(6)
+  criado_em            DateTime           @default(now()) @db.Timestamptz(6)
+  atualizado_em        DateTime           @updatedAt @db.Timestamptz(6)
   analises             Analise[]
+  trimestres           TrimestreProjeto[]
 
   @@map("projeto")
+}
+
+// Trimestre do projeto (D12, SPEC-013): os 4 IDs do Notion de um ano + trimestre (RN13).
+model TrimestreProjeto {
+  id                 String    @id @default(uuid()) @db.Uuid
+  projeto_id         String    @db.Uuid
+  ano                Int
+  trimestre          Trimestre
+  notion_page_id     String    @unique // RN15
+  stakeholders_db_id String
+  roadmap_db_id      String
+  evolucoes_db_id    String? // vazio só nos trimestres vindos da migração; o formulário exige (RN14)
+  criado_em          DateTime  @default(now()) @db.Timestamptz(6)
+  atualizado_em      DateTime  @updatedAt @db.Timestamptz(6)
+
+  // RN08: excluir o projeto exclui os seus trimestres.
+  projeto Projeto @relation(fields: [projeto_id], references: [id], onDelete: Cascade)
+
+  @@unique([projeto_id, ano, trimestre]) // RN15
+  @@map("trimestre_projeto")
 }
 
 model CicloFUP {

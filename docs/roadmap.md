@@ -8,8 +8,8 @@
 |---|---|---|---|---|---|---|
 | 00 - Criar entidades, relacionamentos e estrutura da aplicação | MVP | 07/12–08/12/2026 | Entregar a base do projeto para que as funcionalidades sejam implementadas: fluxo de desenvolvimento (GitHub → Vercel), banco de dados configurado com as primeiras entidades e a validação técnica do Canva, que é o maior risco do MVP. | — (sprint de infraestrutura) | SPEC-001, SPEC-002, SPEC-003, SPEC-004, SPEC-005 | Completed |
 | 01 - Cadastro de projeto | MVP | 10/12–11/12/2026 | Permitir que o analista cadastre, consulte, edite e exclua seus projetos numa tela simples, informando os links do Notion do projeto; a aplicação extrai e guarda apenas os IDs, prontos para a leitura do Notion na Sprint 03. | FTE-001 | SPEC-006, SPEC-007, SPEC-008, SPEC-009 | Completed |
-| 02 - Primeiro layout e design do projeto | MVP | 09/12–10/12/2026 | Construir a identidade visual, os padrões de design e os mocks das jornadas principais: definir o padrão visual da aplicação (cores, tipografia, componentes e estrutura de telas) e deixar prontas, com dados de exemplo, as jornadas de cadastro de projeto e de ciclo de FUP, para que as próximas sprints só conectem dados reais, sem retrabalho de design. | FTE-002, FTE-003 | SPEC-010, SPEC-011 | Planned |
-| 03 - Conectar ao Notion e transformar informação tática em analise estratégica | MVP | 10/12–11/12/2026 | — | — | — | Planned |
+| 02 - Primeiro layout e design do projeto | MVP | 09/12–10/12/2026 | Construir a identidade visual, os padrões de design e os mocks das jornadas principais: definir o padrão visual da aplicação (cores, tipografia, componentes e estrutura de telas) e deixar prontas, com dados de exemplo, as jornadas de cadastro de projeto e de ciclo de FUP, para que as próximas sprints só conectem dados reais, sem retrabalho de design. | FTE-002, FTE-003 | SPEC-010, SPEC-011, SPEC-012 | Completed |
+| 03 - Conectar ao Notion e transformar informação tática em analise estratégica | MVP | 10/12–11/12/2026 | O analista escolhe um projeto num ciclo de FUP; a aplicação lê o Notion daquele trimestre, agentes de IA transformam a informação tática em análise executiva, e o analista vê a análise organizada como ficará no Canva para aprovar ou gerar novamente. | FTE-004, FTE-005, FTE-006, FTE-007, FTE-008 | — | Planned |
 | 04 - Gerar layout no Canva | MVP | 11/12/2026 | Com um clique, a Análise aprovada de um projeto vira o report FUP no Canva, no layout oficial e com a tabela colorida, e o analista recebe o link do design pronto. | — | — | Planned |
 | 05 - Comparar analises | MVP | — | — | — | — | Planned |
 | 06 - Gerenciar acesso e definir ambientes | v1 | — | — | — | — | Planned |
@@ -72,8 +72,31 @@ Specs previstas (nascem via `/spec`): padrão visual e estrutura de telas; cadas
 
 **Riscos:** biblioteca de estilo nova exige ADR (começar com estilos próprios); telas com dados de exemplo podem confundir em produção (aviso visível de "exemplo" até a Sprint 03); conteúdo real da análise pode não caber no painel (painel segue as seções do `conteudo` da Análise, D7, e do template FUP); período da sprint (09–10/12) está antes da Sprint 01 (PMO ajustar as datas).
 
+## Sprint 03 — escopo
+1. **FTE-004-Cadastro de projeto por trimestre:** ano e trimestre com os 4 links (página, Stakeholders, Roadmap, Evoluções); conferência de acesso e de campos ao salvar.
+2. **FTE-005-Ciclo de FUP com dados reais:** criar ciclo, selecionar projetos e mostrar só os selecionados, gravando no banco.
+3. **FTE-006-Leitura do Notion e pacote do período:** leitura sem LLM do cabeçalho, stakeholders, Roadmap, entregas e cards do período; pacote salvo no banco com campos vazios marcados.
+4. **FTE-007-Análise executiva por agentes:** agente de sinais por entrega + agente redator + conferência sem LLM; análise salva como rascunho no formato dos campos do Canva.
+5. **FTE-008-Revisar e aprovar a análise:** tela com a análise organizada pelos campos do Canva, alertas e vazios em destaque; aprovar ou gerar novamente.
+
+**Fora da sprint:** gerar o Canva e o link no ciclo (Sprint 04); comparar com a análise anterior (Sprint 05); editar o texto da análise ou conversar com o LLM (fora do MVP); migrar os projetos de teste do Q2 para o Q4 no Notion (tarefa à parte, pausada).
+
+**Ganhos esperados:** primeira análise executiva gerada de ponta a ponta a partir de um Notion preenchido, sem copiar nada à mão; alertas automáticos de atraso sem replanejamento, replanejamento que passa do mês e entrega sem atualização; custo de tokens controlado, com cada agente recebendo só o pacote enxuto de que precisa (D3); histórico por trimestre no cadastro, base para a comparação da Sprint 05.
+
+**Critérios de pronto:**
+- [ ] Projeto cadastrado por ano e trimestre, com acesso ao Notion conferido ao salvar.
+- [ ] Ciclo criado com projetos selecionados, gravado no banco.
+- [ ] Pacote do período lido do Notion e salvo, com campos vazios marcados.
+- [ ] Análise gerada pelos agentes e salva como rascunho, no formato dos campos do Canva.
+- [ ] Analista aprova ou gera novamente pela tela; versão aprovada salva.
+- [ ] Testado com os 4 projetos de teste; specs implementadas com `testar` passando.
+
+**Dependências:** ADR D4 atualizada (Evoluções por trimestre com visões por semana, tabela de Entregas, fim da tabela de Mudanças de status, data de edição do Notion); ADR nova de cadastro por ano e trimestre; ADR nova de agentes, modelos e teto de tokens; regras de negócio novas aprovadas; prompts publicados em Prompts e KB; integração "Conexão projeto FUP" conectada às páginas dos projetos e a "FUP - Tabelas de referência"; chaves do Notion e da Anthropic na Vercel. Ordem: FTE-004 → FTE-005 → FTE-006 → FTE-007 → FTE-008.
+
+**Riscos:** sprint grande, com 5 features (a FTE-005 pode ir para a Sprint 04 se apertar; FTE-006 e FTE-007 são o núcleo); tempo de geração passar do limite do plano da Vercel, D11 (agentes em paralelo por entrega e indicação de progresso); custo de tokens (pacote enxuto, modelo mais barato no agente de sinais, teto por análise); LLM inventar informação (dados estruturados copiados pela aplicação e conferência sem LLM, RN01 e RN02); template do Notion fora do padrão (conferência ao salvar o cadastro, FTE-004); conflito entre o Miro e a RN11 sobre gerar de novo após aprovar (decidir na FTE-008 antes da spec).
+
 ## Sprint 04 — escopo
-1. **Gerar o report no Canva a partir da Análise (sai de prova para produção):** base pronta na SPEC-005 (módulo `lib/canva`, modelo com 44 campos e 7 selos de cor). Inclui botão "Gerar no Canva" na Análise aprovada → rota no servidor → `gerarReport()` → link do design salvo e mostrado; login do Canva uma vez pelo app (OAuth) com token guardado de forma segura; selos enviados uma vez e reaproveitados; limite de caracteres por campo antes do envio; linha do tempo dos épicos. As features nascem no Notion a partir deste escopo.
+1. **Gerar o report no Canva a partir da Análise (sai de prova para produção):** base pronta na SPEC-005 (módulo `lib/canva`, modelo com 44 campos e 7 selos de cor). Inclui botão "Gerar no Canva" na Análise aprovada → rota no servidor → `gerarReport()` → link do design salvo e mostrado; login do Canva uma vez pelo app (OAuth) com token guardado de forma segura; selos enviados uma vez e reaproveitados; limite de caracteres por campo antes do envio; linha do tempo dos épicos; quadro de entregas sem limite fixo de linhas: com muitas entregas, reduzir campos e elementos abaixo da tabela para caber (decisão do PMO em 12/12/2026, FTE-008). **Cenário de teste obrigatório:** gerar o report de um projeto com mais de 6 entregas e conferir que nada some nem invade outro bloco. As features nascem no Notion a partir deste escopo.
 
 **Fora da sprint:** exportar PDF, cor do Prazo vencido, editar o report pelo app.
 
@@ -81,6 +104,6 @@ Specs previstas (nascem via `/spec`): padrão visual e estrutura de telas; cadas
 
 **Dependências:** Sprint 03 (Análise aprovada no formato `ConteudoAnalise`, respeitando os limites de caracteres); SPEC-005 mergeada (resultado em `scripts/prova-canva/RESULTADO.md`); app no Canva Developers e modelo "FUP template" na conta Canva Pro do PMO; variáveis `CANVA_CLIENT_ID`, `CANVA_CLIENT_SECRET`, `CANVA_MODELO_DESIGN_ID` na Vercel.
 
-**Decisões antes da sprint (RN ou ADR):** onde guardar o token do Canva e se é uma conta só ou uma por analista (ADR); o que fazer com mais de 5 entregas (RN); linha do tempo dos épicos: barras prontas, imagem gerada (biblioteca nova, ADR) ou fixa no MVP (ADR); limites de caracteres por campo confirmados com textos reais, hoje ~20 no nome do projeto e ~32 na entrega (RN).
+**Decisões antes da sprint (RN ou ADR):** onde guardar o token do Canva e se é uma conta só ou uma por analista (ADR); ~~o que fazer com mais de 5 entregas~~ decidido pelo PMO em 12/12/2026: o Canva não fica limitado a um número de entregas e, se preciso, reduz os campos abaixo da tabela; na Sprint 03 a tela de revisão só sinaliza o excesso e o redator fica mais objetivo nos destaques com mais de 6 entregas; linha do tempo dos épicos: barras prontas, imagem gerada (biblioteca nova, ADR) ou fixa no MVP (ADR), com início e fim de cada épico vindos do Prazo (de-até) no Roadmap do Notion, calculados pela aplicação sem IA (FTE-007); limites de caracteres por campo confirmados com textos reais, hoje ~20 no nome do projeto e ~32 na entrega (RN).
 
 **Riscos:** texto maior que a caixa quebra o layout (limite no prompt e checagem antes do envio); token do Canva expira ou é trocado (guardar sempre o novo, pedir login de novo se falhar); modelo alterado à mão perde um campo (`validarCampos()` barra antes de gerar); conta pessoal do PMO (rever com usuários reais, D11); limite de 60 chamadas/min (um report por vez).

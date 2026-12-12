@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Novo projeto · FUP generator" };
 export default function NovoProjeto() {
   return (
     <>
-      <CabecalhoPagina titulo="Novo projeto" subtitulo="Cole os links do Notion: a aplicação extrai e guarda só os IDs." />
+      <CabecalhoPagina titulo="Novo projeto" subtitulo="Depois de salvar, adicione os trimestres com os links do Notion." />
       <Cartao>
         <FormularioProjeto salvar={salvarProjeto} />
       </Cartao>

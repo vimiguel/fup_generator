@@ -1,5 +1,5 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "./generated/prisma/client";
+import { PrismaClient, type Trimestre } from "./generated/prisma/client";
 
 // Módulo único de acesso ao banco (SPEC-003). Nenhuma consulta fora daqui.
 
@@ -24,29 +24,27 @@ export async function contarProjetos(): Promise<number> {
   return db.projeto.count();
 }
 
-/** Dados de um Projeto informados pelo usuário (IDs já extraídos dos links – RN04). */
+/** Dados de um Projeto informados pelo usuário (RN13: os IDs do Notion ficam no Trimestre). */
 export type DadosProjeto = {
   nome: string;
   descricao: string;
   analista_responsavel: string;
-  notion_page_id: string;
-  stakeholders_db_id: string;
-  roadmap_db_id: string;
 };
 
-/** Lista para a tela de Projetos, ordenada por nome (SPEC-007). */
+/** Trimestres do mais recente para o mais antigo (SPEC-013). */
+const ORDEM_TRIMESTRES = [{ ano: "desc" as const }, { trimestre: "desc" as const }];
+
+/** Lista para a tela de Projetos, ordenada por nome, com os trimestres (SPEC-007, SPEC-013). */
 export async function listarProjetos() {
   return db.projeto.findMany({
-    select: { id: true, nome: true, descricao: true, analista_responsavel: true },
+    select: {
+      id: true,
+      nome: true,
+      descricao: true,
+      analista_responsavel: true,
+      trimestres: { select: { ano: true, trimestre: true }, orderBy: ORDEM_TRIMESTRES },
+    },
     orderBy: [{ nome: "asc" }, { criado_em: "asc" }],
-  });
-}
-
-/** Projeto que já usa esta página do Notion, se houver (RN06). */
-export async function buscarProjetoPorPaginaNotion(notionPageId: string) {
-  return db.projeto.findUnique({
-    where: { notion_page_id: notionPageId },
-    select: { id: true, nome: true },
   });
 }
 
@@ -56,7 +54,7 @@ export async function criarProjeto(dados: DadosProjeto) {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Projeto para edição (SPEC-008); id fora do formato UUID é tratado como não encontrado. */
+/** Projeto com os seus trimestres (SPEC-008, SPEC-013); id fora do formato UUID é tratado como não encontrado. */
 export async function buscarProjeto(id: string) {
   if (!UUID.test(id)) return null;
   return db.projeto.findUnique({
@@ -66,9 +64,18 @@ export async function buscarProjeto(id: string) {
       nome: true,
       descricao: true,
       analista_responsavel: true,
-      notion_page_id: true,
-      stakeholders_db_id: true,
-      roadmap_db_id: true,
+      trimestres: {
+        select: {
+          id: true,
+          ano: true,
+          trimestre: true,
+          notion_page_id: true,
+          stakeholders_db_id: true,
+          roadmap_db_id: true,
+          evolucoes_db_id: true,
+        },
+        orderBy: ORDEM_TRIMESTRES,
+      },
     },
   });
 }
@@ -105,4 +112,57 @@ export async function excluirProjeto(
     await tx.projeto.delete({ where: { id } });
     return { ok: true } as const;
   });
+}
+
+/** Dados de um Trimestre do projeto, com os IDs já extraídos dos links (RN13). */
+export type DadosTrimestre = {
+  ano: number;
+  trimestre: Trimestre;
+  notion_page_id: string;
+  stakeholders_db_id: string;
+  roadmap_db_id: string;
+  evolucoes_db_id: string;
+};
+
+/** Trimestre de um projeto para edição; ids fora do formato UUID são tratados como não encontrados. */
+export async function buscarTrimestre(projetoId: string, trimestreId: string) {
+  if (!UUID.test(projetoId) || !UUID.test(trimestreId)) return null;
+  return db.trimestreProjeto.findFirst({
+    where: { id: trimestreId, projeto_id: projetoId },
+    select: {
+      id: true,
+      ano: true,
+      trimestre: true,
+      notion_page_id: true,
+      stakeholders_db_id: true,
+      roadmap_db_id: true,
+      evolucoes_db_id: true,
+      projeto: { select: { id: true, nome: true } },
+    },
+  });
+}
+
+/** Trimestre do mesmo projeto com o mesmo ano + trimestre, se houver (RN15). */
+export async function buscarTrimestrePorPeriodo(projetoId: string, ano: number, trimestre: Trimestre) {
+  return db.trimestreProjeto.findUnique({
+    where: { projeto_id_ano_trimestre: { projeto_id: projetoId, ano, trimestre } },
+    select: { id: true },
+  });
+}
+
+/** Trimestre (de qualquer projeto) que já usa esta página do Notion, se houver (RN15). */
+export async function buscarTrimestrePorPaginaNotion(notionPageId: string) {
+  return db.trimestreProjeto.findUnique({
+    where: { notion_page_id: notionPageId },
+    select: { id: true, ano: true, trimestre: true, projeto: { select: { nome: true } } },
+  });
+}
+
+export async function criarTrimestre(projetoId: string, dados: DadosTrimestre) {
+  return db.trimestreProjeto.create({ data: { ...dados, projeto_id: projetoId }, select: { id: true } });
+}
+
+/** atualizado_em muda sozinho (@updatedAt). RN18: não depende de ciclo aberto. */
+export async function atualizarTrimestre(trimestreId: string, dados: DadosTrimestre) {
+  return db.trimestreProjeto.update({ where: { id: trimestreId }, data: dados, select: { id: true } });
 }
