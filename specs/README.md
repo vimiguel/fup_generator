@@ -35,4 +35,4 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-016 | Ciclos e jornada com dados reais | FTE-005 | 03 | implementada |
 | SPEC-017 | Bloquear edição de projeto com ciclo aberto | FTE-005 | 03 | implementada |
 | SPEC-018 | Ler o Notion do trimestre e montar o pacote do período | FTE-006 | 03 | implementada |
-| SPEC-019 | Ler o Notion no ciclo, guardar o pacote e avisar o que veio vazio | FTE-006 | 03 | rascunho |
+| SPEC-019 | Ler o Notion no ciclo, guardar o pacote e avisar o que veio vazio | FTE-006 | 03 | implementada |

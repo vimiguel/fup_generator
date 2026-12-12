@@ -3,14 +3,16 @@ import { temTrimestreDaData, trimestreDaData } from "./trimestre-da-data";
 
 export type StatusCiclo = "aberto" | "finalizado";
 /** Status da análise de um Projeto do ciclo, na tela. */
-export type StatusProjetoNoCiclo = "nao-gerada" | "revisar" | "aprovada";
+/** "notion-lido": rascunho só com o pacote, sem o texto gerado (SPEC-019). */
+export type StatusProjetoNoCiclo = "nao-gerada" | "notion-lido" | "revisar" | "aprovada";
 
-type AnaliseLida = { status: "rascunho" | "aprovada" | "descartada" };
+type AnaliseLida = { status: "rascunho" | "aprovada" | "descartada"; conteudo?: unknown };
 
 /** RN12: cada ciclo tem a sua análise do projeto. Aprovada vale primeiro; descartada não conta. */
 export function statusDoProjeto(analises: AnaliseLida[]): StatusProjetoNoCiclo {
   if (analises.some((a) => a.status === "aprovada")) return "aprovada";
-  if (analises.some((a) => a.status === "rascunho")) return "revisar";
+  const rascunho = analises.find((a) => a.status === "rascunho");
+  if (rascunho) return rascunho.conteudo === null ? "notion-lido" : "revisar";
   return "nao-gerada";
 }
 

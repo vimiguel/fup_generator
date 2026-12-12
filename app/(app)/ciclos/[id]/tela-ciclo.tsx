@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Botao, MensagemErro, MensagemSucesso, Selo, type Status } from "@/components/ui";
 import type { StatusProjetoNoCiclo } from "@/lib/ciclo/ciclo";
-import { fecharCicloAcao } from "../acoes";
+import { fecharCicloAcao, lerNotionAcao } from "../acoes";
 
 // Tela do ciclo (SPEC-012, SPEC-016): só os Projetos do ciclo, com o status da análise de cada um.
 export type ProjetoNaTela = {
@@ -13,9 +13,16 @@ export type ProjetoNaTela = {
   analista: string;
   trimestre: string | null;
   status: StatusProjetoNoCiclo;
+  /** Leitura do Notion guardada (SPEC-019): data já formatada e o que veio vazio. */
+  leitura: { lidoEm: string; vazios: string[] } | null;
 };
 
-const SELO: Record<StatusProjetoNoCiclo, Status> = { "nao-gerada": "nao-gerada", revisar: "revisar", aprovada: "aprovada" };
+const SELO: Record<StatusProjetoNoCiclo, Status> = {
+  "nao-gerada": "nao-gerada",
+  "notion-lido": "notion-lido",
+  revisar: "revisar",
+  aprovada: "aprovada",
+};
 
 export function TelaCiclo({
   cicloId,
@@ -35,6 +42,8 @@ export function TelaCiclo({
   const [abertoId, setAbertoId] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [fechando, comecar] = useTransition();
+  const [lendo, comecarLeitura] = useTransition();
+  const [erroLeitura, setErroLeitura] = useState<string | null>(null);
   const aberta = projetos.find((p) => p.id === abertoId);
   const aprovadas = projetos.filter((p) => p.status === "aprovada").length;
   const total = projetos.length;
@@ -43,6 +52,12 @@ export function TelaCiclo({
       setErro(null);
       const r = await fecharCicloAcao(cicloId);
       if (r?.erro) setErro(r.erro);
+    });
+  const lerNotion = (projetoId: string) =>
+    comecarLeitura(async () => {
+      setErroLeitura(null);
+      const r = await lerNotionAcao(cicloId, projetoId);
+      if (r.erro) setErroLeitura(r.erro);
     });
 
   return (
@@ -87,7 +102,10 @@ export function TelaCiclo({
                 type="button"
                 className="item-lista"
                 aria-current={p.id === abertoId ? "true" : undefined}
-                onClick={() => setAbertoId(p.id)}
+                onClick={() => {
+                  setAbertoId(p.id);
+                  setErroLeitura(null);
+                }}
               >
                 <strong>{p.nome}</strong>
                 <span className="texto-apoio texto-pequeno">
@@ -117,15 +135,45 @@ export function TelaCiclo({
                 </div>
               </header>
               <div className="painel-corpo painel-gerando">
-                {aberta.status === "nao-gerada" ? (
+                {aberta.status === "aprovada" ? (
                   <>
-                    <h3>Análise ainda não gerada</h3>
-                    <p className="texto-apoio">A leitura do Notion e a análise deste projeto chegam nas próximas etapas.</p>
+                    <h3>Análise aprovada</h3>
+                    <p className="texto-apoio">O conteúdo aparece aqui quando a geração estiver pronta.</p>
                   </>
                 ) : (
                   <>
-                    <h3>{aberta.status === "aprovada" ? "Análise aprovada" : "Análise para revisar"}</h3>
-                    <p className="texto-apoio">O conteúdo aparece aqui quando a geração estiver pronta.</p>
+                    {aberta.leitura ? (
+                      <>
+                        <h3>Notion lido em {aberta.leitura.lidoEm}</h3>
+                        {aberta.leitura.vazios.length === 0 ? (
+                          <p className="texto-apoio">Nada vazio.</p>
+                        ) : (
+                          <>
+                            <p className="texto-apoio">
+                              Veio vazio do Notion ({aberta.leitura.vazios.length}). Corrija no Notion e leia de novo:
+                            </p>
+                            <ul className="lista-vazios">
+                              {aberta.leitura.vazios.map((v) => (
+                                <li key={v}>{v}</li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <h3>Análise ainda não gerada</h3>
+                        <p className="texto-apoio">Leia o Notion do projeto para guardar as informações do período.</p>
+                      </>
+                    )}
+                    {erroLeitura && <MensagemErro>{erroLeitura}</MensagemErro>}
+                    {aberto && (
+                      <div className="formulario-acoes">
+                        <Botao onClick={() => lerNotion(aberta.id)} disabled={lendo}>
+                          {lendo ? "Lendo o Notion…" : aberta.leitura ? "Ler o Notion de novo" : "Ler o Notion"}
+                        </Botao>
+                      </div>
+                    )}
                   </>
                 )}
               </div>

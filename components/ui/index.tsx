@@ -12,10 +12,11 @@ export function BotaoLink({ variante = "primario", className, ...props }: Compon
   return <Link className={juntar("botao", `botao-${variante}`, className)} {...props} />;
 }
 
-export type Status = "nao-gerada" | "revisar" | "gerando" | "aprovada" | "ciclo-aberto" | "ciclo-finalizado";
+export type Status = "nao-gerada" | "notion-lido" | "revisar" | "gerando" | "aprovada" | "ciclo-aberto" | "ciclo-finalizado";
 
 const ROTULO_STATUS: Record<Status, string> = {
   "nao-gerada": "Análise não gerada",
+  "notion-lido": "Notion lido, aguardando a geração",
   revisar: "Para revisar",
   gerando: "Gerando…",
   aprovada: "Aprovada",

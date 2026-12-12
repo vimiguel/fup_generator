@@ -173,7 +173,7 @@ a:hover { color: var(--cor-acao-forte); }
 /* Selo de status */
 .selo { display: inline-block; white-space: nowrap; padding: 2px 10px; border-radius: var(--canto-total); font-size: 12px; font-weight: 600; }
 .selo-revisar { background: var(--cor-selo-revisar); color: var(--cor-selo-revisar-texto); }
-.selo-gerando, .selo-nao-gerada { background: var(--cor-selo-gerando); color: var(--cor-selo-gerando-texto); }
+.selo-gerando, .selo-nao-gerada, .selo-notion-lido { background: var(--cor-selo-gerando); color: var(--cor-selo-gerando-texto); }
 span.botao[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .selo-aprovada, .selo-ciclo-finalizado { background: var(--cor-selo-aprovado); color: var(--cor-selo-aprovado-texto); }
 .selo-ciclo-aberto { background: var(--cor-acao-suave); color: var(--cor-acao-forte); }
@@ -341,3 +341,7 @@ button.item-lista[aria-current="true"] { border-color: var(--cor-acao); }
 @media (max-width: 800px) {
   .revisao-lista { max-width: none; }
 }
+
+/* SPEC-019: avisos do que veio vazio na leitura do Notion */
+.lista-vazios { margin: 8px 0 0; padding-left: 20px; }
+.lista-vazios li { margin: 2px 0; }
