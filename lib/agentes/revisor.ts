@@ -6,6 +6,13 @@ import { chamarAgente, ErroFormato, type ClienteModelo, type UsoDoAgente } from 
 
 export const CRITICIDADES = ["alta", "media", "baixa"] as const;
 
+const ESFORCOS = ["low", "medium", "high", "xhigh", "max"] as const;
+/** Raciocínio do revisor (SPEC-023): ESFORCO_AGENTE_REVISOR; padrão "high" (D13). */
+export function esforcoDoRevisor(): (typeof ESFORCOS)[number] {
+  const v = process.env.ESFORCO_AGENTE_REVISOR?.trim() as (typeof ESFORCOS)[number] | undefined;
+  return v && ESFORCOS.includes(v) ? v : "high";
+}
+
 export type Revisao = {
   ajustes: { criticidade: (typeof CRITICIDADES)[number]; onde: string; problema: string; sugestao: string }[];
   pontos_de_melhoria: string[];
@@ -78,7 +85,7 @@ export async function revisar(
     entrada: entradaDoRevisor(analise, pacote, dataGeracao),
     schema: SCHEMA_REVISOR,
     validar: validarRevisao,
-    esforco: "high", // D13: raciocínio mais profundo no revisor.
+    esforco: esforcoDoRevisor(), // D13; configurável (SPEC-023).
     cliente,
   });
   return { revisao: r.resultado, uso: r.uso };

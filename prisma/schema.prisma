@@ -89,6 +89,7 @@ model Analise {
   periodo_fim    DateTime      @db.Date
   pacote         Json?         @db.JsonB // o que foi lido do Notion, antes de qualquer LLM (SPEC-019, D3)
   conteudo       Json?         @db.JsonB // vazio até a geração do texto (FTE-007)
+  revisao        Json?         @db.JsonB // agente revisor + conferência sem LLM + custo (SPEC-022, SPEC-023, D13)
   versao_formato Int           @default(1)
   status         StatusAnalise @default(rascunho)
   criado_em      DateTime      @default(now()) @db.Timestamptz(6)

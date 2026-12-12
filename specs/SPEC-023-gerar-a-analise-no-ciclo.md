@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-007
 **Sprint:** 03
 **Depende de:** SPEC-022
@@ -43,14 +43,14 @@ Como analista, quero gerar a análise executiva de um projeto do ciclo, ou de to
 - Altera o schema: campo `revisao` (JSON) da Análise, já previsto em `docs/entidades.md`.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado um rascunho só com o pacote e o modelo simulado, quando gero, então o rascunho ganha `conteudo` e `revisao` (com `custo`) e o projeto passa a "Para revisar".
-- [ ] [auto] Dado um rascunho já gerado, quando gero de novo pelo botão do projeto, então o conteúdo é substituído e continua 1 Análise.
-- [ ] [auto] Dado um ciclo com 1 projeto já gerado, 1 aprovado e 2 sem análise gerada, quando clico em "Gerar todas", então só os 2 são gerados e os outros ficam iguais (RN31).
-- [ ] [auto] Dado um ciclo com 1 projeto sem o Notion lido e 1 com o Notion lido, quando clico em "Gerar todas", então o primeiro tem o Notion lido e gerado, e o segundo é gerado com o pacote guardado, sem nova leitura.
-- [ ] [auto] Dado falha de um agente em um projeto, quando gero todas, então nada muda no rascunho desse projeto, ele mostra o aviso e os outros são gerados.
-- [ ] [auto] Dado projeto sem pacote, ciclo finalizado ou análise aprovada, quando gero pelo botão do projeto, então nada é gravado, com aviso.
-- [ ] Dado os 4 projetos de teste com Notion lido, quando clico em "Gerar todas", então vejo as etapas de cada um e, em até ~3,5 min, todos ficam "Para revisar"; tempo e tokens ficam registrados.
-- [ ] Dado o Antifraude, quando reviso com raciocínio médio, então o PMO compara com a revisão de 12/12 e decide o padrão.
+- [x] [auto] Dado um rascunho só com o pacote e o modelo simulado, quando gero, então o rascunho ganha `conteudo` e `revisao` (com `custo`) e o projeto passa a "Para revisar".
+- [x] [auto] Dado um rascunho já gerado, quando gero de novo pelo botão do projeto, então o conteúdo é substituído e continua 1 Análise.
+- [x] [auto] Dado um ciclo com 1 projeto já gerado, 1 aprovado e 2 sem análise gerada, quando clico em "Gerar todas", então só os 2 são gerados e os outros ficam iguais (RN31).
+- [x] [auto] Dado um ciclo com 1 projeto sem o Notion lido e 1 com o Notion lido, quando clico em "Gerar todas", então o primeiro tem o Notion lido e gerado, e o segundo é gerado com o pacote guardado, sem nova leitura.
+- [x] [auto] Dado falha de um agente em um projeto, quando gero todas, então nada muda no rascunho desse projeto, ele mostra o aviso e os outros são gerados.
+- [x] [auto] Dado projeto sem pacote, ciclo finalizado ou análise aprovada, quando gero pelo botão do projeto, então nada é gravado, com aviso.
+- [ ] Dado os 4 projetos de teste com Notion lido, quando clico em "Gerar todas", então vejo as etapas de cada um e, em até ~3,5 min, todos ficam "Para revisar"; tempo e tokens ficam registrados. _Rodada de 12/12/2026 (`geracao-ciclo.md`, fora do git): os 4 gerados e com tempo e tokens registrados, mas o ciclo levou 257 s (não 3,5 min): com o revisor em raciocínio alto, o Onboarding chegou a 256 s, perto do limite de 300 s. Aguarda a decisão do PMO sobre o raciocínio do revisor._
+- [ ] Dado o Antifraude, quando reviso com raciocínio médio, então o PMO compara com a revisão de 12/12 e decide o padrão. _Feito em 12/12/2026 (`geracao-ciclo.md`): alto 92 s × médio 25 s, 11 ajustes em ambos, os mesmos pontos de criticidade alta. Aguarda a decisão do PMO._
 
 ## 7. Requisitos não funcionais
 - Cada geração dentro de 300 s (D11); 4 projetos juntos: ~3 a 3,5 min no total, não a soma.

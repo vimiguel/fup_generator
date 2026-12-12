@@ -18,8 +18,11 @@ export async function escreverAnalise(
   estruturado: ConteudoAnaliseV2,
   dataGeracao: string,
   cliente?: ClienteModelo,
+  /** Avisa quando começa a etapa do redator (SPEC-023, progresso na tela). */
+  aoEscrever?: () => void,
 ): Promise<AnaliseEscrita> {
   const { sinais, uso } = await lerSinais(pacote.entregas, pacote.periodo, dataGeracao, cliente);
+  aoEscrever?.();
   const c = estruturado.cabecalho;
   const { texto, uso: usoRedator } = await escreverTexto(
     {

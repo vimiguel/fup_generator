@@ -345,3 +345,9 @@ button.item-lista[aria-current="true"] { border-color: var(--cor-acao); }
 /* SPEC-019: avisos do que veio vazio na leitura do Notion */
 .lista-vazios { margin: 8px 0 0; padding-left: 20px; }
 .lista-vazios li { margin: 2px 0; }
+
+/* SPEC-023: etapa da geração em andamento. */
+.etapa-geracao {
+  color: var(--cor-texto-apoio, #555);
+  font-style: italic;
+}

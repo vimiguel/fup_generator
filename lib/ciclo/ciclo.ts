@@ -26,3 +26,8 @@ export function trimestreUsado(trimestres: { ano: number; trimestre: string }[],
   const alvo = trimestreDaData(dataReferencia);
   return alvo && temTrimestreDaData(trimestres, dataReferencia) ? `${alvo.ano} ${alvo.trimestre}` : null;
 }
+
+/** RN31: "Gerar todas as análises" gera só os projetos do ciclo sem análise gerada (sem texto ou sem análise). */
+export function pendentesDeGeracao<T extends { status: StatusProjetoNoCiclo }>(projetos: T[]): T[] {
+  return projetos.filter((p) => p.status === "nao-gerada" || p.status === "notion-lido");
+}

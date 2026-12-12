@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Botao, MensagemErro, MensagemSucesso, Selo, type Status } from "@/components/ui";
-import type { StatusProjetoNoCiclo } from "@/lib/ciclo/ciclo";
+import { pendentesDeGeracao, type StatusProjetoNoCiclo } from "@/lib/ciclo/ciclo";
 import { fecharCicloAcao, lerNotionAcao } from "../acoes";
+import { gerarProjeto, type Andamento } from "./gerar";
 
 // Tela do ciclo (SPEC-012, SPEC-016): só os Projetos do ciclo, com o status da análise de cada um.
+// SPEC-023: "Gerar análise" por projeto e "Gerar todas as análises" no ciclo, com as etapas de cada projeto.
 export type ProjetoNaTela = {
   id: string;
   nome: string;
@@ -44,7 +47,28 @@ export function TelaCiclo({
   const [fechando, comecar] = useTransition();
   const [lendo, comecarLeitura] = useTransition();
   const [erroLeitura, setErroLeitura] = useState<string | null>(null);
+  const router = useRouter();
+  const [andamento, setAndamento] = useState<Record<string, Andamento>>({});
+  const [avisoTodas, setAvisoTodas] = useState<string | null>(null);
+  const gerando = Object.values(andamento).some((a) => a.rodando);
   const aberta = projetos.find((p) => p.id === abertoId);
+  const gerar = (projetoId: string, lerSeFaltar: boolean) =>
+    gerarProjeto(cicloId, projetoId, lerSeFaltar, (a) => setAndamento((atual) => ({ ...atual, [projetoId]: a })));
+  const gerarUm = async (projetoId: string) => {
+    await gerar(projetoId, false);
+    router.refresh();
+  };
+  // RN31: só os projetos sem análise gerada; ao mesmo tempo, uma requisição por projeto.
+  const gerarTodas = async () => {
+    setAvisoTodas(null);
+    const pendentes = pendentesDeGeracao(projetos);
+    if (!pendentes.length) {
+      setAvisoTodas("Todos os projetos já têm análise gerada.");
+      return;
+    }
+    await Promise.all(pendentes.map((p) => gerar(p.id, true)));
+    router.refresh();
+  };
   const aprovadas = projetos.filter((p) => p.status === "aprovada").length;
   const total = projetos.length;
   const fechar = () =>
@@ -77,9 +101,14 @@ export function TelaCiclo({
           </div>
         </div>
         {aberto ? (
-          <Botao onClick={fechar} disabled={!podeFechar || fechando}>
-            {fechando ? "Fechando…" : "Fechar ciclo e gerar report"}
-          </Botao>
+          <div className="formulario-acoes">
+            <Botao variante="secundario" onClick={gerarTodas} disabled={gerando || total === 0}>
+              {gerando ? "Gerando…" : "Gerar todas as análises"}
+            </Botao>
+            <Botao onClick={fechar} disabled={!podeFechar || fechando || gerando}>
+              {fechando ? "Fechando…" : "Fechar ciclo e gerar report"}
+            </Botao>
+          </div>
         ) : (
           <Selo status="ciclo-finalizado" />
         )}
@@ -90,6 +119,7 @@ export function TelaCiclo({
         </MensagemSucesso>
       )}
       {erro && <MensagemErro>{erro}</MensagemErro>}
+      {avisoTodas && <MensagemSucesso>{avisoTodas}</MensagemSucesso>}
 
       {total === 0 ? (
         <div className="painel-vazio">Este ciclo ficou sem projetos.</div>
@@ -112,6 +142,8 @@ export function TelaCiclo({
                   {p.trimestre ?? <span className="aviso-trimestre">Sem trimestre para a data do ciclo</span>}
                 </span>
                 <Selo status={SELO[p.status]} />
+                {andamento[p.id]?.rodando && <span className="texto-apoio texto-pequeno etapa-geracao">{andamento[p.id].etapa}…</span>}
+                {andamento[p.id]?.erro && <span className="aviso-trimestre texto-pequeno">Falhou: veja o painel</span>}
               </button>
             ))}
           </div>
@@ -142,6 +174,12 @@ export function TelaCiclo({
                   </>
                 ) : (
                   <>
+                    {aberta.status === "revisar" && (
+                      <>
+                        <h3>Análise gerada, pronta para revisar</h3>
+                        <p className="texto-apoio">O conteúdo e a revisão aparecem aqui na tela de revisão (FTE-008).</p>
+                      </>
+                    )}
                     {aberta.leitura ? (
                       <>
                         <h3>Notion lido em {aberta.leitura.lidoEm}</h3>
@@ -167,11 +205,30 @@ export function TelaCiclo({
                       </>
                     )}
                     {erroLeitura && <MensagemErro>{erroLeitura}</MensagemErro>}
+                    {andamento[aberta.id]?.rodando && (
+                      <p className="etapa-geracao" role="status">
+                        {andamento[aberta.id].etapa}…
+                      </p>
+                    )}
+                    {andamento[aberta.id]?.erro && <MensagemErro>{andamento[aberta.id].erro}</MensagemErro>}
                     {aberto && (
                       <div className="formulario-acoes">
-                        <Botao onClick={() => lerNotion(aberta.id)} disabled={lendo}>
+                        <Botao
+                          variante={aberta.leitura ? "secundario" : undefined}
+                          onClick={() => lerNotion(aberta.id)}
+                          disabled={lendo || !!andamento[aberta.id]?.rodando}
+                        >
                           {lendo ? "Lendo o Notion…" : aberta.leitura ? "Ler o Notion de novo" : "Ler o Notion"}
                         </Botao>
+                        {aberta.leitura && (
+                          <Botao onClick={() => gerarUm(aberta.id)} disabled={lendo || !!andamento[aberta.id]?.rodando}>
+                            {andamento[aberta.id]?.rodando
+                              ? "Gerando…"
+                              : aberta.status === "revisar"
+                                ? "Gerar de novo"
+                                : "Gerar análise"}
+                          </Botao>
+                        )}
                       </div>
                     )}
                   </>
