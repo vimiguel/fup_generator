@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-006
 **Sprint:** 03
 **Depende de:** SPEC-014
@@ -46,13 +46,13 @@ Como analista, quero que a aplicação busque sozinha as informações do Notion
 - Formato do pacote: `versao`, `periodo`, `cabecalho`, `stakeholders`, `epicos`, `entregas` (cada uma com os seus cards do período) e `vazios`.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado respostas simuladas do Notion completas, quando monto o pacote, então ele traz cabeçalho, stakeholders, épicos, entregas e cards, sem vazios.
-- [ ] [auto] Dado um card editado antes do início do período, quando monto o pacote, então ele não entra; editado dentro do período, entra.
-- [ ] [auto] Dado uma entrega "Em andamento" sem card no período, quando monto o pacote, então ela entra sem cards; uma "Entregue" sem card no período não entra.
-- [ ] [auto] Dado um épico, quando monto o pacote, então ele não traz o status do épico.
-- [ ] [auto] Dado a seção Direcionadores ausente ou uma entrega sem prazo, quando monto o pacote, então o campo fica vazio e aparece em `vazios` com o nome.
-- [ ] [auto] Dado Notion fora do ar ou chave ausente, quando monto o pacote, então recebo o erro de conexão ou de configuração, sem pacote parcial.
-- [ ] Dado os 4 projetos de teste, quando monto o pacote de cada um, então sai em poucos segundos e bate com o que está no Notion.
+- [x] [auto] Dado respostas simuladas do Notion completas, quando monto o pacote, então ele traz cabeçalho, stakeholders, épicos, entregas e cards, sem vazios.
+- [x] [auto] Dado um card editado antes do início do período, quando monto o pacote, então ele não entra; editado dentro do período, entra.
+- [x] [auto] Dado uma entrega "Em andamento" sem card no período, quando monto o pacote, então ela entra sem cards; uma "Entregue" sem card no período não entra.
+- [x] [auto] Dado um épico, quando monto o pacote, então ele não traz o status do épico.
+- [x] [auto] Dado a seção Direcionadores ausente ou uma entrega sem prazo, quando monto o pacote, então o campo fica vazio e aparece em `vazios` com o nome.
+- [x] [auto] Dado Notion fora do ar ou chave ausente, quando monto o pacote, então recebo o erro de conexão ou de configuração, sem pacote parcial.
+- [ ] Dado os 4 projetos de teste, quando monto o pacote de cada um, então sai em poucos segundos e bate com o que está no Notion. _Parcial: os 4 batem com o Notion (cabeçalho, 7 stakeholders, 4 épicos, entregas e cards), mas a leitura leva 15 a 18 s por projeto, o mínimo no limite de ~3 chamadas/s com um card por chamada._
 
 ## 7. Requisitos não funcionais
 - Respeita o limite de ~3 chamadas por segundo do Notion; leitura de um projeto em poucos segundos.
