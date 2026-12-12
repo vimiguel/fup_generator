@@ -2,10 +2,16 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { buscarProjeto, db } from "../db";
-import { adicionarTrimestre, editarTrimestre } from "./salvar";
+import { ERRO_SEM_ACESSO } from "../notion/conferir-trimestre";
+import { adicionarTrimestre as adicionarComNotion, editarTrimestre as editarComNotion } from "./salvar";
 import { valoresDoTrimestre, type ValoresTrimestre } from "./validar";
 
 const projetos: string[] = [];
+
+// Os links destes testes são fictícios: a conferência do Notion (SPEC-014) é simulada como ok.
+const notionOk = async () => ({ ok: true }) as const;
+const adicionarTrimestre = (p: string, v: ValoresTrimestre) => adicionarComNotion(p, v, notionOk);
+const editarTrimestre = (p: string, t: string, v: ValoresTrimestre) => editarComNotion(p, t, v, notionOk);
 const novoId = () => randomBytes(16).toString("hex");
 const link = (id = novoId()) => `https://app.notion.com/p/${id}`;
 
@@ -102,6 +108,27 @@ describe("trimestres do projeto no banco (SPEC-013)", () => {
     await expect(
       db.trimestreProjeto.create({ data: { ...base, trimestre: "Q2", notion_page_id: base.notion_page_id } }),
     ).rejects.toMatchObject({ code: "P2002" });
+  });
+
+  it("SPEC-014: Notion com erro não grava nada", async () => {
+    const projeto = await criarProjeto();
+    const r = await adicionarComNotion(projeto, valores(), async () => ({ ok: false, erros: { link_pagina: ERRO_SEM_ACESSO } }));
+    expect(r).toEqual({ ok: false, erros: { link_pagina: ERRO_SEM_ACESSO } });
+    expect(await db.trimestreProjeto.count({ where: { projeto_id: projeto } })).toBe(0);
+  });
+
+  it("SPEC-014: trimestre salvo que perdeu a conexão, editado sem mudar links, mostra a orientação de conectar", async () => {
+    const projeto = await criarProjeto();
+    const r = await adicionarTrimestre(projeto, valores());
+    if (!r.ok) throw new Error("falha ao criar trimestre");
+    const salvo = await db.trimestreProjeto.findUniqueOrThrow({ where: { id: r.id } });
+    let conferiu = false;
+    const e = await editarComNotion(projeto, r.id, valoresDoTrimestre(salvo), async () => {
+      conferiu = true;
+      return { ok: false, erros: { link_pagina: ERRO_SEM_ACESSO } };
+    });
+    expect(conferiu).toBe(true);
+    expect(e).toEqual({ ok: false, erros: { link_pagina: ERRO_SEM_ACESSO } });
   });
 
   it("depois da migração, o índice de análise aprovada continua existindo", async () => {

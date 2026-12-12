@@ -1,4 +1,5 @@
-// Criar e editar Trimestre do projeto (SPEC-013): valida, confere duplicidades (RN15) e grava.
+// Criar e editar Trimestre do projeto (SPEC-013, SPEC-014): valida, confere duplicidades (RN15),
+// confere o Notion (RN17) e só então grava (RN07).
 import {
   atualizarTrimestre,
   buscarProjeto,
@@ -8,6 +9,7 @@ import {
   criarTrimestre,
   type DadosTrimestre,
 } from "../db";
+import { criarConferenciaTrimestre, type ConferirTrimestre } from "../notion/conferir-trimestre";
 import { rotuloTrimestre, validarTrimestre, type ErrosTrimestre, type ValoresTrimestre } from "./validar";
 
 export type ResultadoTrimestre =
@@ -43,13 +45,21 @@ async function tratarCorrida(erro: unknown, projetoId: string, dados: DadosTrime
   return { ok: false, erros };
 }
 
-export async function adicionarTrimestre(projetoId: string, valores: ValoresTrimestre): Promise<ResultadoTrimestre> {
+export async function adicionarTrimestre(
+  projetoId: string,
+  valores: ValoresTrimestre,
+  conferir: ConferirTrimestre = criarConferenciaTrimestre(),
+): Promise<ResultadoTrimestre> {
   const validacao = validarTrimestre(valores);
   if (!validacao.ok) return validacao;
   if (!(await buscarProjeto(projetoId))) return { ok: false, naoEncontrado: true };
 
   const erros = await conferirDuplicidade(projetoId, validacao.dados);
   if (erros) return { ok: false, erros };
+
+  // RN17: nada é salvo se o Notion não estiver acessível ou fora do padrão.
+  const conferencia = await conferir(validacao.dados);
+  if (!conferencia.ok) return conferencia;
 
   try {
     const { id } = await criarTrimestre(projetoId, validacao.dados);
@@ -59,11 +69,12 @@ export async function adicionarTrimestre(projetoId: string, valores: ValoresTrim
   }
 }
 
-/** RN18: editar um trimestre não depende de ciclo aberto. */
+/** RN18: editar um trimestre não depende de ciclo aberto. SPEC-014: confere o Notion mesmo sem mudar links. */
 export async function editarTrimestre(
   projetoId: string,
   trimestreId: string,
   valores: ValoresTrimestre,
+  conferir: ConferirTrimestre = criarConferenciaTrimestre(),
 ): Promise<ResultadoTrimestre> {
   const validacao = validarTrimestre(valores);
   if (!validacao.ok) return validacao;
@@ -71,6 +82,9 @@ export async function editarTrimestre(
 
   const erros = await conferirDuplicidade(projetoId, validacao.dados, trimestreId);
   if (erros) return { ok: false, erros };
+
+  const conferencia = await conferir(validacao.dados);
+  if (!conferencia.ok) return conferencia;
 
   try {
     await atualizarTrimestre(trimestreId, validacao.dados);

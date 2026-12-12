@@ -19,6 +19,7 @@ const LINKS: { campo: CampoTrimestre; rotulo: string }[] = [
 ];
 
 // Formulário de Trimestre do projeto (SPEC-013): ano, trimestre e os 4 links do Notion (RN13, RN14).
+// Ao salvar, a aplicação confere o Notion (SPEC-014).
 export function FormularioTrimestre({
   salvar,
   voltar,
@@ -80,7 +81,7 @@ export function FormularioTrimestre({
       ))}
       <div className="formulario-acoes">
         <Botao type="submit" disabled={salvando}>
-          {salvando ? "Salvando..." : "Salvar"}
+          {salvando ? "Conferindo o Notion…" : "Salvar"}
         </Botao>
         <BotaoLink href={voltar} variante="secundario">
           Cancelar
