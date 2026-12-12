@@ -24,7 +24,10 @@ export type Roadmap = {
   sem_prazo: string[];
 };
 
-export type ConteudoAnaliseV2 = Omit<ConteudoAnalise, "backlog"> & {
+export type ConteudoAnaliseV2 = Omit<ConteudoAnalise, "backlog" | "destaques" | "proximos_passos"> & {
+  /** Escritos pelo redator (SPEC-021); `entrega` é a fonte no pacote, conferida sem LLM (SPEC-022, RN01). */
+  destaques: { entrega: string; titulo: string; descricao: string }[];
+  proximos_passos: { entrega: string; titulo: string; descricao: string }[];
   roadmap: Roadmap;
   /** RN27: épicos com status Backlog; a descrição é escrita pelo redator (SPEC-021). */
   backlog: { epico: string; descricao: string }[];

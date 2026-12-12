@@ -258,10 +258,65 @@ export async function gravarPacote(
       pacote,
       // O texto gerado a partir do pacote anterior deixa de valer (RN29).
       conteudo: Prisma.DbNull,
+      revisao: Prisma.DbNull,
     };
     const rascunho = analises.find((a) => a.status === "rascunho");
     if (rascunho) await tx.analise.update({ where: { id: rascunho.id }, data: dados });
     else await tx.analise.create({ data: { ...dados, projeto_id: projetoId, ciclo_fup_id: cicloId, status: "rascunho" } });
+    return "gravado" as const;
+  });
+}
+
+/** SPEC-023: o que a geração precisa do projeto no ciclo (rascunho com o pacote, trimestres, nome e analista). */
+export async function buscarParaGerar(cicloId: string, projetoId: string) {
+  if (!UUID.test(cicloId) || !UUID.test(projetoId)) return null;
+  const ciclo = await db.cicloFUP.findUnique({
+    where: { id: cicloId },
+    select: { status: true, data_referencia: true, projetos: { where: { projeto_id: projetoId }, select: { id: true } } },
+  });
+  if (!ciclo) return null;
+  const projeto = await db.projeto.findUnique({
+    where: { id: projetoId },
+    select: {
+      nome: true,
+      analista_responsavel: true,
+      trimestres: {
+        select: { ano: true, trimestre: true, notion_page_id: true, stakeholders_db_id: true, roadmap_db_id: true, evolucoes_db_id: true },
+      },
+      analises: { where: { ciclo_fup_id: cicloId }, select: { status: true, pacote: true } },
+    },
+  });
+  if (!projeto) return null;
+  return {
+    ciclo: { status: ciclo.status, data_referencia: dataIso(ciclo.data_referencia), temProjeto: ciclo.projetos.length > 0 },
+    projeto: { nome: projeto.nome, analista: projeto.analista_responsavel },
+    trimestres: projeto.trimestres,
+    aprovadaNoCiclo: projeto.analises.some((a) => a.status === "aprovada"),
+    pacote: projeto.analises.find((a) => a.status === "rascunho")?.pacote ?? null,
+  };
+}
+
+/** SPEC-023, RN29, RN01: grava conteúdo e revisão no rascunho, numa transação, só se o ciclo segue aberto,
+ *  a análise não foi aprovada e o pacote é o mesmo usado na geração (lido_em). Nunca grava texto parcial. */
+export async function gravarAnaliseGerada(
+  cicloId: string,
+  projetoId: string,
+  lidoEm: string,
+  conteudo: object,
+  revisao: object,
+  versaoFormato: number,
+): Promise<"gravado" | "ciclo-finalizado" | "ja-aprovada" | "pacote-mudou"> {
+  return db.$transaction(async (tx) => {
+    const [c] = await tx.$queryRaw<{ status: string }[]>`SELECT status::text FROM ciclo_fup WHERE id = ${cicloId}::uuid FOR UPDATE`;
+    if (!c || c.status !== "aberto") return "ciclo-finalizado" as const;
+    const analises = await tx.analise.findMany({
+      where: { ciclo_fup_id: cicloId, projeto_id: projetoId },
+      select: { id: true, status: true, pacote: true },
+    });
+    if (analises.some((a) => a.status === "aprovada")) return "ja-aprovada" as const;
+    const rascunho = analises.find((a) => a.status === "rascunho");
+    if (!rascunho || (rascunho.pacote as { lido_em?: string } | null)?.lido_em !== lidoEm) return "pacote-mudou" as const;
+    await tx.analise.update({ where: { id: rascunho.id }, data: { conteudo, revisao, versao_formato: versaoFormato } });
     return "gravado" as const;
   });
 }

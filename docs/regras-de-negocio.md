@@ -32,3 +32,4 @@
 - **RN28:** _(FTE-007, FTE-008)_ O que é destaque e o que é outra entrega é julgado pelo agente, não por regra fixa de prioridade. Com mais de 6 entregas, o redator é mais objetivo nos destaques para o report caber no Canva.
 - **RN29:** _(FTE-008)_ Gerar a análise novamente substitui o rascunho anterior; só a última versão é guardada.
 - **RN30:** _(FTE-005, SPEC-017)_ Não é possível editar os dados de um Projeto (nome, descrição, analista) enquanto ele estiver em um Ciclo de FUP aberto. Projetos fora dos ciclos abertos continuam editáveis. Substitui a RN09.
+- **RN31:** _(FTE-007, SPEC-023)_ "Gerar todas as análises" do Ciclo de FUP gera só os Projetos do ciclo que ainda não têm Análise gerada; os que já têm Análise gerada ou aprovada são mantidos. Para gerar de novo um Projeto, usa-se o botão do Projeto (RN29). Análise aprovada nunca é gerada de novo.

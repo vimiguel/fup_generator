@@ -18,8 +18,11 @@ export async function escreverAnalise(
   estruturado: ConteudoAnaliseV2,
   dataGeracao: string,
   cliente?: ClienteModelo,
+  /** Avisa quando começa a etapa do redator (SPEC-023, progresso na tela). */
+  aoEscrever?: () => void,
 ): Promise<AnaliseEscrita> {
   const { sinais, uso } = await lerSinais(pacote.entregas, pacote.periodo, dataGeracao, cliente);
+  aoEscrever?.();
   const c = estruturado.cabecalho;
   const { texto, uso: usoRedator } = await escreverTexto(
     {
@@ -34,9 +37,9 @@ export async function escreverAnalise(
   const descricao = new Map(texto.backlog.map((b) => [b.epico, b.descricao]));
   const conteudo: ConteudoAnaliseV2 = {
     ...estruturado,
-    destaques: texto.destaques.map((d) => ({ titulo: d.titulo, descricao: d.descricao })),
+    destaques: texto.destaques,
     outras_entregas: texto.outras_entregas.map((o) => o.texto),
-    proximos_passos: texto.proximos_passos.map((p) => ({ titulo: p.titulo, descricao: p.descricao })),
+    proximos_passos: texto.proximos_passos,
     backlog: estruturado.backlog.map((b) => ({ epico: b.epico, descricao: descricao.get(b.epico) ?? "" })),
     alertas: texto.alertas,
   };

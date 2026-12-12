@@ -98,7 +98,7 @@ describe("SPEC-021: agentes de sinais e redator", () => {
     const r = await escreverAnalise(p, estruturado(p), "2026-12-12", cliente);
     expect(chamadas.filter((c) => c.model === "modelo-sinais")).toHaveLength(5);
     expect(chamadas.filter((c) => c.model === "modelo-redator")).toHaveLength(1);
-    expect(r.conteudo.destaques).toEqual([{ titulo: "Avanço", descricao: "Texto" }]);
+    expect(r.conteudo.destaques).toEqual([{ entrega: "Entrega 1", titulo: "Avanço", descricao: "Texto" }]);
     expect(r.conteudo.backlog).toEqual([{ epico: "Chat", descricao: "Atendimento no app" }]);
     expect(r.conteudo.alertas).toHaveLength(1);
     expect(r.uso).toHaveLength(6);
