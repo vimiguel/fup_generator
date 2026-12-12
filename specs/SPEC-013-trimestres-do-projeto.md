@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-004
 **Sprint:** 03
 **Depende de:** SPEC-011
@@ -49,14 +49,14 @@ Como analista, quero informar ano e trimestre com os 4 links do Notion e cadastr
 - A migração não pode apagar o índice `analise_uma_aprovada_por_projeto_ciclo` (SQL manual).
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado ano, trimestre e 4 links válidos e diferentes, quando valido o trimestre, então recebo os 4 IDs.
-- [ ] [auto] Dado um campo vazio, um link inválido ou dois links iguais, quando valido, então recebo o erro no campo certo e nada é salvo.
-- [ ] [auto] Dado um projeto com 2026 Q4, quando salvo outro 2026 Q4 no mesmo projeto, então é recusado com mensagem no campo trimestre.
-- [ ] [auto] Dado um trimestre com a página X, quando salvo outro trimestre (de qualquer projeto) com a página X, então é recusado.
-- [ ] [auto] Dado os projetos existentes, quando rodo a migração, então cada um tem o trimestre 2026 Q4 com os 3 IDs antigos e Evoluções vazio, e o índice de análise aprovada continua existindo.
-- [ ] [auto] Dado o formulário de trimestre, quando escolho o ano, então só aparecem 2024, 2025, 2026 e 2027.
-- [ ] Dado um projeto com 2 trimestres, quando abro a tela do projeto, então vejo os dois, do mais recente para o mais antigo.
-- [ ] Dado um trimestre vindo da migração, quando abro a tela do projeto, então vejo "Evoluções pendente" na linha.
+- [x] [auto] Dado ano, trimestre e 4 links válidos e diferentes, quando valido o trimestre, então recebo os 4 IDs.
+- [x] [auto] Dado um campo vazio, um link inválido ou dois links iguais, quando valido, então recebo o erro no campo certo e nada é salvo.
+- [x] [auto] Dado um projeto com 2026 Q4, quando salvo outro 2026 Q4 no mesmo projeto, então é recusado com mensagem no campo trimestre.
+- [x] [auto] Dado um trimestre com a página X, quando salvo outro trimestre (de qualquer projeto) com a página X, então é recusado.
+- [x] [auto] Dado os projetos existentes, quando rodo a migração, então cada um tem o trimestre 2026 Q4 com os 3 IDs antigos e Evoluções vazio, e o índice de análise aprovada continua existindo.
+- [x] [auto] Dado o formulário de trimestre, quando escolho o ano, então só aparecem 2024, 2025, 2026 e 2027.
+- [x] Dado um projeto com 2 trimestres, quando abro a tela do projeto, então vejo os dois, do mais recente para o mais antigo. _(Ordem coberta por teste com banco; tela não conferida no navegador: o PMO pulou a conferência.)_
+- [ ] Dado um trimestre vindo da migração, quando abro a tela do projeto, então vejo "Evoluções pendente" na linha. _(Implementado; não conferido no navegador: o PMO pulou a conferência.)_
 
 ## 7. Requisitos não funcionais
 - Só componentes da SPEC-010. Sem biblioteca nova.

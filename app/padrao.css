@@ -182,7 +182,7 @@ a:hover { color: var(--cor-acao-forte); }
 /* Campo com rótulo e mensagem de erro */
 .campo { display: grid; gap: 6px; }
 .campo label { font-weight: 600; font-size: 13px; }
-.campo input, .campo textarea {
+.campo input, .campo textarea, .campo select {
   min-height: var(--alvo-minimo);
   padding: 10px 12px;
   border: 1px solid var(--cor-borda-forte);
@@ -192,6 +192,7 @@ a:hover { color: var(--cor-acao-forte); }
   font: inherit;
 }
 .campo [aria-invalid="true"] { border-color: var(--cor-destrutivo); }
+.campos-lado-a-lado { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--espaco-4); }
 .mensagem-erro { color: var(--cor-destrutivo); font-size: 13px; margin: 0; }
 .mensagem-sucesso { color: var(--cor-aprovado); margin: 0; font-weight: 600; }
 

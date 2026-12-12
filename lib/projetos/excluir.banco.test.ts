@@ -1,4 +1,4 @@
-// Critérios [auto] da SPEC-009 (testar:completo, branch development).
+// Critérios [auto] da SPEC-009 e da SPEC-013 (testar:completo, branch development).
 import { randomBytes, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, excluirProjeto } from "../db";
@@ -13,9 +13,16 @@ async function criarProjeto(analises: number) {
       nome: "Projeto de teste SPEC-009",
       descricao: "Criado pelo teste automático; apagado ao final.",
       analista_responsavel: "Teste",
-      notion_page_id: novoId(),
-      stakeholders_db_id: novoId(),
-      roadmap_db_id: novoId(),
+      trimestres: {
+        create: {
+          ano: 2026,
+          trimestre: "Q4",
+          notion_page_id: novoId(),
+          stakeholders_db_id: novoId(),
+          roadmap_db_id: novoId(),
+          evolucoes_db_id: novoId(),
+        },
+      },
     },
     select: { id: true },
   });
@@ -53,6 +60,13 @@ describe("exclusão de projeto no banco (SPEC-009)", () => {
     const id = await criarProjeto(0);
     expect(await excluirProjeto(id)).toEqual({ ok: true });
     expect(await db.projeto.findUnique({ where: { id } })).toBeNull();
+  });
+
+  it("projeto some junto com os seus trimestres (RN08, SPEC-013)", async () => {
+    const id = await criarProjeto(0);
+    expect(await db.trimestreProjeto.count({ where: { projeto_id: id } })).toBe(1);
+    expect(await excluirProjeto(id)).toEqual({ ok: true });
+    expect(await db.trimestreProjeto.count({ where: { projeto_id: id } })).toBe(0);
   });
 
   it("projeto com análises: some com todas as suas análises; as de outro projeto continuam (RN08)", async () => {

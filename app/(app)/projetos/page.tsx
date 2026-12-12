@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { BotaoLink, CabecalhoPagina, Cartao, MensagemErro, MensagemSucesso, Tabela } from "@/components/ui";
 import { listarProjetos } from "@/lib/db";
+import { rotuloTrimestre } from "@/lib/trimestres/validar";
 
-// Lista de Projetos (SPEC-007), no padrão visual da SPEC-011.
+// Lista de Projetos (SPEC-007), no padrão visual da SPEC-011, com os trimestres (SPEC-013).
 export const metadata: Metadata = { title: "Projetos · FUP generator" };
 export const dynamic = "force-dynamic";
-
-const NOTION = ["Página", "Stakeholders", "Roadmap"];
 
 export default async function Projetos({
   searchParams,
@@ -21,7 +20,7 @@ export default async function Projetos({
     <>
       <CabecalhoPagina
         titulo="Projetos"
-        subtitulo="Projetos cadastrados com os links do Notion. A aplicação guarda só os IDs."
+        subtitulo="Projetos cadastrados. Os links do Notion ficam em cada trimestre do projeto."
         acao={projetos.length > 0 ? novoProjeto : undefined}
       />
       {criado && <MensagemSucesso>Projeto cadastrado.</MensagemSucesso>}
@@ -32,7 +31,7 @@ export default async function Projetos({
       {projetos.length === 0 ? (
         <Cartao className="vazio">
           <h2>Nenhum projeto cadastrado</h2>
-          <p className="texto-apoio">Cadastre um projeto com os links do Notion para usá-lo nos ciclos de FUP.</p>
+          <p className="texto-apoio">Cadastre um projeto e os seus trimestres para usá-lo nos ciclos de FUP.</p>
           {novoProjeto}
         </Cartao>
       ) : (
@@ -41,7 +40,7 @@ export default async function Projetos({
             <tr>
               <th>Projeto</th>
               <th>Analista</th>
-              <th>Notion</th>
+              <th>Trimestres</th>
               <th className="acoes">Ações</th>
             </tr>
           </thead>
@@ -54,13 +53,11 @@ export default async function Projetos({
                 </td>
                 <td>{p.analista_responsavel}</td>
                 <td>
-                  <div className="selos">
-                    {NOTION.map((n) => (
-                      <span key={n} className="selo selo-neutro">
-                        {n}
-                      </span>
-                    ))}
-                  </div>
+                  {p.trimestres.length > 0 ? (
+                    p.trimestres.map(rotuloTrimestre).join(", ")
+                  ) : (
+                    <span className="texto-apoio">Nenhum trimestre</span>
+                  )}
                 </td>
                 <td className="acoes">
                   <div className="acoes-linha">
