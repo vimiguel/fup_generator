@@ -173,7 +173,8 @@ a:hover { color: var(--cor-acao-forte); }
 /* Selo de status */
 .selo { display: inline-block; white-space: nowrap; padding: 2px 10px; border-radius: var(--canto-total); font-size: 12px; font-weight: 600; }
 .selo-revisar { background: var(--cor-selo-revisar); color: var(--cor-selo-revisar-texto); }
-.selo-gerando { background: var(--cor-selo-gerando); color: var(--cor-selo-gerando-texto); }
+.selo-gerando, .selo-nao-gerada { background: var(--cor-selo-gerando); color: var(--cor-selo-gerando-texto); }
+span.botao[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .selo-aprovada, .selo-ciclo-finalizado { background: var(--cor-selo-aprovado); color: var(--cor-selo-aprovado-texto); }
 .selo-ciclo-aberto { background: var(--cor-acao-suave); color: var(--cor-acao-forte); }
 .selo-neutro { background: var(--cor-linha); color: var(--cor-texto); font-weight: 500; border-radius: 6px; padding: 2px 8px; }
@@ -251,14 +252,6 @@ a:hover { color: var(--cor-acao-forte); }
 .entrada form { display: grid; gap: var(--espaco-4); }
 
 /* Jornada do ciclo de FUP (SPEC-012) */
-.aviso-exemplo {
-  margin: 0;
-  padding: var(--espaco-3) var(--espaco-4);
-  border-radius: var(--canto-m);
-  background: var(--cor-selo-revisar);
-  color: var(--cor-selo-revisar-texto);
-  font-weight: 600;
-}
 .texto-pequeno { font-size: 12px; }
 .texto-alteracao { color: var(--cor-alteracao-texto); font-weight: 600; }
 .rotulo-secao { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cor-texto-apoio); }

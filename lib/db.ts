@@ -96,11 +96,113 @@ export async function criarCicloComProjetos<E>(
   });
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const dataIso = (d: Date) => d.toISOString().slice(0, 10);
+
+/** Ciclos de FUP (SPEC-016): abertos primeiro, depois finalizados; dentro de cada grupo, os mais recentes antes. */
+export async function listarCiclos() {
+  const ciclos = await db.cicloFUP.findMany({
+    select: {
+      id: true,
+      data_referencia: true,
+      status: true,
+      criado_em: true,
+      projetos: { select: { projeto_id: true } },
+      analises: { where: { status: "aprovada" }, select: { projeto_id: true } },
+    },
+    orderBy: [{ status: "asc" }, { data_referencia: "desc" }, { criado_em: "desc" }],
+  });
+  return ciclos.map((c) => {
+    const doCiclo = new Set(c.projetos.map((p) => p.projeto_id));
+    return {
+      id: c.id,
+      data_referencia: dataIso(c.data_referencia),
+      status: c.status,
+      projetos: doCiclo.size,
+      aprovadas: new Set(c.analises.map((a) => a.projeto_id).filter((id) => doCiclo.has(id))).size,
+    };
+  });
+}
+
+/** Um Ciclo de FUP com os seus projetos, os trimestres e as análises daquele ciclo (SPEC-016, RN12). */
+export async function buscarCiclo(id: string) {
+  if (!UUID.test(id)) return null;
+  const ciclo = await db.cicloFUP.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      data_referencia: true,
+      status: true,
+      finalizado_em: true,
+      projetos: {
+        select: {
+          projeto: {
+            select: {
+              id: true,
+              nome: true,
+              analista_responsavel: true,
+              trimestres: { select: { ano: true, trimestre: true } },
+              analises: { where: { ciclo_fup_id: id }, select: { status: true } },
+            },
+          },
+        },
+        orderBy: { projeto: { nome: "asc" } },
+      },
+    },
+  });
+  if (!ciclo) return null;
+  return {
+    id: ciclo.id,
+    data_referencia: dataIso(ciclo.data_referencia),
+    status: ciclo.status,
+    finalizado_em: ciclo.finalizado_em,
+    projetos: ciclo.projetos.map((pc) => pc.projeto),
+  };
+}
+
+/** Fecha o ciclo numa transação; `pode` recebe o ciclo lido dentro dela e decide (D7, RN11). */
+export async function finalizarCiclo(
+  id: string,
+  pode: (ciclo: NonNullable<Awaited<ReturnType<typeof buscarCiclo>>>) => boolean,
+): Promise<"fechado" | "recusado" | "nao-encontrado"> {
+  if (!UUID.test(id)) return "nao-encontrado";
+  return db.$transaction(async (tx) => {
+    // Trava a linha do ciclo para dois cliques simultâneos não fecharem duas vezes.
+    const travado = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM ciclo_fup WHERE id = ${id}::uuid FOR UPDATE`;
+    if (travado.length === 0) return "nao-encontrado" as const;
+    const ciclo = await tx.cicloFUP.findUniqueOrThrow({
+      where: { id },
+      select: {
+        id: true,
+        data_referencia: true,
+        status: true,
+        finalizado_em: true,
+        projetos: {
+          select: {
+            projeto: {
+              select: {
+                id: true,
+                nome: true,
+                analista_responsavel: true,
+                trimestres: { select: { ano: true, trimestre: true } },
+                analises: { where: { ciclo_fup_id: id }, select: { status: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+    const lido = { ...ciclo, data_referencia: dataIso(ciclo.data_referencia), projetos: ciclo.projetos.map((pc) => pc.projeto) };
+    if (!pode(lido)) return "recusado" as const;
+    await tx.cicloFUP.update({ where: { id }, data: { status: "finalizado", finalizado_em: new Date() } });
+    return "fechado" as const;
+  });
+}
+
 export async function criarProjeto(dados: DadosProjeto) {
   return db.projeto.create({ data: dados, select: { id: true } });
 }
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Projeto com os seus trimestres (SPEC-008, SPEC-013); id fora do formato UUID é tratado como não encontrado. */
 export async function buscarProjeto(id: string) {

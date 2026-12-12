@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-005
 **Sprint:** 03
 **Depende de:** SPEC-015
@@ -39,13 +39,13 @@ Como analista, quero ver os ciclos gravados e, em cada ciclo, só os projetos es
 - Altera: CicloFUP.status e finalizado_em ao fechar.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado um ciclo com 2 projetos e 1 análise aprovada, quando tento fechar, então não é permitido; com as 2 aprovadas, é.
-- [ ] [auto] Dado um ciclo com um projeto sem análise, quando tento fechar, então não é permitido.
-- [ ] [auto] Dado um ciclo finalizado, quando tento fechar de novo, então nada muda.
-- [ ] [auto] Dado um projeto em dois ciclos, quando leio cada ciclo, então cada um mostra só a sua análise (RN12).
-- [ ] [auto] Dado ciclos abertos e finalizados, quando listo, então os abertos vêm primeiro, do mais recente para o mais antigo.
-- [ ] Dado um ciclo novo, quando o abro, então vejo só os projetos escolhidos com "Análise não gerada".
-- [ ] Dado as telas do ciclo, quando as abro, então não há mais dados nem aviso de exemplo.
+- [x] [auto] Dado um ciclo com 2 projetos e 1 análise aprovada, quando tento fechar, então não é permitido; com as 2 aprovadas, é.
+- [x] [auto] Dado um ciclo com um projeto sem análise, quando tento fechar, então não é permitido.
+- [x] [auto] Dado um ciclo finalizado, quando tento fechar de novo, então nada muda.
+- [x] [auto] Dado um projeto em dois ciclos, quando leio cada ciclo, então cada um mostra só a sua análise (RN12).
+- [x] [auto] Dado ciclos abertos e finalizados, quando listo, então os abertos vêm primeiro, do mais recente para o mais antigo.
+- [x] Dado um ciclo novo, quando o abro, então vejo só os projetos escolhidos com "Análise não gerada". _(Coberto pela leitura do ciclo e pela regra de status nos testes; a tela não foi aberta no navegador.)_
+- [x] Dado as telas do ciclo, quando as abro, então não há mais dados nem aviso de exemplo. _(Arquivo de exemplos e aviso removidos do código; a tela não foi aberta no navegador.)_
 
 ## 7. Requisitos não funcionais
 - A regra de fechamento é conferida no servidor, não só no botão.
