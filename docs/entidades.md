@@ -2,7 +2,7 @@
 
 > Sincronizado do Notion pelo `/sincronizar`. Não edite à mão.
 
-> Fonte única da verdade para entidades. O Miro contém apenas jornadas. Modelo definido pela D7 (aprovada em 09/12/2026) e atualizado pela D12 (12/12/2026): os links do Notion passam para o Trimestre do projeto.
+> Fonte única da verdade para entidades. O Miro contém apenas jornadas. Modelo definido pela D7 (aprovada em 09/12/2026) e atualizado pela D12 (12/12/2026): os links do Notion passam para o Trimestre do projeto. Em 12/12/2026 (FTE-005) entra o Projeto do ciclo, que guarda os projetos escolhidos para o ciclo antes de existir análise.
 
 ## Entidades
 
@@ -38,6 +38,13 @@ CicloFUP {
   finalizado_em         // data em que o report foi gerado
 }
 
+ProjetoCiclo {
+  id                    // gerado pela aplicação
+  ciclo_fup_id          // ciclo de FUP
+  projeto_id            // projeto escolhido para o ciclo; não se repete no mesmo ciclo
+  criado_em             // data em que o projeto entrou no ciclo
+}
+
 Analise {
   id                    // gerado pela aplicação
   projeto_id            // projeto analisado
@@ -59,15 +66,17 @@ Analise {
 ```
 Projeto  1 ── 0..N  TrimestreProjeto
 Projeto  1 ── 0..N  Analise
-CicloFUP 1 ── 1..N  Analise
+CicloFUP 1 ── 1..N  ProjetoCiclo  N..1  Projeto
+CicloFUP 1 ── 0..N  Analise
 ```
 
 - Um Projeto tem zero ou mais Trimestres; o Ciclo de FUP usa o Trimestre que contém a sua data de referência (RN19).
 - Um Projeto tem zero ou mais Análises, ao longo de vários ciclos.
-- Um Ciclo de FUP tem uma ou mais Análises (FUP de um ou de vários projetos).
+- Um Ciclo de FUP tem um ou mais Projetos do ciclo, escolhidos ao iniciar o ciclo. Um mesmo Projeto pode estar em vários ciclos (RN12), mas só uma vez em cada ciclo.
+- Um Ciclo de FUP tem zero ou mais Análises: a Análise nasce na geração (FTE-006 e FTE-007), sempre de um Projeto do ciclo.
 - Toda Análise pertence a exatamente um Projeto e a exatamente um Ciclo de FUP.
 - Em um mesmo Ciclo, cada Projeto tem no máximo uma Análise aprovada.
-- Um Ciclo só pode ser finalizado quando todos os seus projetos têm uma Análise aprovada.
+- Um Ciclo só pode ser finalizado quando todos os seus Projetos do ciclo têm uma Análise aprovada.
 - A comparação (Sprint 05) usa a última Análise aprovada do mesmo Projeto em um Ciclo anterior.
 
 ## Simplificações intencionais do MVP
