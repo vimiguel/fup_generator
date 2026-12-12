@@ -1,6 +1,6 @@
 // Formato do pacote do período (SPEC-018, D3, D4): o que foi lido do Notion, sem LLM, pronto para guardar
 // (SPEC-019) e para os agentes (FTE-007). Mudou o formato? Suba VERSAO_PACOTE.
-export const VERSAO_PACOTE = 1;
+export const VERSAO_PACOTE = 2;
 
 /** Datas no formato "AAAA-MM-DD"; o período vai de `inicio` a `fim`, inclusive (RN03). */
 export type Periodo = { inicio: string; fim: string };
@@ -34,10 +34,13 @@ export type EpicoDoPacote = {
   prioridade: string | null;
   replanejamento: string | null;
   data_de_entrega: string | null;
+  /** Só para montar o backlog (RN27, SPEC-020): o status do épico em si não vai para o report (RN20). */
+  no_backlog: boolean;
 };
 
 export type Pacote = {
-  versao: typeof VERSAO_PACOTE;
+  /** 1 = sem `no_backlog` nos épicos (lido antes da SPEC-020). */
+  versao: 1 | 2;
   periodo: Periodo;
   /** Cabeçalho do report (D5); null = seção não encontrada ou vazia. */
   cabecalho: { key_results: string[] | null; foco: string | null; prioridades: string[] | null };

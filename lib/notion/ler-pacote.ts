@@ -285,10 +285,13 @@ export async function lerPacote(
       | { data_source_id?: string }
       | undefined)?.data_source_id ?? (await fonteDaTabela(ler, trimestre.roadmap_db_id, "Roadmap"));
   const linhasRoadmap = await consultar(ler, fonteRoadmap);
-  const prioridadesEpicos = await Promise.all(linhasRoadmap.map((r) => nome(vinculos(r.properties.Prioridade)[0])));
+  const [prioridadesEpicos, statusEpicos] = await Promise.all([
+    Promise.all(linhasRoadmap.map((r) => nome(vinculos(r.properties.Prioridade)[0]))),
+    Promise.all(linhasRoadmap.map((r) => nome(vinculos(r.properties.Status)[0]))),
+  ]);
   const epicos: EpicoDoPacote[] = linhasRoadmap.map((r, i) => {
     const p = r.properties;
-    // RN20: o status do épico não entra no pacote.
+    // RN20: o status do épico não entra no pacote; só a marca de backlog (RN27).
     const epico: EpicoDoPacote = {
       nome: titulo(r),
       prazo_inicio: data(p.Prazo),
@@ -296,6 +299,7 @@ export async function lerPacote(
       prioridade: prioridadesEpicos[i],
       replanejamento: data(p.Replanejamento),
       data_de_entrega: data(p["Data de entrega"]),
+      no_backlog: statusEpicos[i] !== null && normalizar(statusEpicos[i]!) === "backlog",
     };
     const rotulo = `Épico ${epico.nome || "sem nome"}`;
     if (!epico.prazo_inicio) vazios.push(`${rotulo}: Prazo (início)`);

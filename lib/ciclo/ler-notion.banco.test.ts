@@ -84,7 +84,7 @@ describe("ler o Notion no ciclo e guardar o pacote (SPEC-019)", () => {
     expect(resto).toHaveLength(0);
     expect(a.status).toBe("rascunho");
     expect(a.conteudo).toBeNull();
-    expect((a.pacote as PacoteGuardado).versao).toBe(1);
+    expect((a.pacote as PacoteGuardado).versao).toBe(2);
     expect((a.pacote as PacoteGuardado).lido_em).toBe(SABADO.toISOString());
     expect(a.periodo_inicio.toISOString().slice(0, 10)).toBe("2026-12-07");
     expect(a.periodo_fim.toISOString().slice(0, 10)).toBe("2026-12-12");

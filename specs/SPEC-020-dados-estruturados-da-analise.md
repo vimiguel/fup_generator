@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-007
 **Sprint:** 03
 **Depende de:** SPEC-019
@@ -44,12 +44,12 @@ Como analista, quero que a parte fixa da análise (cabeçalho, roadmap, quadro d
 - Não grava nada nesta spec.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado entregas com status e prioridades misturados, quando monto o quadro, então a ordem segue a RN25; status fora da lista vai para o fim.
-- [ ] [auto] Dado épicos com prazos de tamanhos diferentes no Q4, quando monto o roadmap, então os mais curtos vêm primeiro e cada barra tem início e fim dentro de outubro a dezembro.
-- [ ] [auto] Dado um épico com Prazo sem fim, quando monto o roadmap, então ele fica fora das barras e aparece como vazio.
-- [ ] [auto] Dado épicos com status Backlog, quando monto o backlog, então só eles entram, pelo nome do Notion.
-- [ ] [auto] Dado o pacote, quando monto o cabeçalho, então KRs, foco, prioridades e stakeholders são cópia exata do pacote (RN02).
-- [ ] Dado o pacote do Antifraude, quando monto os dados, então o quadro e o roadmap batem com o Notion.
+- [x] [auto] Dado entregas com status e prioridades misturados, quando monto o quadro, então a ordem segue a RN25; status fora da lista vai para o fim.
+- [x] [auto] Dado épicos com prazos de tamanhos diferentes no Q4, quando monto o roadmap, então os mais curtos vêm primeiro e cada barra tem início e fim dentro de outubro a dezembro.
+- [x] [auto] Dado um épico com Prazo sem fim, quando monto o roadmap, então ele fica fora das barras e aparece como vazio.
+- [x] [auto] Dado épicos com status Backlog, quando monto o backlog, então só eles entram, pelo nome do Notion.
+- [x] [auto] Dado o pacote, quando monto o cabeçalho, então KRs, foco, prioridades e stakeholders são cópia exata do pacote (RN02).
+- [x] Dado o pacote do Antifraude, quando monto os dados, então o quadro e o roadmap batem com o Notion. _Conferido com o pacote real: 6 entregas na ordem da RN25, 3 barras (mais curta primeiro), épico do bureau (2027, status Backlog) fora das barras e no backlog._
 
 ## 7. Requisitos não funcionais
 - Sem LLM e sem chamada ao Notion: roda em milissegundos.
