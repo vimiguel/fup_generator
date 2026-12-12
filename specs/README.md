@@ -32,5 +32,5 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-013 | Trimestres do projeto | FTE-004 | 03 | implementada |
 | SPEC-014 | Conferência do Notion ao salvar o trimestre | FTE-004 | 03 | implementada |
 | SPEC-015 | Criar ciclo com os projetos selecionados | FTE-005 | 03 | implementada |
-| SPEC-016 | Ciclos e jornada com dados reais | FTE-005 | 03 | rascunho |
+| SPEC-016 | Ciclos e jornada com dados reais | FTE-005 | 03 | aprovada |
 | SPEC-017 | Bloquear edição de projeto com ciclo aberto | FTE-005 | 03 | rascunho |

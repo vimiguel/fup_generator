@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** rascunho
+**Status:** aprovada
 **Feature:** FTE-005
 **Sprint:** 03
 **Depende de:** SPEC-015
@@ -17,7 +17,7 @@ Como analista, quero ver os ciclos gravados e, em cada ciclo, só os projetos es
 - **Tela do ciclo** (a de Revisar análises da SPEC-012, sem mudar o design): à esquerda só os Projetos do ciclo, cada um com o trimestre usado (RN19) e o status: "Análise não gerada", "Para revisar" (rascunho) ou "Aprovada".
 - Painel do projeto sem análise: "Análise ainda não gerada" no lugar do conteúdo.
 - **Fechar ciclo e gerar report:** ativo só com todos os projetos do ciclo com análise aprovada (D7); grava status finalizado e data de finalização e leva à tela Ciclo fechado ("Abrir no Canva" segue só visual).
-- Saem os dados de exemplo e o aviso de "exemplo" dessas telas.
+- Saem já os dados de exemplo e o aviso de "exemplo" dessas telas, mesmo que nenhum ciclo real possa ser fechado até a FTE-008; a jornada completa (fechar com todas aprovadas) é coberta por testes automáticos com análises gravadas.
 
 **Não inclui:**
 - Gerar ou refazer a análise (FTE-006 e FTE-007).
@@ -56,5 +56,9 @@ Como analista, quero ver os ciclos gravados e, em cada ciclo, só os projetos es
 - Projeto do ciclo cujo trimestre foi apagado ou mudou: mostra o aviso "Sem trimestre para a data do ciclo".
 
 ## 9. Perguntas em aberto
+N/A
+
+_Registro:_
 - Com dados reais, nenhum ciclo poderá ser fechado até a FTE-008 aprovar análises. Os dados de exemplo saem já nesta spec? Recomendação: sim, sair agora; a jornada completa é testada com análises gravadas nos testes automáticos.
 Resposta: sim, sair agora
+Resolvido: seção 2 (Inclui)
