@@ -2,7 +2,7 @@
 
 > Sincronizado do Notion pelo `/sincronizar`. Não edite à mão.
 
-> Fonte única da verdade para entidades. O Miro contém apenas jornadas. Modelo definido pela D7 (aprovada em 09/12/2026).
+> Fonte única da verdade para entidades. O Miro contém apenas jornadas. Modelo definido pela D7 (aprovada em 09/12/2026) e atualizado pela D12 (12/12/2026): os links do Notion passam para o Trimestre do projeto.
 
 ## Entidades
 
@@ -12,11 +12,21 @@ Projeto {
   nome                  // nome do projeto, informado pelo usuário
   descricao             // descrição do projeto, informada pelo usuário
   analista_responsavel  // nome do analista; aparece em "Atualizado em/por" no report
-  notion_page_id        // página do projeto no Notion (extraído do link pela aplicação, sem LLM – D3)
-  stakeholders_db_id    // banco de Stakeholders da página
-  roadmap_db_id         // banco de Roadmap (entregas do quarter) da página
   criado_em             // data do cadastro
-  atualizado_em         // data da última edição (ex.: troca de IDs na virada do quarter – D4)
+  atualizado_em         // data da última edição
+}
+
+TrimestreProjeto {
+  id                    // gerado pela aplicação
+  projeto_id            // projeto ao qual o trimestre pertence
+  ano                   // ex.: 2026
+  trimestre             // Q1 | Q2 | Q3 | Q4; ano + trimestre não se repete no projeto (RN15)
+  notion_page_id        // página do trimestre no Notion (extraído do link pela aplicação, sem LLM – D3)
+  stakeholders_db_id    // banco de Stakeholders da página
+  roadmap_db_id         // banco de Roadmap (épicos do trimestre)
+  evolucoes_db_id       // tabela de Evoluções do trimestre (D4); Entregas e Status são descobertos por ela
+  criado_em             // data do cadastro
+  atualizado_em         // data da última edição
 }
 
 CicloFUP {
@@ -34,7 +44,9 @@ Analise {
   ciclo_fup_id          // ciclo de FUP ao qual a análise pertence
   periodo_inicio        // início do período coberto (RN03 – D6)
   periodo_fim           // fim do período coberto (data da geração)
-  conteudo              // JSON com as seções do report (cabeçalho, entregas, destaques, outras entregas, próximos passos, backlog, links)
+  pacote                // JSON com o que foi lido do Notion no período, salvo antes de qualquer LLM (FTE-006)
+  conteudo              // JSON com as seções do report (cabeçalho, roadmap, entregas, destaques, outras entregas, próximos passos, backlog, links)
+  revisao               // JSON do agente revisor: ajustes por criticidade, pontos de exposição, pronta para enviar (D13)
   versao_formato        // versão do formato do JSON, para evoluir o template sem quebrar análises antigas
   status                // rascunho | aprovada | descartada
   criado_em             // data da geração
@@ -45,10 +57,12 @@ Analise {
 ## Relacionamentos
 
 ```
+Projeto  1 ── 0..N  TrimestreProjeto
 Projeto  1 ── 0..N  Analise
 CicloFUP 1 ── 1..N  Analise
 ```
 
+- Um Projeto tem zero ou mais Trimestres; o Ciclo de FUP usa o Trimestre que contém a sua data de referência (RN19).
 - Um Projeto tem zero ou mais Análises, ao longo de vários ciclos.
 - Um Ciclo de FUP tem uma ou mais Análises (FUP de um ou de vários projetos).
 - Toda Análise pertence a exatamente um Projeto e a exatamente um Ciclo de FUP.
@@ -58,7 +72,7 @@ CicloFUP 1 ── 1..N  Analise
 
 ## Simplificações intencionais do MVP
 - Sem entidade Usuário nem `user_id`: acesso por senha única até a v1 (D8). "Atualizado por" vem de `analista_responsavel`.
-- Sem entidade Quarter: na virada do quarter, o usuário edita os IDs do Notion no Projeto (D4).
+- ~~Sem entidade Quarter: na virada do quarter, o usuário edita os IDs do Notion no Projeto (D4).~~ Substituído pela D12: cada trimestre é um TrimestreProjeto.
 - O "Report executivo" não é uma entidade própria: é o Ciclo de FUP finalizado com seu `canva_link`.
 - KRs, Foco, Prioridades e Stakeholders não são guardados no Projeto: são lidos do Notion a cada análise e ficam registrados dentro do `conteudo` da Análise (D5).
-- As tabelas semanais de Evoluções e Mudanças de status não são cadastradas: a estratégia para localizá-las será decidida na Sprint 03 (pendência da D4).
+- Entregas, épicos, cards semanais e status não são guardados como entidades: são lidos do Notion a cada análise e ficam registrados no `pacote` da Análise (D4).
