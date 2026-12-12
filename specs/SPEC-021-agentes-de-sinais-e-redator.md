@@ -2,11 +2,11 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** rascunho
+**Status:** aprovada
 **Feature:** FTE-007
 **Sprint:** 03
 **Depende de:** SPEC-020
-**Referências:** RN01, RN22, RN23, RN28, D1, D3, D13, prompts "kb-contexto-e-estrutura-da-fup"
+**Referências:** RN01, RN22, RN23, RN28, D1, D3, D13, `prompts/agente-sinais.md`, `prompts/agente-redator.md`, `prompts/kb-contexto-e-estrutura-da-fup.md`
 
 ## 1. Objetivo
 Como analista, quero que a análise executiva seja escrita a partir do Notion, com alertas de atraso sem replanejamento, replanejamento que passa do mês e entrega sem atualização; como PMO, quero cada agente com tarefa pequena e prompt versionado.
@@ -16,7 +16,7 @@ Como analista, quero que a análise executiva seja escrita a partir do Notion, c
 - **Agente de sinais** (modelo da variável própria; recomendado Haiku 5.5): uma chamada por entrega, em paralelo. Entrada: a entrega e seus cards do período (JSON enxuto, D3). Saída fixa: o que foi feito, o que falta, motivo do status, alertas (RN22, RN23) e se é destaque ou outra entrega (RN28).
 - **Agente redator** (variável própria; recomendado Sonnet 5.5): entrada = saídas dos sinais + cabeçalho + épicos do backlog. Saída fixa: destaques, outras entregas, próximos passos e descrição de cada épico do backlog, para C-levels. Com mais de 6 entregas, mais objetivo (RN28).
 - Cada agente é uma peça separada em `lib/agentes`: entrada, saída (validada), prompt e modelo próprios (D13). Prompts lidos de `prompts/`; texto fixo com cache de prompt.
-- SDK da Anthropic (D1). Chave e modelos em variáveis de ambiente; entram no `.env.example`.
+- SDK da Anthropic (D1). Variáveis de ambiente `ANTHROPIC_API_KEY`, `MODELO_AGENTE_SINAIS`, `MODELO_AGENTE_REDATOR` e `MODELO_AGENTE_REVISOR` (já no `.env.local`); entram no `.env.example`, sem valores.
 - Saída inválida do modelo (fora do formato): uma nova tentativa; persistindo, erro claro, sem texto parcial.
 
 **Não inclui:**
@@ -33,7 +33,7 @@ Como analista, quero que a análise executiva seja escrita a partir do Notion, c
 ## 4. Fluxo esperado
 1. A aplicação manda cada entrega ao agente de sinais, em paralelo.
 2. Junta as saídas e manda ao redator, com cabeçalho e backlog.
-3. Devolve destaques, outras entregas, próximos passos, backlog descrito e alertas.
+3. Devolve destaques, outras entregas, próximos passos, backlog descrito e alertas; os alertas vão para `alertas` do `conteudo` v2, para a tela de revisão (FTE-008).
 
 ## 5. Dados
 - Lê: pacote e parte estruturada (SPEC-020). Não grava nada nesta spec.
@@ -54,12 +54,15 @@ Como analista, quero que a análise executiva seja escrita a partir do Notion, c
 - Falha em uma entrega: a geração inteira falha com aviso (nada parcial).
 
 ## 9. Perguntas em aberto
+N/A
+
+_Registro:_
 - Os prompts dos agentes de sinais e redator ainda não existem em "Prompts e KB", e as bases "kb-contexto…" e "kb-revisao…" ainda não chegaram a `prompts/`. Recomendação: eu escrevo um rascunho dos dois prompts; você aprova em "Prompts e KB" e roda `/sincronizar prompts` antes do `/aprovar`.
 Resposta: sim, pode ser
-
+Resolvido: prompts criados no Notion e sincronizados em `prompts/` (commit SYNC de 12/12/2026); citados nas Referências
 - Nomes das variáveis: o `.env.local` já tem a chave e um modelo. Recomendação: `ANTHROPIC_API_KEY`, `MODELO_AGENTE_SINAIS`, `MODELO_AGENTE_REDATOR` e `MODELO_AGENTE_REVISOR`, ajustando ao nome que já existe.
 Reposta: ok, ja salvei as variaveis aqui no projeto
-
-
+Resolvido: seção 2 (variáveis de ambiente)
 - Onde ficam os alertas? Recomendação: dentro do `conteudo` v2 (`alertas`), para a tela de revisão (FTE-008) mostrar.
 Resposta: Concordo, seguiremos as recomendações
+Resolvido: seção 4 (passo 3)
