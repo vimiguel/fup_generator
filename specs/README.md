@@ -30,4 +30,4 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-011 | Cadastro de projeto no novo padrão | FTE-002 | 02 | implementada |
 | SPEC-012 | Telas do ciclo de FUP | FTE-003 | 02 | implementada |
 | SPEC-013 | Trimestres do projeto | FTE-004 | 03 | implementada |
-| SPEC-014 | Conferência do Notion ao salvar o trimestre | FTE-004 | 03 | aprovada |
+| SPEC-014 | Conferência do Notion ao salvar o trimestre | FTE-004 | 03 | implementada |

@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-004
 **Sprint:** 03
 **Depende de:** SPEC-013
@@ -43,15 +43,15 @@ Como analista, quero ser avisado ao salvar um trimestre se a integração não a
 - N/A. Só leitura do Notion; nada novo no banco.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado respostas simuladas do Notion com tudo certo, quando confiro, então o resultado é ok.
-- [ ] [auto] Dado "não encontrado" para um dos 4 IDs, quando confiro, então o erro aparece no campo daquele link com a orientação de conectar a página.
-- [ ] [auto] Dado a tabela de Evoluções sem "Semana", ou a de Entregas sem "Data de entrega", quando confiro, então o erro cita o campo e a tabela.
-- [ ] [auto] Dado a tabela de Entregas sem "Prioridade", quando confiro, então o erro cita o campo e a tabela.
-- [ ] [auto] Dado um trimestre salvo cuja página perdeu a conexão, quando salvo a edição sem mudar links, então vejo a orientação de conectar.
-- [ ] [auto] Dado erro de rede ou demora acima do limite, quando confiro, então recebo o aviso geral e nada é salvo.
-- [ ] [auto] Dado `NOTION_API_KEY` ausente, quando confiro, então recebo um erro de configuração claro, sem expor valores.
-- [ ] Dado os 4 projetos de teste, quando salvo o trimestre de cada um com os links reais, então todos passam.
-- [ ] Dado uma página de teste não conectada à integração, quando salvo, então vejo a orientação de conectar.
+- [x] [auto] Dado respostas simuladas do Notion com tudo certo, quando confiro, então o resultado é ok.
+- [x] [auto] Dado "não encontrado" para um dos 4 IDs, quando confiro, então o erro aparece no campo daquele link com a orientação de conectar a página.
+- [x] [auto] Dado a tabela de Evoluções sem "Semana", ou a de Entregas sem "Data de entrega", quando confiro, então o erro cita o campo e a tabela.
+- [x] [auto] Dado a tabela de Entregas sem "Prioridade", quando confiro, então o erro cita o campo e a tabela.
+- [x] [auto] Dado um trimestre salvo cuja página perdeu a conexão, quando salvo a edição sem mudar links, então vejo a orientação de conectar.
+- [x] [auto] Dado erro de rede ou demora acima do limite, quando confiro, então recebo o aviso geral e nada é salvo.
+- [x] [auto] Dado `NOTION_API_KEY` ausente, quando confiro, então recebo um erro de configuração claro, sem expor valores.
+- [x] Dado os 4 projetos de teste, quando salvo o trimestre de cada um com os links reais, então todos passam. _(Conferência real contra o Notion: 4 de 4 ok, de 4 a 5 s cada; tela não aberta no navegador.)_
+- [x] Dado uma página de teste não conectada à integração, quando salvo, então vejo a orientação de conectar. _(Conferência real com a página Q2-PIX, não conectada: mensagem de conectar no campo da página.)_
 
 ## 7. Requisitos não funcionais
 - A chave nunca aparece em tela, log ou mensagem.
