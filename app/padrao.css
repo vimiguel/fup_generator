@@ -351,3 +351,34 @@ button.item-lista[aria-current="true"] { border-color: var(--cor-acao); }
   color: var(--cor-texto-apoio, #555);
   font-style: italic;
 }
+
+/* SPEC-024: análise no formato do report. */
+.previa { display: flex; flex-direction: column; gap: 22px; text-align: left; }
+.conferencia { background: var(--cor-selo-revisar); border-radius: 12px; padding: var(--espaco-4) 20px; }
+.conferencia h3 { margin: 0; }
+.etiqueta-nao-vai { margin: 4px 0 8px; font-size: 12px; font-weight: 700; color: var(--cor-selo-revisar-texto); }
+.report { display: flex; flex-direction: column; gap: 18px; }
+.report h3 { margin: 0; }
+.bloco-report { border-top: 1px solid var(--cor-borda); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.bloco-report h4 { margin: 0; }
+.itens-report { list-style: none; padding: 0 !important; margin: 0 !important; display: flex; flex-direction: column; gap: 8px; }
+.itens-report li { display: flex; flex-direction: column; gap: 2px; }
+.etiqueta-destino { align-self: flex-start; font-size: 11px; font-weight: 700; color: var(--cor-acao-forte); background: var(--cor-acao-suave); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.etiqueta-sem-linha { color: var(--cor-alteracao-texto); background: var(--cor-selo-revisar); white-space: normal; }
+.texto-vazio { color: var(--cor-destrutivo); font-style: italic; font-size: 13px; }
+.texto-quebra { white-space: pre-line; }
+.tabela-report { min-width: 640px; font-size: 13px; }
+.roadmap { position: relative; border: 1px solid var(--cor-borda); border-radius: 8px; padding: 6px 0; }
+.roadmap-meses { display: grid; grid-template-columns: repeat(3, 1fr); font-size: 12px; color: var(--cor-texto-apoio); padding: 0 8px 4px; }
+.roadmap-linha { position: relative; height: 26px; margin: 3px 0; }
+.roadmap-barra { position: absolute; top: 0; height: 22px; background: var(--cor-acao-suave); border: 1px solid var(--cor-acao); border-radius: 6px; font-size: 12px; padding: 2px 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.roadmap-hoje { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--cor-destrutivo); }
+
+/* SPEC-025: revisão do agente. */
+.revisao-agente { border: 1px solid var(--cor-borda); border-radius: 12px; padding: var(--espaco-4) 20px; display: flex; flex-direction: column; gap: 10px; }
+.revisao-agente h3, .revisao-agente p { margin: 0; }
+.sinal-pronta { font-weight: 700; color: var(--cor-aprovado); }
+.sinal-nao-pronta { font-weight: 700; color: var(--cor-destrutivo); }
+.grupo-ajustes li { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.criticidade-alta { color: var(--cor-destrutivo); }
+.criticidade-media { color: var(--cor-alteracao-texto); }

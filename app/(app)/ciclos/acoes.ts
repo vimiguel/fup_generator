@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { aprovarAnalise, desfazerAprovacao } from "@/lib/ciclo/aprovar";
 import { fecharCiclo } from "@/lib/ciclo/fechar";
 import { iniciarCiclo } from "@/lib/ciclo/iniciar";
 import { lerNotionNoCiclo } from "@/lib/ciclo/ler-notion";
@@ -29,4 +30,17 @@ export async function lerNotionAcao(cicloId: string, projetoId: string): Promise
   if (!r.ok) return { erro: r.erro };
   revalidatePath(`/ciclos/${cicloId}`);
   return {};
+}
+
+// Aprovar e desfazer a aprovação da análise (SPEC-026).
+export async function aprovarAcao(cicloId: string, projetoId: string): Promise<{ erro?: string }> {
+  const r = await aprovarAnalise(cicloId, projetoId);
+  revalidatePath(`/ciclos/${cicloId}`);
+  return r.ok ? {} : { erro: r.erro };
+}
+
+export async function desfazerAprovacaoAcao(cicloId: string, projetoId: string): Promise<{ erro?: string }> {
+  const r = await desfazerAprovacao(cicloId, projetoId);
+  revalidatePath(`/ciclos/${cicloId}`);
+  return r.ok ? {} : { erro: r.erro };
 }

@@ -143,7 +143,7 @@ export async function buscarCiclo(id: string) {
               nome: true,
               analista_responsavel: true,
               trimestres: { select: { ano: true, trimestre: true } },
-              analises: { where: { ciclo_fup_id: id }, select: { status: true, conteudo: true, pacote: true } },
+              analises: { where: { ciclo_fup_id: id }, select: { status: true, conteudo: true, pacote: true, revisao: true, aprovada_em: true } },
             },
           },
         },
@@ -186,7 +186,7 @@ export async function finalizarCiclo(
                 nome: true,
                 analista_responsavel: true,
                 trimestres: { select: { ano: true, trimestre: true } },
-                analises: { where: { ciclo_fup_id: id }, select: { status: true, conteudo: true, pacote: true } },
+                analises: { where: { ciclo_fup_id: id }, select: { status: true, conteudo: true, pacote: true, revisao: true, aprovada_em: true } },
               },
             },
           },
@@ -318,6 +318,44 @@ export async function gravarAnaliseGerada(
     if (!rascunho || (rascunho.pacote as { lido_em?: string } | null)?.lido_em !== lidoEm) return "pacote-mudou" as const;
     await tx.analise.update({ where: { id: rascunho.id }, data: { conteudo, revisao, versao_formato: versaoFormato } });
     return "gravado" as const;
+  });
+}
+
+/** SPEC-026, D7, RN03: aprova o rascunho com texto do projeto no ciclo aberto, numa transação que trava o ciclo
+ *  (dois cliques seguidos não geram duas aprovadas; o índice do banco também garante). */
+export async function aprovarAnaliseNoCiclo(
+  cicloId: string,
+  projetoId: string,
+  agora: Date,
+): Promise<"aprovada" | "ciclo-fechado" | "ja-aprovada" | "sem-texto"> {
+  return db.$transaction(async (tx) => {
+    const [c] = await tx.$queryRaw<{ status: string }[]>`SELECT status::text FROM ciclo_fup WHERE id = ${cicloId}::uuid FOR UPDATE`;
+    if (!c || c.status !== "aberto") return "ciclo-fechado" as const;
+    const analises = await tx.analise.findMany({
+      where: { ciclo_fup_id: cicloId, projeto_id: projetoId },
+      select: { id: true, status: true, conteudo: true },
+    });
+    if (analises.some((a) => a.status === "aprovada")) return "ja-aprovada" as const;
+    const rascunho = analises.find((a) => a.status === "rascunho" && a.conteudo !== null);
+    if (!rascunho) return "sem-texto" as const;
+    await tx.analise.update({ where: { id: rascunho.id }, data: { status: "aprovada", aprovada_em: agora } });
+    return "aprovada" as const;
+  });
+}
+
+/** SPEC-026, RN11: desfaz a aprovação só com o ciclo aberto; volta a rascunho e apaga a data. */
+export async function desfazerAprovacaoNoCiclo(
+  cicloId: string,
+  projetoId: string,
+): Promise<"desfeita" | "ciclo-fechado" | "nao-aprovada"> {
+  return db.$transaction(async (tx) => {
+    const [c] = await tx.$queryRaw<{ status: string }[]>`SELECT status::text FROM ciclo_fup WHERE id = ${cicloId}::uuid FOR UPDATE`;
+    if (!c || c.status !== "aberto") return "ciclo-fechado" as const;
+    const r = await tx.analise.updateMany({
+      where: { ciclo_fup_id: cicloId, projeto_id: projetoId, status: "aprovada" },
+      data: { status: "rascunho", aprovada_em: null },
+    });
+    return r.count > 0 ? ("desfeita" as const) : ("nao-aprovada" as const);
   });
 }
 

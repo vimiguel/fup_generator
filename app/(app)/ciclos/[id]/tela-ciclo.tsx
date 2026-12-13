@@ -5,8 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Botao, MensagemErro, MensagemSucesso, Selo, type Status } from "@/components/ui";
 import { pendentesDeGeracao, type StatusProjetoNoCiclo } from "@/lib/ciclo/ciclo";
-import { fecharCicloAcao, lerNotionAcao } from "../acoes";
+import { aprovarAcao, desfazerAprovacaoAcao, fecharCicloAcao, lerNotionAcao } from "../acoes";
 import { gerarProjeto, type Andamento } from "./gerar";
+import type { Previa } from "@/lib/analise/previa";
+import { avisoAntesDeAprovar, type BlocoRevisao } from "@/lib/analise/revisao";
+import { PreviaAnalise } from "./previa-analise";
 
 // Tela do ciclo (SPEC-012, SPEC-016): só os Projetos do ciclo, com o status da análise de cada um.
 // SPEC-023: "Gerar análise" por projeto e "Gerar todas as análises" no ciclo, com as etapas de cada projeto.
@@ -18,6 +21,13 @@ export type ProjetoNaTela = {
   status: StatusProjetoNoCiclo;
   /** Leitura do Notion guardada (SPEC-019): data já formatada e o que veio vazio. */
   leitura: { lidoEm: string; vazios: string[] } | null;
+  /** SPEC-024: a análise gerada no formato do report (Para revisar ou Aprovada). */
+  previa: Previa | null;
+  /** SPEC-025: revisão do agente da mesma análise. */
+  revisao: BlocoRevisao | null;
+  /** SPEC-026: data e hora da aprovação, já formatada. */
+  aprovadaEm: string | null;
+  meses: string[];
 };
 
 const SELO: Record<StatusProjetoNoCiclo, Status> = {
@@ -68,6 +78,27 @@ export function TelaCiclo({
     }
     await Promise.all(pendentes.map((p) => gerar(p.id, true)));
     router.refresh();
+  };
+  // SPEC-026: aprovar (com aviso quando a análise não está pronta) e desfazer (RN11).
+  const [gravando, comecarGravacao] = useTransition();
+  const [erroAprovacao, setErroAprovacao] = useState<string | null>(null);
+  const aprovar = (p: ProjetoNaTela) => {
+    const aviso = avisoAntesDeAprovar(p.revisao);
+    if (aviso && !window.confirm(aviso)) return;
+    setErroAprovacao(null);
+    comecarGravacao(async () => {
+      const r = await aprovarAcao(cicloId, p.id);
+      if (r.erro) setErroAprovacao(r.erro);
+      router.refresh();
+    });
+  };
+  const desfazer = (projetoId: string) => {
+    setErroAprovacao(null);
+    comecarGravacao(async () => {
+      const r = await desfazerAprovacaoAcao(cicloId, projetoId);
+      if (r.erro) setErroAprovacao(r.erro);
+      router.refresh();
+    });
   };
   const aprovadas = projetos.filter((p) => p.status === "aprovada").length;
   const total = projetos.length;
@@ -166,21 +197,24 @@ export function TelaCiclo({
                   </button>
                 </div>
               </header>
-              <div className="painel-corpo painel-gerando">
+              <div className={aberta.previa ? "painel-corpo" : "painel-corpo painel-gerando"}>
                 {aberta.status === "aprovada" ? (
                   <>
-                    <h3>Análise aprovada</h3>
-                    <p className="texto-apoio">O conteúdo aparece aqui quando a geração estiver pronta.</p>
+                    <h3>{aberta.aprovadaEm ? `Aprovada em ${aberta.aprovadaEm}` : "Análise aprovada"}</h3>
+                    {erroAprovacao && <MensagemErro>{erroAprovacao}</MensagemErro>}
+                    {aberto && (
+                      <div className="formulario-acoes">
+                        <Botao variante="secundario" onClick={() => desfazer(aberta.id)} disabled={gravando}>
+                          {gravando ? "Desfazendo…" : "Desfazer aprovação"}
+                        </Botao>
+                      </div>
+                    )}
+                    {aberta.previa && <PreviaAnalise previa={aberta.previa} meses={aberta.meses} revisao={aberta.revisao} />}
                   </>
                 ) : (
                   <>
-                    {aberta.status === "revisar" && (
-                      <>
-                        <h3>Análise gerada, pronta para revisar</h3>
-                        <p className="texto-apoio">O conteúdo e a revisão aparecem aqui na tela de revisão (FTE-008).</p>
-                      </>
-                    )}
-                    {aberta.leitura ? (
+                    {aberta.status === "revisar" && <h3>Análise gerada, pronta para revisar</h3>}
+                    {aberta.leitura && aberta.status !== "revisar" ? (
                       <>
                         <h3>Notion lido em {aberta.leitura.lidoEm}</h3>
                         {aberta.leitura.vazios.length === 0 ? (
@@ -211,6 +245,7 @@ export function TelaCiclo({
                       </p>
                     )}
                     {andamento[aberta.id]?.erro && <MensagemErro>{andamento[aberta.id].erro}</MensagemErro>}
+                    {erroAprovacao && <MensagemErro>{erroAprovacao}</MensagemErro>}
                     {aberto && (
                       <div className="formulario-acoes">
                         <Botao
@@ -220,8 +255,17 @@ export function TelaCiclo({
                         >
                           {lendo ? "Lendo o Notion…" : aberta.leitura ? "Ler o Notion de novo" : "Ler o Notion"}
                         </Botao>
+                        {aberta.status === "revisar" && (
+                          <Botao onClick={() => aprovar(aberta)} disabled={gravando || lendo || !!andamento[aberta.id]?.rodando}>
+                            {gravando ? "Aprovando…" : "Aprovar análise"}
+                          </Botao>
+                        )}
                         {aberta.leitura && (
-                          <Botao onClick={() => gerarUm(aberta.id)} disabled={lendo || !!andamento[aberta.id]?.rodando}>
+                          <Botao
+                            variante={aberta.status === "revisar" ? "secundario" : undefined}
+                            onClick={() => gerarUm(aberta.id)}
+                            disabled={gravando || lendo || !!andamento[aberta.id]?.rodando}
+                          >
                             {andamento[aberta.id]?.rodando
                               ? "Gerando…"
                               : aberta.status === "revisar"
@@ -230,6 +274,9 @@ export function TelaCiclo({
                           </Botao>
                         )}
                       </div>
+                    )}
+                    {aberta.status === "revisar" && aberta.previa && (
+                      <PreviaAnalise previa={aberta.previa} meses={aberta.meses} revisao={aberta.revisao} />
                     )}
                   </>
                 )}
