@@ -7,6 +7,8 @@ import { Botao, MensagemErro, MensagemSucesso, Selo, type Status } from "@/compo
 import { pendentesDeGeracao, type StatusProjetoNoCiclo } from "@/lib/ciclo/ciclo";
 import { fecharCicloAcao, lerNotionAcao } from "../acoes";
 import { gerarProjeto, type Andamento } from "./gerar";
+import type { Previa } from "@/lib/analise/previa";
+import { PreviaAnalise } from "./previa-analise";
 
 // Tela do ciclo (SPEC-012, SPEC-016): só os Projetos do ciclo, com o status da análise de cada um.
 // SPEC-023: "Gerar análise" por projeto e "Gerar todas as análises" no ciclo, com as etapas de cada projeto.
@@ -18,6 +20,9 @@ export type ProjetoNaTela = {
   status: StatusProjetoNoCiclo;
   /** Leitura do Notion guardada (SPEC-019): data já formatada e o que veio vazio. */
   leitura: { lidoEm: string; vazios: string[] } | null;
+  /** SPEC-024: a análise gerada no formato do report (Para revisar ou Aprovada). */
+  previa: Previa | null;
+  meses: string[];
 };
 
 const SELO: Record<StatusProjetoNoCiclo, Status> = {
@@ -166,21 +171,16 @@ export function TelaCiclo({
                   </button>
                 </div>
               </header>
-              <div className="painel-corpo painel-gerando">
+              <div className={aberta.previa ? "painel-corpo" : "painel-corpo painel-gerando"}>
                 {aberta.status === "aprovada" ? (
                   <>
                     <h3>Análise aprovada</h3>
-                    <p className="texto-apoio">O conteúdo aparece aqui quando a geração estiver pronta.</p>
+                    {aberta.previa && <PreviaAnalise previa={aberta.previa} meses={aberta.meses} />}
                   </>
                 ) : (
                   <>
-                    {aberta.status === "revisar" && (
-                      <>
-                        <h3>Análise gerada, pronta para revisar</h3>
-                        <p className="texto-apoio">O conteúdo e a revisão aparecem aqui na tela de revisão (FTE-008).</p>
-                      </>
-                    )}
-                    {aberta.leitura ? (
+                    {aberta.status === "revisar" && <h3>Análise gerada, pronta para revisar</h3>}
+                    {aberta.leitura && aberta.status !== "revisar" ? (
                       <>
                         <h3>Notion lido em {aberta.leitura.lidoEm}</h3>
                         {aberta.leitura.vazios.length === 0 ? (
@@ -230,6 +230,9 @@ export function TelaCiclo({
                           </Botao>
                         )}
                       </div>
+                    )}
+                    {aberta.status === "revisar" && aberta.previa && (
+                      <PreviaAnalise previa={aberta.previa} meses={aberta.meses} />
                     )}
                   </>
                 )}

@@ -4,6 +4,7 @@ import { podeFecharCiclo, statusDoProjeto, trimestreUsado } from "@/lib/ciclo/ci
 import { dataBr } from "@/lib/ciclo/datas";
 import { buscarCiclo } from "@/lib/db";
 import type { PacoteGuardado } from "@/lib/ciclo/ler-notion";
+import { montarPrevia } from "@/lib/analise/previa";
 import { TelaCiclo, type ProjetoNaTela } from "./tela-ciclo";
 
 // Tela do ciclo (SPEC-016).
@@ -20,6 +21,15 @@ function leituraGuardada(analises: { status: string; pacote: unknown }[]) {
     timeStyle: "short",
   });
   return { lidoEm, vazios: p.vazios ?? [] };
+}
+
+/** SPEC-024: a análise gerada (aprovada ou rascunho com texto) no formato do report. */
+function previaDaAnalise(analises: { status: string; conteudo: unknown; pacote: unknown }[]) {
+  const a = analises.find((x) => x.status === "aprovada") ?? analises.find((x) => x.status === "rascunho" && x.conteudo);
+  if (!a?.conteudo) return { previa: null, meses: [] };
+  const vazios = (a.pacote as PacoteGuardado | null)?.vazios ?? [];
+  const meses = ((a.conteudo as { cabecalho?: { meses?: string[] } }).cabecalho?.meses ?? []).slice(0, 3);
+  return { previa: montarPrevia(a.conteudo, vazios), meses };
 }
 
 export default async function Ciclo({
@@ -41,6 +51,7 @@ export default async function Ciclo({
     trimestre: trimestreUsado(p.trimestres, ciclo.data_referencia),
     status: statusDoProjeto(p.analises),
     leitura: leituraGuardada(p.analises),
+    ...previaDaAnalise(p.analises),
   }));
 
   return (

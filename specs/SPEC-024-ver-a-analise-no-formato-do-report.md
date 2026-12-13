@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-008
 **Sprint:** 03
 **Depende de:** SPEC-023
@@ -38,12 +38,12 @@ Como analista, quero ver a análise gerada organizada como o report do Canva, sa
 - Lê: Analise (`conteudo`, `pacote`) do projeto no ciclo. Não grava nada.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado um conteúdo v2 gravado, quando monto a prévia, então cada bloco traz o nome do campo do Canva e a posição (ex.: destaque 2 → DESTAQUES, linha 2; entrega 3 → E3).
-- [ ] [auto] Dado um campo vazio (ex.: foco), quando monto a prévia, então ele aparece marcado como vazio, não com "-".
-- [ ] [auto] Dado um pacote com vazios e um conteúdo com alertas, quando monto a prévia, então os dois aparecem na lista em destaque, marcados "não vai para o report" e sem destino no Canva.
-- [ ] [auto] Dado um roadmap gravado, quando monto a prévia, então as barras saem na ordem gravada, com início, fim, a marca de hoje e o destino "Roadmap (Sprint 04)".
-- [ ] [auto] Dado 7 entregas, quando monto a prévia, então as 7 aparecem; E1 a E5 com destino e a 6ª e a 7ª marcadas "sem linha no modelo atual".
-- [ ] Dado o Antifraude gerado, quando abro o painel, então confiro bloco a bloco com o Notion.
+- [x] [auto] Dado um conteúdo v2 gravado, quando monto a prévia, então cada bloco traz o nome do campo do Canva e a posição (ex.: destaque 2 → DESTAQUES, linha 2; entrega 3 → E3).
+- [x] [auto] Dado um campo vazio (ex.: foco), quando monto a prévia, então ele aparece marcado como vazio, não com "-".
+- [x] [auto] Dado um pacote com vazios e um conteúdo com alertas, quando monto a prévia, então os dois aparecem na lista em destaque, marcados "não vai para o report" e sem destino no Canva.
+- [x] [auto] Dado um roadmap gravado, quando monto a prévia, então as barras saem na ordem gravada, com início, fim, a marca de hoje e o destino "Roadmap (Sprint 04)".
+- [x] [auto] Dado 7 entregas, quando monto a prévia, então as 7 aparecem; E1 a E5 com destino e a 6ª e a 7ª marcadas "sem linha no modelo atual".
+- [ ] Dado o Antifraude gerado, quando abro o painel, então confiro bloco a bloco com o Notion. _Prévia gerada em 12/12/2026 (`previa-antifraude.md`, fora do git) para o PMO conferir com o Notion; a tela não foi aberta no navegador._
 
 ## 7. Requisitos não funcionais
 - Só leitura; abre sem chamar o Notion nem a IA.
