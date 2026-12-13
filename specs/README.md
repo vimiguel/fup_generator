@@ -42,4 +42,4 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-023 | Gerar a análise no ciclo | FTE-007 | 03 | implementada |
 | SPEC-024 | Ver a análise no formato do report | FTE-008 | 03 | implementada |
 | SPEC-025 | Ver a revisão do agente | FTE-008 | 03 | implementada |
-| SPEC-026 | Aprovar e desfazer a aprovação | FTE-008 | 03 | aprovada |
+| SPEC-026 | Aprovar e desfazer a aprovação | FTE-008 | 03 | implementada |

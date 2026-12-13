@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-008
 **Sprint:** 03
 **Depende de:** SPEC-024
@@ -37,12 +37,12 @@ Como analista, quero aprovar a análise para que a versão final fique salva e p
 - Atualiza: Analise (`status`, `aprovada_em`) do projeto no ciclo. Sem mudança no schema.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado um rascunho gerado e o ciclo aberto, quando aprovo, então ele fica "aprovada" com a data, e continua 1 Análise do projeto no ciclo.
-- [ ] [auto] Dado um rascunho sem texto (só "Notion lido") ou o ciclo finalizado, quando aprovo, então nada muda, com aviso.
-- [ ] [auto] Dado uma análise aprovada e o ciclo aberto, quando desfaço, então volta para rascunho e a data é apagada; com o ciclo finalizado, nada muda.
-- [ ] [auto] Dado a revisão "não pronta" ou com citação sem fonte, quando monto a confirmação, então o aviso cita o motivo (ex.: número de ajustes de criticidade alta).
-- [ ] [auto] Dado todos os projetos do ciclo aprovados, quando abro o ciclo, então "Fechar ciclo" fica disponível.
-- [ ] Dado o Antifraude gerado, quando aprovo e desfaço pela tela, então o status e o progresso do ciclo acompanham.
+- [x] [auto] Dado um rascunho gerado e o ciclo aberto, quando aprovo, então ele fica "aprovada" com a data, e continua 1 Análise do projeto no ciclo.
+- [x] [auto] Dado um rascunho sem texto (só "Notion lido") ou o ciclo finalizado, quando aprovo, então nada muda, com aviso.
+- [x] [auto] Dado uma análise aprovada e o ciclo aberto, quando desfaço, então volta para rascunho e a data é apagada; com o ciclo finalizado, nada muda.
+- [x] [auto] Dado a revisão "não pronta" ou com citação sem fonte, quando monto a confirmação, então o aviso cita o motivo (ex.: número de ajustes de criticidade alta).
+- [x] [auto] Dado todos os projetos do ciclo aprovados, quando abro o ciclo, então "Fechar ciclo" fica disponível.
+- [ ] Dado o Antifraude gerado, quando aprovo e desfaço pela tela, então o status e o progresso do ciclo acompanham. _Regra coberta pelos testes com banco; a tela não foi conferida no navegador._
 
 ## 7. Requisitos não funcionais
 - Botões travados enquanto gravam.

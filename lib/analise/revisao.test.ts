@@ -1,6 +1,6 @@
 // Critérios [auto] da SPEC-025: bloco da revisão do agente, sem banco e sem internet.
 import { describe, expect, it } from "vitest";
-import { montarRevisao, REVISAO_INDISPONIVEL } from "./revisao";
+import { avisoAntesDeAprovar, montarRevisao, REVISAO_INDISPONIVEL } from "./revisao";
 
 const ajuste = (criticidade: string, onde: string) => ({ criticidade, onde, problema: `p ${onde}`, sugestao: `s ${onde}` });
 
@@ -52,5 +52,16 @@ describe("SPEC-025: revisão do agente", () => {
 
   it("análise sem revisão: aviso de revisão indisponível", () => {
     expect(montarRevisao(null)).toEqual({ disponivel: false, aviso: REVISAO_INDISPONIVEL });
+  });
+
+  it("SPEC-026: aviso antes de aprovar cita o motivo", () => {
+    expect(avisoAntesDeAprovar(montarRevisao(revisao()))).toBe(
+      "O revisor indicou 2 ajustes de criticidade alta. Aprovar mesmo assim?",
+    );
+    const comCitacao = montarRevisao(
+      revisao({ ajustes: [], conferencia: { citacoes_sem_fonte: [{ onde: "destaques[0]", entrega: "X" }], secoes_vazias: [] } }),
+    );
+    expect(avisoAntesDeAprovar(comCitacao)).toBe("A conferência achou 1 citação sem fonte. Aprovar mesmo assim?");
+    expect(avisoAntesDeAprovar(montarRevisao(revisao({ ajustes: [], pronta_para_enviar: true })))).toBeNull();
   });
 });

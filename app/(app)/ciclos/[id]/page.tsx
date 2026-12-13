@@ -25,6 +25,12 @@ function leituraGuardada(analises: { status: string; pacote: unknown }[]) {
 }
 
 /** SPEC-024: a análise gerada (aprovada ou rascunho com texto) no formato do report. */
+/** SPEC-026: data e hora da aprovação da análise do projeto no ciclo. */
+function aprovadaEm(analises: { status: string; aprovada_em?: Date | null }[]) {
+  const d = analises.find((a) => a.status === "aprovada")?.aprovada_em;
+  return d ? d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }) : null;
+}
+
 function previaDaAnalise(analises: { status: string; conteudo: unknown; pacote: unknown; revisao?: unknown }[]) {
   const a = analises.find((x) => x.status === "aprovada") ?? analises.find((x) => x.status === "rascunho" && x.conteudo);
   if (!a?.conteudo) return { previa: null, meses: [], revisao: null };
@@ -54,6 +60,7 @@ export default async function Ciclo({
     status: statusDoProjeto(p.analises),
     leitura: leituraGuardada(p.analises),
     ...previaDaAnalise(p.analises),
+    aprovadaEm: aprovadaEm(p.analises),
   }));
 
   return (

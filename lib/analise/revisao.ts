@@ -74,3 +74,15 @@ export function montarRevisao(revisao: unknown): BlocoRevisao {
     custo,
   };
 }
+
+/** SPEC-026: aviso antes de aprovar quando a análise não está pronta (decisão da FTE-008: o analista pode aprovar). */
+export function avisoAntesDeAprovar(bloco: BlocoRevisao | null): string | null {
+  if (!bloco || !bloco.disponivel || bloco.pronta) return null;
+  const partes: string[] = [];
+  const altas = bloco.grupos.find((g) => g.criticidade === "alta")?.ajustes.length ?? 0;
+  const citacoes = bloco.conferencia.citacoes_sem_fonte.length;
+  if (altas > 0) partes.push(`O revisor indicou ${altas} ${altas === 1 ? "ajuste" : "ajustes"} de criticidade alta.`);
+  if (citacoes > 0) partes.push(`A conferência achou ${citacoes} ${citacoes === 1 ? "citação sem fonte" : "citações sem fonte"}.`);
+  if (partes.length === 0) partes.push("O revisor indicou que a análise não está pronta para enviar.");
+  return `${partes.join(" ")} Aprovar mesmo assim?`;
+}
