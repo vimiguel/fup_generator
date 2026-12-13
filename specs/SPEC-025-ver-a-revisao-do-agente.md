@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-008
 **Sprint:** 03
 **Depende de:** SPEC-024
@@ -34,10 +34,10 @@ Como analista, quero ver os ajustes sugeridos pelo revisor por criticidade e o q
 - Lê: Analise (`revisao`). Não grava nada.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado uma revisão com ajustes de várias criticidades, quando monto o bloco, então eles saem agrupados na ordem alta, média, baixa.
-- [ ] [auto] Dado o revisor com "sim" e a conferência com citação sem fonte, quando monto o bloco, então aparece "não" com o motivo "citação sem fonte".
-- [ ] [auto] Dado uma revisão sem ajustes e pronta, quando monto o bloco, então aparece "Pronta para enviar: sim" sem lista de ajustes.
-- [ ] Dado o Antifraude gerado, quando abro o painel, então os ajustes estão legíveis e ligados ao trecho da análise.
+- [x] [auto] Dado uma revisão com ajustes de várias criticidades, quando monto o bloco, então eles saem agrupados na ordem alta, média, baixa.
+- [x] [auto] Dado o revisor com "sim" e a conferência com citação sem fonte, quando monto o bloco, então aparece "não" com o motivo "citação sem fonte".
+- [x] [auto] Dado uma revisão sem ajustes e pronta, quando monto o bloco, então aparece "Pronta para enviar: sim" sem lista de ajustes.
+- [ ] Dado o Antifraude gerado, quando abro o painel, então os ajustes estão legíveis e ligados ao trecho da análise. _Implementado (cada ajuste mostra o trecho em "onde"); não conferido no navegador._
 
 ## 7. Requisitos não funcionais
 - Só leitura.

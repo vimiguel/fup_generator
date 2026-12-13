@@ -1,4 +1,6 @@
 import { NAO_VAI, type ItemPrevia, type Previa } from "@/lib/analise/previa";
+import type { BlocoRevisao } from "@/lib/analise/revisao";
+import { RevisaoAnalise } from "./revisao-analise";
 
 // SPEC-024: a análise gravada no formato do report. Em cima, o que é só para conferência;
 // embaixo, o que vai para o report, cada texto com o destino no modelo do Canva.
@@ -32,7 +34,7 @@ function pct(v: number) {
   return `${Math.max(0, Math.min(1, v)) * 100}%`;
 }
 
-export function PreviaAnalise({ previa, meses }: { previa: Previa; meses: string[] }) {
+export function PreviaAnalise({ previa, meses, revisao }: { previa: Previa; meses: string[]; revisao?: BlocoRevisao | null }) {
   const { conferencia, roadmap } = previa;
   const total = conferencia.alertas.length + conferencia.vazios.length;
   return (
@@ -74,6 +76,8 @@ export function PreviaAnalise({ previa, meses }: { previa: Previa; meses: string
           </>
         )}
       </section>
+
+      {revisao && <RevisaoAnalise revisao={revisao} />}
 
       <section className="report" aria-label="Vai para o report">
         <h3>Vai para o report</h3>

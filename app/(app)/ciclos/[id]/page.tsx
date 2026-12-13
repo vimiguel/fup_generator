@@ -5,6 +5,7 @@ import { dataBr } from "@/lib/ciclo/datas";
 import { buscarCiclo } from "@/lib/db";
 import type { PacoteGuardado } from "@/lib/ciclo/ler-notion";
 import { montarPrevia } from "@/lib/analise/previa";
+import { montarRevisao } from "@/lib/analise/revisao";
 import { TelaCiclo, type ProjetoNaTela } from "./tela-ciclo";
 
 // Tela do ciclo (SPEC-016).
@@ -24,12 +25,13 @@ function leituraGuardada(analises: { status: string; pacote: unknown }[]) {
 }
 
 /** SPEC-024: a análise gerada (aprovada ou rascunho com texto) no formato do report. */
-function previaDaAnalise(analises: { status: string; conteudo: unknown; pacote: unknown }[]) {
+function previaDaAnalise(analises: { status: string; conteudo: unknown; pacote: unknown; revisao?: unknown }[]) {
   const a = analises.find((x) => x.status === "aprovada") ?? analises.find((x) => x.status === "rascunho" && x.conteudo);
-  if (!a?.conteudo) return { previa: null, meses: [] };
+  if (!a?.conteudo) return { previa: null, meses: [], revisao: null };
   const vazios = (a.pacote as PacoteGuardado | null)?.vazios ?? [];
   const meses = ((a.conteudo as { cabecalho?: { meses?: string[] } }).cabecalho?.meses ?? []).slice(0, 3);
-  return { previa: montarPrevia(a.conteudo, vazios), meses };
+  // SPEC-025: revisão do agente da mesma análise.
+  return { previa: montarPrevia(a.conteudo, vazios), meses, revisao: montarRevisao(a.revisao) };
 }
 
 export default async function Ciclo({

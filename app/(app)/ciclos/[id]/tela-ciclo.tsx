@@ -8,6 +8,7 @@ import { pendentesDeGeracao, type StatusProjetoNoCiclo } from "@/lib/ciclo/ciclo
 import { fecharCicloAcao, lerNotionAcao } from "../acoes";
 import { gerarProjeto, type Andamento } from "./gerar";
 import type { Previa } from "@/lib/analise/previa";
+import type { BlocoRevisao } from "@/lib/analise/revisao";
 import { PreviaAnalise } from "./previa-analise";
 
 // Tela do ciclo (SPEC-012, SPEC-016): só os Projetos do ciclo, com o status da análise de cada um.
@@ -22,6 +23,8 @@ export type ProjetoNaTela = {
   leitura: { lidoEm: string; vazios: string[] } | null;
   /** SPEC-024: a análise gerada no formato do report (Para revisar ou Aprovada). */
   previa: Previa | null;
+  /** SPEC-025: revisão do agente da mesma análise. */
+  revisao: BlocoRevisao | null;
   meses: string[];
 };
 
@@ -175,7 +178,7 @@ export function TelaCiclo({
                 {aberta.status === "aprovada" ? (
                   <>
                     <h3>Análise aprovada</h3>
-                    {aberta.previa && <PreviaAnalise previa={aberta.previa} meses={aberta.meses} />}
+                    {aberta.previa && <PreviaAnalise previa={aberta.previa} meses={aberta.meses} revisao={aberta.revisao} />}
                   </>
                 ) : (
                   <>
@@ -232,7 +235,7 @@ export function TelaCiclo({
                       </div>
                     )}
                     {aberta.status === "revisar" && aberta.previa && (
-                      <PreviaAnalise previa={aberta.previa} meses={aberta.meses} />
+                      <PreviaAnalise previa={aberta.previa} meses={aberta.meses} revisao={aberta.revisao} />
                     )}
                   </>
                 )}

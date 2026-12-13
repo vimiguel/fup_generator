@@ -373,3 +373,12 @@ button.item-lista[aria-current="true"] { border-color: var(--cor-acao); }
 .roadmap-linha { position: relative; height: 26px; margin: 3px 0; }
 .roadmap-barra { position: absolute; top: 0; height: 22px; background: var(--cor-acao-suave); border: 1px solid var(--cor-acao); border-radius: 6px; font-size: 12px; padding: 2px 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .roadmap-hoje { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--cor-destrutivo); }
+
+/* SPEC-025: revisão do agente. */
+.revisao-agente { border: 1px solid var(--cor-borda); border-radius: 12px; padding: var(--espaco-4) 20px; display: flex; flex-direction: column; gap: 10px; }
+.revisao-agente h3, .revisao-agente p { margin: 0; }
+.sinal-pronta { font-weight: 700; color: var(--cor-aprovado); }
+.sinal-nao-pronta { font-weight: 700; color: var(--cor-destrutivo); }
+.grupo-ajustes li { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.criticidade-alta { color: var(--cor-destrutivo); }
+.criticidade-media { color: var(--cor-alteracao-texto); }
