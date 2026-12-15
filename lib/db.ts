@@ -486,3 +486,33 @@ export async function criarTrimestre(projetoId: string, dados: DadosTrimestre) {
 export async function atualizarTrimestre(trimestreId: string, dados: DadosTrimestre) {
   return db.trimestreProjeto.update({ where: { id: trimestreId }, data: dados, select: { id: true } });
 }
+
+/** Conexão do Canva (D14, SPEC-028): no máximo uma linha. Tokens já chegam cifrados. */
+export type TokensGuardados = { token_acesso: string; token_renovacao: string; expira_em: Date };
+
+export async function lerConexaoCanva() {
+  return db.conexaoCanva.findFirst({
+    select: { id: true, token_acesso: true, token_renovacao: true, expira_em: true },
+    orderBy: { atualizado_em: "desc" },
+  });
+}
+
+export async function existeConexaoCanva(): Promise<boolean> {
+  return (await db.conexaoCanva.count()) > 0;
+}
+
+/** Nova conexão (login): substitui a anterior numa transação, mantendo no máximo uma linha. */
+export async function gravarConexaoCanva(tokens: TokensGuardados): Promise<void> {
+  await db.$transaction([db.conexaoCanva.deleteMany(), db.conexaoCanva.create({ data: tokens })]);
+}
+
+/** Renovação: o token novo sempre substitui o anterior (D14). */
+export async function atualizarTokensCanva(id: string, tokens: TokensGuardados): Promise<void> {
+  await db.conexaoCanva.update({ where: { id }, data: tokens });
+}
+
+/** Conexão caída (renovação recusada ou chave trocada): apagar faz a tela voltar a "Conectar Canva". */
+export async function apagarConexaoCanva(): Promise<void> {
+  await db.conexaoCanva.deleteMany();
+}
+

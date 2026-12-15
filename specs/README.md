@@ -44,5 +44,5 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-025 | Ver a revisão do agente | FTE-008 | 03 | implementada |
 | SPEC-026 | Aprovar e desfazer a aprovação | FTE-008 | 03 | implementada |
 | SPEC-027 | Prova do report do ciclo (documento único e linha do tempo) | N/A (infra) | 04 | implementada |
-| SPEC-028 | Conectar o Canva pelo app | FTE-009 | 04 | aprovada |
+| SPEC-028 | Conectar o Canva pelo app | FTE-009 | 04 | implementada |
 | SPEC-029 | Selos de cor para todos os valores | FTE-009 | 04 | rascunho |

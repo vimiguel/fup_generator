@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-009
 **Sprint:** 04
 **Depende de:** SPEC-027
@@ -41,12 +41,13 @@ Como PMO, quero conectar a conta do Canva pelo app e saber se ela continua conec
 - Variável de ambiente nova para a chave de criptografia (Vercel e `.env.example`, sem valor).
 
 ## 6. Critérios de aceite
-- [ ] Prova: dado o Canva conectado pelo app, quando o servidor move, redimensiona e apaga um elemento de um design gerado, então a mudança aparece no Canva. Resultado e fonte registrados aqui.
-- [ ] Dado o Canva desconectado, quando o PMO abre um ciclo, então vê "Conectar Canva"; depois do login, vê "Canva conectado".
-- [ ] [auto] Dado um token, quando é cifrado e decifrado com a chave, então volta igual; com outra chave, falha.
-- [ ] [auto] Dada uma renovação bem-sucedida, então o token de renovação novo substitui o antigo na ConexaoCanva.
-- [ ] [auto] Dada uma renovação recusada pelo Canva, então a conexão fica marcada como caída e o status volta a "não conectado".
-- [ ] Nenhum token aparece em log, tela ou resposta de rota.
+- [x] Prova: dado o Canva conectado pelo app, quando o servidor move, redimensiona e apaga um elemento de um design gerado, então a mudança aparece no Canva. Resultado e fonte registrados aqui.
+  _Resultado (15/12/2026): funcionou._ A API REST do Canva não edita elementos; a edição fica no servidor MCP do Canva (`https://api.canva.com/connect/v1/mcp`), que aceita o login do nosso app com a opção "Canva MCP" ligada no Canva Developers. Exigências descobertas: login no formato anunciado pelo Canva (parâmetro `resource` e token em `/auth/v1/oauth/token`, metadados em `/.well-known/oauth-protected-resource/connect/v1/mcp`) e as permissões dessa lista (inclui `profile:read`, `folder`, `comment`, `brandtemplate`). Um login só serve para preencher (REST) e editar. A lista de ferramentas (`tools/list`) é recusada, mas as chamadas diretas funcionam: `copy-design`, `read-design` (abre a transação) e `edit-design` (`position_element`, `resize_element`, `delete_element`; aplicar com `keep_open` e salvar com `commit`). Script: `npm run prova:edicao` (cópias de teste DAHd00PnFwU e DAHd082rH4c). Conferido também com o token guardado pelo app.
+- [x] Dado o Canva desconectado, quando o PMO abre um ciclo, então vê "Conectar Canva"; depois do login, vê "Canva conectado". _Conferido no app local (127.0.0.1:3000) em 15/12/2026._
+- [x] [auto] Dado um token, quando é cifrado e decifrado com a chave, então volta igual; com outra chave, falha.
+- [x] [auto] Dada uma renovação bem-sucedida, então o token de renovação novo substitui o antigo na ConexaoCanva.
+- [x] [auto] Dada uma renovação recusada pelo Canva, então a conexão fica marcada como caída e o status volta a "não conectado".
+- [x] Nenhum token aparece em log, tela ou resposta de rota. _Os erros mostram só status e código do Canva; o banco guarda só texto cifrado. O código de uso único do retorno do login aparece no log de acesso (padrão do OAuth; inútil sem o PKCE e já consumido)._
 
 ## 7. Requisitos não funcionais
 - Segurança: tokens nunca em log nem no navegador; só o servidor decifra.

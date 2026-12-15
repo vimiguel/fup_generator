@@ -20,7 +20,8 @@
     "db:aplicar": "prisma migrate deploy",
     "prova:canva": "node --no-warnings scripts/prova-canva/index.ts",
     "prova:ciclo": "node --no-warnings scripts/prova-report-ciclo/index.ts",
-    "prova:ciclo:real": "node --no-warnings scripts/prova-report-ciclo/antifraude.ts"
+    "prova:ciclo:real": "node --no-warnings scripts/prova-report-ciclo/antifraude.ts",
+    "prova:edicao": "node --no-warnings scripts/prova-edicao-servidor/index.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
