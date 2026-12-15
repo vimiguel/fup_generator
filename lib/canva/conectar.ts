@@ -5,12 +5,16 @@ import {
   atualizarTokensCanva,
   existeConexaoCanva,
   gravarConexaoCanva,
+  gravarSelosCanva,
   lerConexaoCanva,
+  lerSelosCanva,
 } from "../db";
+import { enviarImagem } from "./api";
 import { destinoSeguro } from "../sessao";
 import { cifrar, decifrar, VARIAVEL_CHAVE } from "./cifra";
 import { salvarConexao, tokenDeAcesso, type Repositorio } from "./conexao";
 import { montarLogin, renovar, trocarCodigo, type Credenciais } from "./oauth";
+import { garantirSelos, type SelosGuardados } from "./selos";
 
 export const COOKIE_LOGIN_CANVA = "canva_login";
 export const CAMINHO_RETORNO = "/api/canva/retorno";
@@ -67,4 +71,13 @@ export async function concluirLogin(origem: string, codigo: string, verificador:
 /** Token de acesso do Canva para gerar o report (FTE-010/FTE-012); renova sozinho (D14). */
 export function tokenDoCanva(): Promise<string> {
   return tokenDeAcesso({ repo, renovar: (r) => renovar(credenciais(), r), segredo: segredo() });
+}
+
+/** SPEC-029: selos pedidos já no Canva (envia só os que faltam e guarda em ConexaoCanva.selos). */
+export async function selosNoCanva(token: string, arquivos: string[]): Promise<SelosGuardados> {
+  return garantirSelos(arquivos, {
+    guardados: await lerSelosCanva(),
+    enviar: (arquivo, imagem) => enviarImagem(token, arquivo, imagem),
+    gravar: gravarSelosCanva,
+  });
 }

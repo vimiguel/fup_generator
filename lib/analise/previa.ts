@@ -1,6 +1,6 @@
 // Prévia da análise no formato do report (SPEC-024). Só leitura: monta a partir do que está gravado,
 // sem LLM e sem Notion (RN02). Cada texto leva o destino no modelo do Canva (nomes da SPEC-005).
-import { LINHAS_ENTREGAS } from "../canva/campos";
+import { LINHAS_ENTREGAS, valoresSemSelo } from "../canva/campos";
 import type { Roadmap } from "./conteudo";
 
 export const NOTA_SEM_LINHA = "sem linha no modelo atual — ajuste do layout na Sprint 04";
@@ -19,7 +19,12 @@ export type LinhaEntrega = {
 export type Previa = {
   formatoAntigo: boolean;
   /** Fica só na tela de revisão: não vai para o report. */
-  conferencia: { alertas: { entrega: string | null; texto: string }[]; vazios: string[] };
+  conferencia: {
+    alertas: { entrega: string | null; texto: string }[];
+    vazios: string[];
+    /** SPEC-029: valores de Prioridade/Status sem selo de cor (saem sem cor no Canva). */
+    semCor: string[];
+  };
   cabecalho: ItemPrevia[];
   roadmap: (Roadmap & { destino: string }) | null;
   entregas: LinhaEntrega[];
@@ -102,6 +107,7 @@ export function montarPrevia(conteudo: unknown, vaziosDoPacote: string[] = []): 
     conferencia: {
       alertas: lista<{ entrega: string | null; texto: string }>(c.alertas),
       vazios: vaziosDoPacote,
+      semCor: valoresSemSelo(lista<{ prioridade?: string; status?: string }>(c.entregas).map((e) => ({ prioridade: txt(e.prioridade), status: txt(e.status) }))),
     },
     cabecalho,
     roadmap,

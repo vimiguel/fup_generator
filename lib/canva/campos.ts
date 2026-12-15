@@ -1,5 +1,6 @@
 // Monta os campos de autofill do modelo FUP a partir do conteúdo da Análise (SPEC-005, D2).
 // Nomes dos campos = nomes marcados no modelo do Canva (app "Data autofill").
+import { IMAGENS_SELOS } from "./selos-imagens.ts";
 
 /** Seções de Analise.conteudo (docs/entidades.md) usadas pelo report. */
 export type ConteudoAnalise = {
@@ -139,18 +140,42 @@ export function conteudoVazio(): ConteudoAnalise {
   };
 }
 
-/** Arquivo do selo de cada campo de imagem da grade. Linha sem entrega ou valor vazio: "vazio.png". */
-export function selosNecessarios(c: ConteudoAnalise): Record<string, string> {
+/** Selos com imagem cadastrada (lib/canva/selos/, SPEC-029): o código não lista valores fixos. */
+const SELOS_DISPONIVEIS: ReadonlySet<string> = new Set(Object.keys(IMAGENS_SELOS));
+
+/** Selo do valor: a imagem dele, se cadastrada; senão o selo vazio (SPEC-029). */
+export function escolherSelo(valor: string | undefined, disponiveis: ReadonlySet<string> = SELOS_DISPONIVEIS): string {
+  const arquivo = arquivoDoSelo(valor);
+  return disponiveis.has(arquivo) ? arquivo : "vazio.png";
+}
+
+/** Arquivo do selo de cada campo de imagem da grade. Linha sem entrega, valor vazio ou sem cor: "vazio.png". */
+export function selosNecessarios(c: ConteudoAnalise, disponiveis: ReadonlySet<string> = SELOS_DISPONIVEIS): Record<string, string> {
   const selos: Record<string, string> = {};
   for (let n = 1; n <= LINHAS_ENTREGAS; n++) {
     const e = c.entregas[n - 1];
-    selos[`E${n}_SELO_PRIORIDADE`] = arquivoDoSelo(e?.prioridade);
-    selos[`E${n}_SELO_STATUS`] = arquivoDoSelo(e?.status);
+    selos[`E${n}_SELO_PRIORIDADE`] = escolherSelo(e?.prioridade, disponiveis);
+    selos[`E${n}_SELO_STATUS`] = escolherSelo(e?.status, disponiveis);
   }
   return selos;
 }
 
-/** Selo de cor por valor: arquivo PNG (em scripts/prova-canva/selos/ na prova). */
+/** SPEC-029: valores de Prioridade e Status (como vieram do Notion, RN02) que não têm cor no Canva. */
+export function valoresSemSelo(
+  entregas: { prioridade?: string; status?: string }[],
+  disponiveis: ReadonlySet<string> = SELOS_DISPONIVEIS,
+): string[] {
+  const sem = new Set<string>();
+  for (const e of entregas) {
+    for (const valor of [e.prioridade, e.status]) {
+      if (valor?.trim() && !disponiveis.has(arquivoDoSelo(valor))) sem.add(valor.trim());
+    }
+  }
+  return [...sem];
+}
+
+/** Arquivo do selo de um valor: sem acento, minúsculas e hífens ("Em homologação" → em-homologacao.png).
+ *  Maiúsculas e acentos não contam (decisão do PMO na implementação da SPEC-029). */
 export function arquivoDoSelo(valor: string | undefined): string {
   const slug = (valor ?? "")
     .normalize("NFD")

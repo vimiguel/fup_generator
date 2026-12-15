@@ -516,3 +516,14 @@ export async function apagarConexaoCanva(): Promise<void> {
   await db.conexaoCanva.deleteMany();
 }
 
+/** SPEC-029: selos já enviados à conta do Canva conectada (arquivo → asset_id). Sem conexão: vazio. */
+export async function lerSelosCanva(): Promise<Record<string, string>> {
+  const c = await db.conexaoCanva.findFirst({ select: { selos: true }, orderBy: { atualizado_em: "desc" } });
+  return (c?.selos as Record<string, string> | null) ?? {};
+}
+
+/** SPEC-029: grava os selos na conexão atual (no máximo uma, D14). */
+export async function gravarSelosCanva(selos: Record<string, string>): Promise<void> {
+  await db.conexaoCanva.updateMany({ data: { selos } });
+}
+

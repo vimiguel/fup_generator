@@ -4,6 +4,7 @@ import { execFile } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { enviarImagem } from "../../lib/canva/api.ts";
 import { login, renovar, type Tokens } from "../../lib/canva/oauth.ts";
+import { IMAGENS_SELOS } from "../../lib/canva/selos-imagens.ts";
 
 export const ENV = ".env.local";
 const PASTA = "scripts/prova-canva";
@@ -43,10 +44,11 @@ export async function enviarSelos(token: string, arquivos: string[]): Promise<Re
   const cache: Record<string, string> = existsSync(CACHE_SELOS) ? JSON.parse(readFileSync(CACHE_SELOS, "utf8")) : {};
   for (const arquivo of arquivos) {
     if (cache[arquivo]) continue;
-    const caminho = `${PASTA}/selos/${arquivo}`;
-    if (!existsSync(caminho)) throw new Error(`Selo não encontrado: ${caminho}.`);
+    // SPEC-029: as imagens ficam em lib/canva/selos/ (geradas em selos-imagens.ts).
+    const imagem = IMAGENS_SELOS[arquivo];
+    if (!imagem) throw new Error(`Selo não cadastrado: lib/canva/selos/${arquivo}.`);
     console.log(`Enviando selo ${arquivo} ao Canva...`);
-    cache[arquivo] = await enviarImagem(token, arquivo, readFileSync(caminho));
+    cache[arquivo] = await enviarImagem(token, arquivo, Buffer.from(imagem, "base64"));
     writeFileSync(CACHE_SELOS, JSON.stringify(cache, null, 2));
   }
   return cache;
