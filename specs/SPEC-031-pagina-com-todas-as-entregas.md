@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** rascunho
+**Status:** aprovada
 **Feature:** FTE-010
 **Sprint:** 04
 **Depende de:** SPEC-030, SPEC-029
@@ -17,7 +17,7 @@ Como analista, quero que a página do meu projeto mostre todas as entregas (até
 - Preencher a página no Canva com os selos de cor (SPEC-029).
 - Depois de preencher, pela edição do Canva: apagar as linhas do quadro que sobram e aproximar os blocos abaixo do quadro (RN33).
 - Mais de 10 entregas: a página não é gerada e o erro diz quantas são e o limite (RN33).
-- Aviso na revisão da análise para nome de entrega maior que o limite da coluna (~32 caracteres): o nome vem do Notion (RN02) e o analista encurta lá.
+- Aviso na revisão da análise para nome de entrega maior que o limite da coluna (32 caracteres, conferido na página do Antifraude gerada no modelo v2; se a conferência mostrar outro limite, o número é ajustado na implementação): o nome vem do Notion (RN02) e o analista encurta lá.
 - Função única `montarPaginaDoProjeto(analise)` em `lib/canva` e script para gerar uma página de teste.
 
 **Não inclui:**
@@ -53,4 +53,9 @@ Como analista, quero que a página do meu projeto mostre todas as entregas (até
 - Falha do Canva no meio da edição: a página fica sem link para o ciclo; nada é gravado na Análise.
 
 ## 9. Perguntas em aberto
+N/A
+
+_Registro:_
 - O limite do aviso de nome de entrega é 32 caracteres (medido no modelo antigo). Recomendação: usar 32 e conferir na página do Antifraude gerada no modelo v2; se mudar, ajustar o número na implementação.
+Resposta: seguiremos a recomendação
+Resolvido: seção 2 (limite de 32 caracteres, conferido no modelo v2)
