@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-010
 **Sprint:** 04
 **Depende de:** SPEC-028
@@ -21,6 +21,7 @@ Como analista, quero um modelo do Canva preparado para a Análise real (até 10 
 - Script que cria a cópia e imprime o link para o PMO conferir.
 - Depois do ok do PMO, o id da cópia **substitui** o valor de `CANVA_MODELO_DESIGN_ID` (uma variável só). Os scripts de prova antigos, feitos para o modelo de 5 entregas, deixam de valer.
 - Lista dos campos esperados atualizada para 10 linhas (`camposEsperados()`), conferida contra o modelo antes de gerar.
+- _Ajustes na implementação (15/12/2026, aprovados pelo PMO):_ a base da cópia é o modelo de preenchimento atual ("FUP template", montado a partir do `DAHc_YYyfxc` na SPEC-005), que já tem só a página do projeto e os 44 campos; nenhum dos dois é alterado. Para caber 10 barras e 10 linhas na página A4, barras e blocos de baixo ficaram mais baixos (geometria em `lib/canva/modelo-v2.ts`). A edição pelo servidor não marca campos de preenchimento: os 30 campos das linhas 6 a 10 foram marcados uma vez pelo conector do Canva do chat (caso de borda abaixo); a geração não precisa marcar campos.
 
 **Não inclui:**
 - Preencher a página e posicionar barras (SPEC-031 e SPEC-032).
@@ -42,9 +43,9 @@ Como analista, quero um modelo do Canva preparado para a Análise real (até 10 
 - Nenhuma entidade muda. Configuração: id do modelo em variável de ambiente (sem valor no `.env.example`).
 
 ## 6. Critérios de aceite
-- [ ] Dado o script rodado, quando o PMO abre o link, então a cópia tem 10 barras, a faixa do pino e 10 linhas de entregas, e o modelo oficial continua igual.
-- [ ] [auto] Dada a lista de campos esperados, então ela tem os campos das 10 linhas de entregas (texto e selos), sem nomes repetidos.
-- [ ] Dado o modelo v2, quando a aplicação lê os campos do modelo no Canva, então todos os campos esperados existem com o tipo certo.
+- [x] Dado o script rodado, quando o PMO abre o link, então a cópia tem 10 barras, a faixa do pino e 10 linhas de entregas, e o modelo oficial continua igual. _Aprovado pelo PMO em 15/12/2026: https://www.canva.com/design/DAHd1EjLF1A/edit_
+- [x] [auto] Dada a lista de campos esperados, então ela tem os campos das 10 linhas de entregas (texto e selos), sem nomes repetidos.
+- [x] Dado o modelo v2, quando a aplicação lê os campos do modelo no Canva, então todos os campos esperados existem com o tipo certo. _Conferido em 15/12/2026: 74 de 74 campos no design `DAHd1EjLF1A`._
 
 ## 7. Requisitos não funcionais
 - Respeitar o limite de chamadas por minuto do Canva (edições em poucas transações).

@@ -106,15 +106,26 @@ export class SessaoEdicao {
     return { transacao: r.transaction.transaction_id, conteudo: r.design_content };
   }
 
-  /** Aplica operações (mover, redimensionar, apagar…) numa página, sem salvar. */
-  async aplicar(transacao: string, pagina: number, operacoes: OperacaoEdicao[], motivo: string): Promise<void> {
-    await this.chamar("edit-design", {
+  /**
+   * Aplica operações (mover, redimensionar, criar…) numa página, sem salvar.
+   * Devolve os elementos da página depois da edição (os criados vêm com locator_id novo).
+   * Operação recusada pelo Canva: erro com o tipo dela.
+   */
+  async aplicar(transacao: string, pagina: number, operacoes: OperacaoEdicao[], motivo: string): Promise<ElementoPagina[]> {
+    const texto = await this.chamar("edit-design", {
       transaction_id: transacao,
       page_index: pagina,
       finalize: "keep_open",
       operations: operacoes,
       user_intent: motivo,
     });
+    const r = JSON.parse(texto.slice(texto.indexOf("{"))) as {
+      edit_operation_results?: { status: string; operation_info?: { type?: string } }[];
+      document?: { page?: { elements?: ElementoPagina[] } };
+    };
+    const falhas = (r.edit_operation_results ?? []).filter((o) => o.status === "failure");
+    if (falhas.length) throw new Error(`Canva (edição) não aplicou: ${falhas.map((f) => f.operation_info?.type ?? "?").join(", ")}.`);
+    return (r.document?.page?.elements ?? []).flatMap((e) => [e, ...(e.children ?? [])]);
   }
 
   /** Salva (commit) ou descarta as operações aplicadas. */
@@ -129,7 +140,51 @@ export class SessaoEdicao {
   }
 }
 
+/** Elemento da página como o Canva devolve (só o que a aplicação usa). */
+export type ElementoPagina = {
+  id: string;
+  locator_id: string;
+  type: string;
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  children?: ElementoPagina[];
+  textRegions?: { characters: string }[];
+  dataFieldLabel?: string;
+  fill?: { dataFieldLabel?: string; color?: { color?: string } };
+};
+
+// Campos conferidos nas provas das SPEC-028 e SPEC-030.
 export type OperacaoEdicao =
   | { type: "position_element"; locator_id: string; top: number; left: number }
   | { type: "resize_element"; locator_id: string; width: number; height: number }
-  | { type: "delete_element"; locator_id: string };
+  | { type: "delete_element"; locator_id: string }
+  | { type: "replace_text"; locator_id: string; text: string }
+  | { type: "format_text"; locator_id: string; formatting: { font_size?: number; text_align?: "start" | "center" | "end" } }
+  | { type: "recolor_element"; locator_id: string; color: string }
+  | { type: "update_title"; title: string }
+  | { type: "add_text"; page_id: string; text: string; top: number; left: number; width: number }
+  | {
+      type: "insert_shape";
+      page_id: string;
+      top: number;
+      left: number;
+      width: number;
+      height: number;
+      path: string;
+      view_box_width: number;
+      view_box_height: number;
+    }
+  | {
+      type: "insert_fill";
+      page_id: string;
+      asset_type: "image";
+      asset_id: string;
+      alt_text: string;
+      top: number;
+      left: number;
+      width: number;
+      height: number;
+    }
+  | { type: "group_elements"; locator_ids: string[] };
