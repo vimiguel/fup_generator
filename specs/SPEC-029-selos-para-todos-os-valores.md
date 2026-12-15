@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** rascunho
+**Status:** aprovada
 **Feature:** FTE-009
 **Sprint:** 04
 **Depende de:** SPEC-028
@@ -14,7 +14,7 @@ Como analista, quero que Prioridade e Status saiam com a cor certa para todos os
 ## 2. Escopo
 **Inclui:**
 - Selos para os 10 valores: Crítica, Alta, Média, Baixa (prioridade); Entregue, Em homologação, Em andamento, Parado, Backlog (status); e vazio.
-- Imagens novas de Crítica, Em homologação e Parado, no estilo das 7 atuais.
+- Imagens novas de Crítica, Em homologação e Parado, no estilo das 7 atuais, geradas a partir dos selos que o PMO desenhou no modelo FUP do Canva (`DAHc_YYyfxc`, página 2): Crítica em vermelho com texto branco, Em homologação em azul-turquesa e Parado em cinza.
 - Na primeira geração, os selos que faltam são enviados ao Canva e guardados em `ConexaoCanva.selos` (valor → imagem); depois são reaproveitados (hoje o cache é um arquivo local).
 - Valor sem selo: usa o selo vazio e a tela de revisão avisa qual valor está sem cor.
 - Cor nova = cadastrar a imagem do selo; o código não lista valores fixos.
@@ -51,5 +51,12 @@ Como analista, quero que Prioridade e Status saiam com a cor certa para todos os
 - Valor com grafia diferente (maiúsculas, acento): comparar sem diferenciar maiúsculas; acento conta.
 
 ## 9. Perguntas em aberto
+N/A
+
+_Registro:_
 - Quem faz as 3 imagens novas (Crítica, Em homologação, Parado)? Recomendação: o PMO desenha no Canva no estilo das 7 atuais e a aplicação gera os arquivos a partir delas.
+Resposta: sim, ja foi adicionada aqui: https://www.canva.com/design/DAHc_YYyfxc/JTIlpYz7lzCb18bWlr1zWg/edit os modelos
+Resolvido: seção 2 (imagens novas a partir do modelo)
 - Cores: Crítica, Em homologação e Parado. Recomendação: Crítica em vermelho escuro (acima de Alta), Em homologação em azul claro (entre Em andamento e Entregue), Parado em cinza escuro.
+Resposta (no chat, 15/12/2026): "eu adicionei um link em uma das resposta, que é esse aqui https://www.canva.com/design/DAHc_YYyfxc/JTIlpYz7lzCb18bWlr1zWg/edit onde tem o modelo de como fica a prioridade critica e como fica outros dois status (Homologação e parado)"
+Resolvido: seção 2 (cores conforme o modelo, página 2)
