@@ -18,3 +18,4 @@
 | [D11](D11-plano-hobby-da-vercel-no-mvp.md) | Plano Hobby da Vercel no MVP | Aprovada |
 | [D12](D12-cadastro-do-projeto-por-ano-e-trimestre.md) | Cadastro do projeto por ano e trimestre | Aprovada |
 | [D13](D13-analise-executiva-por-agentes.md) | Análise executiva por agentes, com um modelo por agente | Aprovada |
+| [D14](D14-token-do-canva.md) | Token do Canva: uma conta, guardado no banco com criptografia | Aprovada |

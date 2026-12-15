@@ -63,6 +63,41 @@ export async function criarDesign(
   return { id: design.id, url: design.url, edit_url: design.urls?.edit_url, view_url: design.urls?.view_url };
 }
 
+type DesignJuntado = { id: string; url?: string; page_count?: number };
+type ResultadoJuncao = { result?: { design: DesignJuntado } };
+
+async function juntar(token: string, corpo: object): Promise<DesignJuntado> {
+  const inicio = await chamar<{ job: { id: string } }>(token, "/merges", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(corpo),
+  });
+  const job = await aguardarJob<ResultadoJuncao>(token, `/merges/${inicio.job.id}`);
+  if (!job.result?.design) throw new Error("Junção do Canva terminou sem design no resultado.");
+  return job.result.design;
+}
+
+/**
+ * Junta as páginas de vários designs num design novo, na ordem dada (SPEC-027, API "merges", em preview).
+ * Uma operação por chamada (padrão do Canva): cria com o primeiro e acrescenta os demais no fim.
+ */
+export async function juntarDesigns(
+  token: string,
+  designIds: string[],
+  titulo: string,
+): Promise<{ id: string; url: string; paginas?: number }> {
+  if (designIds.length === 0) throw new Error("Nenhum design para juntar.");
+  const inserir = (designId: string) => ({ type: "insert_pages", source: { type: "design", design_id: designId } });
+  let design = await juntar(token, { type: "create_new_design", title: titulo.slice(0, 255), operations: [inserir(designIds[0])] });
+  for (const id of designIds.slice(1)) {
+    design = await juntar(token, { type: "modify_existing_design", design_id: design.id, operations: [inserir(id)] });
+  }
+  // A junção pode não trazer "url" (visto na prova). O edit_url é temporário (30 dias) e leva credencial:
+  // não guardar; usar o link permanente montado pelo id.
+  const url = design.url ?? `https://www.canva.com/design/${design.id}/edit`;
+  return { id: design.id, url, paginas: design.page_count };
+}
+
 /** Envia uma imagem (selo) como asset e devolve o asset_id. */
 export async function enviarImagem(token: string, nome: string, bytes: Uint8Array): Promise<string> {
   const inicio = await chamar<{ job: { id: string } }>(token, "/asset-uploads", {
