@@ -55,10 +55,10 @@ describe("campos do modelo FUP (SPEC-005)", () => {
     expect(textos.PROJETO_NOME).toEqual({ type: "text", text: "Projeto Fictício" });
   });
 
-  it("recusa mais de 5 entregas", () => {
+  it("recusa mais de 10 entregas (RN33)", () => {
     const c = exemplo();
-    c.entregas = Array(6).fill(c.entregas[0]);
-    expect(() => montarTextos(c)).toThrow(/até 5 entregas/);
+    c.entregas = Array(11).fill(c.entregas[0]);
+    expect(() => montarTextos(c)).toThrow(/até 10 entregas; esta análise tem 11/);
   });
 
   it("escolhe o selo pelo valor", () => {
@@ -67,12 +67,21 @@ describe("campos do modelo FUP (SPEC-005)", () => {
     expect(arquivoDoSelo("")).toBe("vazio.png");
   });
 
-  it("prioridade e status das 5 linhas vão como selo, linhas vazias com vazio.png", () => {
+  it("prioridade e status das 10 linhas vão como selo, linhas vazias com vazio.png", () => {
     const selos = selosNecessarios(exemplo());
-    expect(Object.keys(selos)).toHaveLength(10);
+    expect(Object.keys(selos)).toHaveLength(20);
     expect(selos.E1_SELO_PRIORIDADE).toBe("alta.png");
     expect(selos.E1_SELO_STATUS).toBe("entregue.png");
     expect(selos.E2_SELO_STATUS).toBe("vazio.png");
     expect(montarTextos(exemplo())).not.toHaveProperty("E1_PRIORIDADE");
+  });
+  it("SPEC-030: lista de campos tem as 10 linhas de entregas (texto e selos), sem nomes repetidos", () => {
+    const nomes = Object.keys(camposEsperados());
+    for (let n = 1; n <= 10; n++) {
+      for (const c of ["ENTREGA", "PRAZO", "REPLANEJAMENTO", "DATA_ENTREGA"]) expect(camposEsperados()[`E${n}_${c}`]).toEqual({ type: "text" });
+      for (const c of ["PRIORIDADE", "STATUS"]) expect(camposEsperados()[`E${n}_SELO_${c}`]).toEqual({ type: "image" });
+    }
+    expect(nomes.some((n) => n.startsWith("E11_"))).toBe(false);
+    expect(new Set(nomes).size).toBe(nomes.length);
   });
 });

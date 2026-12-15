@@ -33,8 +33,8 @@ export type TipoCampo = "text" | "image" | "chart" | "sheet";
 export type Dataset = Record<string, { type: TipoCampo }>;
 export type ValorCampo = { type: "text"; text: string } | { type: "image"; asset_id: string };
 
-/** Linhas fixas da grade de entregas no modelo (SPEC-005). */
-export const LINHAS_ENTREGAS = 5;
+/** Linhas da grade de entregas no modelo FUP v2 (SPEC-030, RN33: até 10 entregas). */
+export const LINHAS_ENTREGAS = 10;
 const COLUNAS = ["ENTREGA", "PRIORIDADE", "STATUS", "PRAZO", "REPLANEJAMENTO", "DATA_ENTREGA"] as const;
 
 /** Colunas coloridas: vão como selo (imagem) escolhido pelo valor (SPEC-005). */
@@ -62,10 +62,8 @@ function linhas(itens: string[]): string {
 /** Textos de cada campo. Os selos são resolvidos depois (precisam do asset_id). */
 export function montarTextos(c: ConteudoAnalise): Record<string, ValorCampo> {
   if (c.entregas.length > LINHAS_ENTREGAS) {
-    throw new Error(
-      `A prova suporta até ${LINHAS_ENTREGAS} entregas; o JSON tem ${c.entregas.length}. ` +
-        "A regra para mais entregas vira RN no Notion antes da sprint que gera o report.",
-    );
+    // RN33: acima de 10 entregas, a página não é gerada.
+    throw new Error(`O quadro do report comporta até ${LINHAS_ENTREGAS} entregas; esta análise tem ${c.entregas.length}.`);
   }
   const h = c.cabecalho;
   const campos: Record<string, ValorCampo> = {

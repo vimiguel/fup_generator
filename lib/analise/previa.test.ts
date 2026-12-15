@@ -82,12 +82,12 @@ describe("SPEC-024: prévia no formato do report", () => {
     expect(p.roadmap?.barras[0]).toMatchObject({ inicio: "2026-11-01", fim: "2026-11-30" });
   });
 
-  it("7 entregas: todas aparecem; E1 a E5 com destino, 6ª e 7ª sem linha no modelo", () => {
-    const p = montarPrevia(conteudo({ entregas: [1, 2, 3, 4, 5, 6, 7].map(entrega) }));
-    expect(p.entregas).toHaveLength(7);
-    expect(p.entregas.slice(0, 5).map((e) => e.destino)).toEqual(["E1", "E2", "E3", "E4", "E5"]);
-    expect(p.entregas[5]).toMatchObject({ destino: null, nota: NOTA_SEM_LINHA });
-    expect(p.entregas[6].colunas[0].texto).toBe("Entrega 7");
+  it("11 entregas: todas aparecem; E1 a E10 com destino, a 11ª sem linha no modelo", () => {
+    const p = montarPrevia(conteudo({ entregas: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(entrega) }));
+    expect(p.entregas).toHaveLength(11);
+    expect(p.entregas.slice(0, 10).map((e) => e.destino)).toEqual(["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10"]);
+    expect(p.entregas[10]).toMatchObject({ destino: null, nota: NOTA_SEM_LINHA });
+    expect(p.entregas[10].colunas[0].texto).toBe("Entrega 11");
   });
 
   it("conteúdo v1 (sem roadmap e alertas) é marcado como formato antigo", () => {
