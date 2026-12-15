@@ -6,7 +6,8 @@ import { buscarCiclo } from "@/lib/db";
 import type { PacoteGuardado } from "@/lib/ciclo/ler-notion";
 import { montarPrevia } from "@/lib/analise/previa";
 import { montarRevisao } from "@/lib/analise/revisao";
-import { TelaCiclo, type ProjetoNaTela } from "./tela-ciclo";
+import { canvaConectado } from "@/lib/canva/conectar";
+import { TelaCiclo, type CanvaNaTela, type ProjetoNaTela } from "./tela-ciclo";
 
 // Tela do ciclo (SPEC-016).
 export const metadata: Metadata = { title: "Ciclo de FUP · FUP generator" };
@@ -40,15 +41,18 @@ function previaDaAnalise(analises: { status: string; conteudo: unknown; pacote: 
   return { previa: montarPrevia(a.conteudo, vazios), meses, revisao: montarRevisao(a.revisao) };
 }
 
+// SPEC-028: resultados possíveis do retorno do login do Canva (?canva=).
+const RESULTADOS_CANVA: NonNullable<CanvaNaTela["resultado"]>[] = ["conectado", "cancelado", "erro", "erro-configuracao"];
+
 export default async function Ciclo({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ iniciado?: string }>;
+  searchParams: Promise<{ iniciado?: string; canva?: string }>;
 }) {
   const { id } = await params;
-  const { iniciado } = await searchParams;
+  const { iniciado, canva } = await searchParams;
   const ciclo = await buscarCiclo(id);
   if (!ciclo) redirect("/ciclos?erro=ciclo-nao-encontrado");
 
@@ -71,6 +75,7 @@ export default async function Ciclo({
       podeFechar={podeFecharCiclo({ status: ciclo.status, projetos })}
       projetos={projetos}
       iniciados={iniciado && /^\d+$/.test(iniciado) ? Number(iniciado) : undefined}
+      canva={{ conectado: await canvaConectado(), resultado: RESULTADOS_CANVA.find((r) => r === canva) }}
     />
   );
 }

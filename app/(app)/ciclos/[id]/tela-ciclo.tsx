@@ -37,6 +37,16 @@ const SELO: Record<StatusProjetoNoCiclo, Status> = {
   aprovada: "aprovada",
 };
 
+/** SPEC-028: conexão do Canva (D14) e o resultado do último login, vindo do retorno (?canva=). */
+export type CanvaNaTela = { conectado: boolean; resultado?: "conectado" | "cancelado" | "erro" | "erro-configuracao" };
+
+const MENSAGEM_CANVA: Record<NonNullable<CanvaNaTela["resultado"]>, string> = {
+  conectado: "Canva conectado.",
+  cancelado: "Login no Canva cancelado. Nada foi gravado.",
+  erro: "Não foi possível conectar o Canva. Tente de novo.",
+  "erro-configuracao": "Não foi possível conectar o Canva: falta configuração no servidor (chave de criptografia ou credenciais do Canva).",
+};
+
 export function TelaCiclo({
   cicloId,
   data,
@@ -44,6 +54,7 @@ export function TelaCiclo({
   podeFechar,
   projetos,
   iniciados,
+  canva,
 }: {
   cicloId: string;
   data: string;
@@ -51,6 +62,7 @@ export function TelaCiclo({
   podeFechar: boolean;
   projetos: ProjetoNaTela[];
   iniciados?: number;
+  canva: CanvaNaTela;
 }) {
   const [abertoId, setAbertoId] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -133,6 +145,14 @@ export function TelaCiclo({
         </div>
         {aberto ? (
           <div className="formulario-acoes">
+            {/* SPEC-028: só aparece com o Canva desconectado. Link comum (sem pré-carregar): o clique leva ao login. */}
+            {canva.conectado ? (
+              <span className="texto-apoio texto-pequeno">Canva conectado</span>
+            ) : (
+              <a className="botao botao-secundario" href={`/api/canva/conectar?voltar=${encodeURIComponent(`/ciclos/${cicloId}`)}`}>
+                Conectar Canva
+              </a>
+            )}
             <Botao variante="secundario" onClick={gerarTodas} disabled={gerando || total === 0}>
               {gerando ? "Gerando…" : "Gerar todas as análises"}
             </Botao>
@@ -149,6 +169,8 @@ export function TelaCiclo({
           Ciclo iniciado com {iniciados} {iniciados === 1 ? "projeto" : "projetos"}.
         </MensagemSucesso>
       )}
+      {canva.resultado === "conectado" && <MensagemSucesso>{MENSAGEM_CANVA.conectado}</MensagemSucesso>}
+      {canva.resultado && canva.resultado !== "conectado" && <MensagemErro>{MENSAGEM_CANVA[canva.resultado]}</MensagemErro>}
       {erro && <MensagemErro>{erro}</MensagemErro>}
       {avisoTodas && <MensagemSucesso>{avisoTodas}</MensagemSucesso>}
 

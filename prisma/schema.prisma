@@ -121,3 +121,16 @@ model ProjetoCiclo {
   @@index([projeto_id])
   @@map("projeto_ciclo")
 }
+
+// Conexão do Canva (D14, SPEC-028): no máximo uma, a conta do PMO. Tokens cifrados (lib/canva/cifra.ts).
+// Sem relação com outras entidades. Conexão caída = linha apagada (volta a "Conectar Canva").
+model ConexaoCanva {
+  id              String   @id @default(uuid()) @db.Uuid
+  token_acesso    String // cifrado
+  token_renovacao String // cifrado; trocado a cada renovação
+  expira_em       DateTime @db.Timestamptz(6)
+  selos           Json?    @db.JsonB // valor de Status/Prioridade → imagem enviada ao Canva (SPEC-029)
+  atualizado_em   DateTime @updatedAt @db.Timestamptz(6)
+
+  @@map("conexao_canva")
+}

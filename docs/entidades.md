@@ -59,6 +59,15 @@ Analise {
   criado_em             // data da geração
   aprovada_em           // data da aprovação; vazio enquanto não aprovada
 }
+
+ConexaoCanva {
+  id                    // gerado pela aplicação; existe no máximo uma (conta do PMO – D14)
+  token_acesso          // token de acesso do Canva, cifrado (chave em variável de ambiente – D14)
+  token_renovacao       // token de renovação, cifrado; trocado a cada renovação (guardar sempre o novo)
+  expira_em             // validade do token de acesso
+  selos                 // JSON: valor de Status ou Prioridade → imagem já enviada ao Canva; valor sem selo usa o selo vazio e é avisado na revisão; cor nova = cadastrar a imagem, sem mudar código
+  atualizado_em         // data da última conexão ou renovação
+}
 ```
 
 ## Relacionamentos
@@ -75,6 +84,7 @@ CicloFUP 1 ── 0..N  Analise
 - Um Ciclo de FUP tem um ou mais Projetos do ciclo, escolhidos ao iniciar o ciclo. Um mesmo Projeto pode estar em vários ciclos (RN12), mas só uma vez em cada ciclo.
 - Um Ciclo de FUP tem zero ou mais Análises: a Análise nasce na geração (FTE-006 e FTE-007), sempre de um Projeto do ciclo.
 - Toda Análise pertence a exatamente um Projeto e a exatamente um Ciclo de FUP.
+- A ConexaoCanva não se relaciona com outras entidades: é única e serve a todos os ciclos (FTE-009).
 - Em um mesmo Ciclo, cada Projeto tem no máximo uma Análise aprovada.
 - Um Ciclo só pode ser finalizado quando todos os seus Projetos do ciclo têm uma Análise aprovada.
 - A comparação (Sprint 05) usa a última Análise aprovada do mesmo Projeto em um Ciclo anterior.
