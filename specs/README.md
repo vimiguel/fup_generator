@@ -47,5 +47,5 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-028 | Conectar o Canva pelo app | FTE-009 | 04 | implementada |
 | SPEC-029 | Selos de cor para todos os valores | FTE-009 | 04 | implementada |
 | SPEC-030 | Modelo FUP v2 no Canva | FTE-010 | 04 | implementada |
-| SPEC-031 | Página do projeto com todas as entregas | FTE-010 | 04 | aprovada |
+| SPEC-031 | Página do projeto com todas as entregas | FTE-010 | 04 | implementada |
 | SPEC-032 | Linha do tempo em cascata | FTE-010 | 04 | rascunho |

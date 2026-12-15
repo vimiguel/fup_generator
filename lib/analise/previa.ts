@@ -1,9 +1,9 @@
 // Prévia da análise no formato do report (SPEC-024). Só leitura: monta a partir do que está gravado,
 // sem LLM e sem Notion (RN02). Cada texto leva o destino no modelo do Canva (nomes da SPEC-005).
-import { LINHAS_ENTREGAS, valoresSemSelo } from "../canva/campos";
+import { LINHAS_ENTREGAS, nomesLongos, valoresSemSelo } from "../canva/campos";
 import type { Roadmap } from "./conteudo";
 
-export const NOTA_SEM_LINHA = "sem linha no modelo atual — ajuste do layout na Sprint 04";
+export const NOTA_SEM_LINHA = "acima de 10 entregas: o report não é gerado (RN33)";
 export const DESTINO_ROADMAP = "Roadmap (campo criado no modelo na Sprint 04)";
 export const NAO_VAI = "Só para conferência — não vai para o report";
 
@@ -24,6 +24,8 @@ export type Previa = {
     vazios: string[];
     /** SPEC-029: valores de Prioridade/Status sem selo de cor (saem sem cor no Canva). */
     semCor: string[];
+    /** SPEC-031: nomes de entrega maiores que a coluna do quadro (o analista encurta no Notion, RN02). */
+    nomesLongos: string[];
   };
   cabecalho: ItemPrevia[];
   roadmap: (Roadmap & { destino: string }) | null;
@@ -78,7 +80,7 @@ export function montarPrevia(conteudo: unknown, vaziosDoPacote: string[] = []): 
     ...[0, 1, 2].map((i) => item(`Mês ${i + 1}`, txt(meses[i]), `MES_${i + 1}`)),
   ];
 
-  // RN25: o quadro vem na ordem gravada. Da 6ª em diante não há linha no modelo atual (SPEC-005); nada é cortado.
+  // RN25: o quadro vem na ordem gravada. RN33: até 10 linhas no modelo; acima disso o report não é gerado.
   const COLUNAS: [string, string][] = [
     ["Entrega", "entrega"],
     ["Prioridade", "prioridade"],
@@ -107,6 +109,7 @@ export function montarPrevia(conteudo: unknown, vaziosDoPacote: string[] = []): 
     conferencia: {
       alertas: lista<{ entrega: string | null; texto: string }>(c.alertas),
       vazios: vaziosDoPacote,
+      nomesLongos: nomesLongos(lista<{ entrega?: string }>(c.entregas).map((e) => txt(e.entrega))),
       semCor: valoresSemSelo(lista<{ prioridade?: string; status?: string }>(c.entregas).map((e) => ({ prioridade: txt(e.prioridade), status: txt(e.status) }))),
     },
     cabecalho,

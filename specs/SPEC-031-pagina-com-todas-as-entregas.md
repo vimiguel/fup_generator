@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-010
 **Sprint:** 04
 **Depende de:** SPEC-030, SPEC-029
@@ -38,11 +38,11 @@ Como analista, quero que a página do meu projeto mostre todas as entregas (até
 - Lê `Analise.conteudo` (v2) e `ConexaoCanva` (token e selos). Nenhum campo novo.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dada uma Análise v2 com 6 entregas, quando convertida, então as linhas 1 a 6 vão preenchidas na ordem da RN25 e as linhas 7 a 10 ficam marcadas para apagar.
-- [ ] [auto] Dada uma Análise com 11 entregas, então a conversão recusa com a mensagem do limite (RN33).
-- [ ] [auto] Dada uma entrega com nome acima do limite, então a revisão mostra o aviso com o nome.
-- [ ] Dado o Antifraude (6 entregas), quando a página é gerada, então as 6 aparecem com as cores certas, não sobra linha vazia e nenhum bloco invade outro.
-- [ ] Dado um projeto com 2 entregas, quando a página é gerada, então os blocos de baixo sobem e não fica buraco.
+- [x] [auto] Dada uma Análise v2 com 6 entregas, quando convertida, então as linhas 1 a 6 vão preenchidas na ordem da RN25 e as linhas 7 a 10 ficam marcadas para apagar.
+- [x] [auto] Dada uma Análise com 11 entregas, então a conversão recusa com a mensagem do limite (RN33).
+- [x] [auto] Dada uma entrega com nome acima do limite, então a revisão mostra o aviso com o nome.
+- [x] Dado o Antifraude (6 entregas), quando a página é gerada, então as 6 aparecem com as cores certas, não sobra linha vazia e nenhum bloco invade outro. _Conferido em 15/12/2026: https://www.canva.com/design/DAHd1Lv2tus/edit. Os 5 nomes acima de 32 caracteres quebram em 2 linhas e encostam na linha de baixo; são exatamente os que a revisão avisa para encurtar no Notion (limite de 32 confirmado: 33 caracteres já quebra)._
+- [x] Dado um projeto com 2 entregas, quando a página é gerada, então os blocos de baixo sobem e não fica buraco. _Conferido em 15/12/2026 com a análise do Antifraude reduzida a 2 entregas: https://www.canva.com/design/DAHd1Dcs-PA/edit_
 
 ## 7. Requisitos não funcionais
 - Uma geração por vez (D14); poucas transações de edição por página (limite de chamadas do Canva).

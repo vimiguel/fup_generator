@@ -59,6 +59,14 @@ function linhas(itens: string[]): string {
   return itens.map((i) => i.trim()).filter(Boolean).join("\n");
 }
 
+/** Caracteres que cabem numa linha da coluna Entrega do quadro (SPEC-031, conferido no modelo v2). */
+export const LIMITE_NOME_ENTREGA = 32;
+
+/** Nomes de entrega que passam do limite da coluna (sem repetir). */
+export function nomesLongos(nomes: string[]): string[] {
+  return [...new Set(nomes.map((n) => n.trim()).filter((n) => n.length > LIMITE_NOME_ENTREGA))];
+}
+
 /** Textos de cada campo. Os selos são resolvidos depois (precisam do asset_id). */
 export function montarTextos(c: ConteudoAnalise): Record<string, ValorCampo> {
   if (c.entregas.length > LINHAS_ENTREGAS) {
