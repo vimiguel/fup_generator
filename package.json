@@ -18,7 +18,9 @@
     "testar:completo": "npm run testar && npm run test:banco",
     "db:migrar": "prisma migrate dev",
     "db:aplicar": "prisma migrate deploy",
-    "prova:canva": "node --no-warnings scripts/prova-canva/index.ts"
+    "prova:canva": "node --no-warnings scripts/prova-canva/index.ts",
+    "prova:ciclo": "node --no-warnings scripts/prova-report-ciclo/index.ts",
+    "prova:ciclo:real": "node --no-warnings scripts/prova-report-ciclo/antifraude.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

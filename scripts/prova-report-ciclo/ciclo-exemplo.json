@@ -1,0 +1,74 @@
+{
+  "_nota": "Fictício (SPEC-027). Cada projeto sobrescreve nome e entregas do scripts/fup-exemplo.json. Os épicos são referência: o cálculo das barras está coberto por lib/canva/linha-do-tempo.test.ts.",
+  "ano": 2026,
+  "trimestre": "Q4",
+  "hoje": "2026-11-16",
+  "projetos": [
+    {
+      "projeto": "Portal do Cliente",
+      "entregas": [
+        { "entrega": "Novo login em duas etapas", "prioridade": "Alta", "status": "Entregue", "prazo": "15/10/2026", "replanejamento": "", "data_entrega": "14/10/2026" },
+        { "entrega": "Segunda via em PDF", "prioridade": "Alta", "status": "Em andamento", "prazo": "30/11/2026", "replanejamento": "12/12/2026", "data_entrega": "" },
+        { "entrega": "Renegociação online", "prioridade": "Média", "status": "Em andamento", "prazo": "20/12/2026", "replanejamento": "", "data_entrega": "" },
+        { "entrega": "Central de ajuda nova", "prioridade": "Média", "status": "Entregue", "prazo": "05/11/2026", "replanejamento": "", "data_entrega": "05/11/2026" },
+        { "entrega": "Pesquisa de satisfação", "prioridade": "Baixa", "status": "Backlog", "prazo": "", "replanejamento": "", "data_entrega": "" }
+      ],
+      "epicos": [
+        { "nome": "Login seguro", "prazo_inicio": "2026-10-01", "prazo_fim": "2026-10-20" },
+        { "nome": "Segunda via", "prazo_inicio": "2026-10-05", "prazo_fim": "2026-12-12" },
+        { "nome": "Renegociação", "prazo_inicio": "2026-11-01", "prazo_fim": "2026-12-20" },
+        { "nome": "Central de ajuda", "prazo_inicio": "2026-10-10", "prazo_fim": "2026-11-05" },
+        { "nome": "Acessibilidade", "prazo_inicio": "2026-10-15", "prazo_fim": "2026-11-30" },
+        { "nome": "Notificações", "prazo_inicio": "2026-11-20", "prazo_fim": "2026-12-31" },
+        { "nome": "Pesquisa NPS", "prazo_inicio": "2026-12-01", "prazo_fim": "2026-12-31" },
+        { "nome": "Migração de base", "prazo_inicio": "2026-09-15", "prazo_fim": "2026-10-31" },
+        { "nome": "Painel interno", "prazo_inicio": "2026-10-01", "prazo_fim": "2026-12-31" },
+        { "nome": "Integração com o CRM do atendimento", "prazo_inicio": "2026-11-10", "prazo_fim": "2026-11-24" }
+      ]
+    },
+    {
+      "projeto": "Antifraude",
+      "entregas": [
+        { "entrega": "Fila de análise manual", "prioridade": "Alta", "status": "Entregue", "prazo": "11/12/2026", "replanejamento": "", "data_entrega": "10/12/2026" },
+        { "entrega": "Motor de regras", "prioridade": "Alta", "status": "Em andamento", "prazo": "13/11/2026", "replanejamento": "17/11/2026", "data_entrega": "" },
+        { "entrega": "Score do bureau", "prioridade": "Média", "status": "Backlog", "prazo": "27/11/2026", "replanejamento": "05/02/2027", "data_entrega": "" }
+      ],
+      "epicos": [
+        { "nome": "Motor de regras", "prazo_inicio": "2026-10-01", "prazo_fim": "2026-11-17" },
+        { "nome": "Fila manual", "prazo_inicio": "2026-11-01", "prazo_fim": "2026-12-11" },
+        { "nome": "Bureau de score", "prazo_inicio": "2026-10-20", "prazo_fim": "2027-02-05" },
+        { "nome": "Painel da diretoria", "prazo_inicio": "2026-12-01", "prazo_fim": "2026-12-24" },
+        { "nome": "Alertas de chargeback", "prazo_inicio": "2026-11-15", "prazo_fim": "2026-12-25" }
+      ]
+    },
+    {
+      "projeto": "Onboarding Digital",
+      "entregas": [
+        { "entrega": "Cadastro por selfie", "prioridade": "Alta", "status": "Em andamento", "prazo": "15/12/2026", "replanejamento": "", "data_entrega": "" },
+        { "entrega": "Contrato digital", "prioridade": "Média", "status": "Entregue", "prazo": "30/10/2026", "replanejamento": "", "data_entrega": "28/10/2026" }
+      ],
+      "epicos": [
+        { "nome": "Cadastro por selfie", "prazo_inicio": "2026-10-10", "prazo_fim": "2026-12-15" },
+        { "nome": "Contrato digital", "prazo_inicio": "2026-10-01", "prazo_fim": "2026-10-30" },
+        { "nome": "Validação de documentos", "prazo_inicio": "2026-11-01", "prazo_fim": "2026-12-31" }
+      ]
+    },
+    {
+      "projeto": "Cobrança Recorrente",
+      "entregas": [
+        { "entrega": "Cartão como recorrência", "prioridade": "Alta", "status": "Entregue", "prazo": "20/11/2026", "replanejamento": "", "data_entrega": "18/11/2026" },
+        { "entrega": "Retentativa automática", "prioridade": "Média", "status": "Em andamento", "prazo": "18/12/2026", "replanejamento": "", "data_entrega": "" },
+        { "entrega": "Aviso antes da cobrança", "prioridade": "Baixa", "status": "Backlog", "prazo": "", "replanejamento": "", "data_entrega": "" }
+      ],
+      "epicos": [
+        { "nome": "Recorrência no cartão", "prazo_inicio": "2026-10-01", "prazo_fim": "2026-11-20" },
+        { "nome": "Retentativa", "prazo_inicio": "2026-11-01", "prazo_fim": "2026-12-18" },
+        { "nome": "Avisos", "prazo_inicio": "2026-12-01", "prazo_fim": "2026-12-31" },
+        { "nome": "Conciliação", "prazo_inicio": "2026-10-15", "prazo_fim": "2026-11-10" },
+        { "nome": "Relatórios", "prazo_inicio": "2026-11-15", "prazo_fim": "2026-12-15" },
+        { "nome": "Sem prazo definido", "prazo_inicio": null, "prazo_fim": null },
+        { "nome": "Portal do lojista", "prazo_inicio": "2026-10-20", "prazo_fim": "2026-12-31" }
+      ]
+    }
+  ]
+}
