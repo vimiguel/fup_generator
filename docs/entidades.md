@@ -33,7 +33,7 @@ CicloFUP {
   id                    // gerado pela aplicação
   data_referencia       // data da FUP (aparece na capa do report)
   status                // aberto | finalizado
-  canva_link            // link do design gerado no Canva; preenchido ao finalizar
+  canva_link            // link do design do ciclo no Canva (RN34); preenchido ao gerar o report; apagado se uma aprovação for desfeita (RN35)
   criado_em             // data de abertura do ciclo
   finalizado_em         // data em que o report foi gerado
 }
