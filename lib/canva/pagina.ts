@@ -1,10 +1,11 @@
-// Página do projeto no modelo FUP v2 (SPEC-031, D15 etapas 1 e 2): preenche o modelo com a Análise aprovada
-// e, pela edição do Canva, apaga as linhas do quadro que sobram e sobe os blocos de baixo (RN33).
+// Página do projeto no modelo FUP v2 (SPEC-031/032, D15 etapas 1 e 2): preenche o modelo com a Análise aprovada
+// e, pela edição do Canva, monta a linha do tempo (RN32), apaga as linhas do quadro que sobram e sobe os blocos (RN33).
 import type { ConteudoAnaliseV2 } from "../analise/conteudo.ts";
 import { LINHAS_ENTREGAS, type ConteudoAnalise } from "./campos.ts";
 import { SessaoEdicao, type ElementoPagina, type OperacaoEdicao } from "./edicao.ts";
 import { gerarDesign, type OpcoesCanva } from "./index.ts";
-import { BLOCOS, QUADRO, topoDaLinha } from "./modelo-v2.ts";
+import { ajusteDaLinhaDoTempo } from "./linha-do-tempo.ts";
+import { AREA_BARRAS, BLOCOS, QUADRO, topoDaLinha } from "./modelo-v2.ts";
 
 /** Converte a Análise v2 nos campos do modelo. Recusa o formato antigo e mais de 10 entregas (RN33). */
 export function paraModelo(c: ConteudoAnaliseV2): ConteudoAnalise {
@@ -57,12 +58,15 @@ export async function montarPaginaDoProjeto(analise: ConteudoAnaliseV2, opcoes: 
   const design = await gerarDesign(conteudo, opcoes);
   const sessao = new SessaoEdicao(opcoes.token);
   await sessao.iniciar();
-  const { transacao, conteudo: doc } = await sessao.abrir(design.id, "SPEC-031: ajustar o quadro de entregas");
+  const { transacao, conteudo: doc } = await sessao.abrir(design.id, "SPEC-031/032: ajustar a página do projeto");
   try {
     const pagina = (doc as { pages: { elements: ElementoPagina[] }[] }).pages[0];
-    // Só elementos soltos: grupos (barras e pino) ficam acima do quadro e são da SPEC-032.
-    const { operacoes } = ajusteDoQuadro(pagina.elements.filter((e) => e.type !== "group"), conteudo.entregas.length);
-    if (operacoes.length) await sessao.aplicar(transacao, 1, operacoes, "SPEC-031: apagar linhas vazias e subir os blocos");
+    // Uma edição por página (SPEC-031/032): linha do tempo (grupos: barras e pino) e quadro (elementos soltos).
+    const operacoes = [
+      ...ajusteDaLinhaDoTempo(pagina.elements, analise.roadmap, AREA_BARRAS),
+      ...ajusteDoQuadro(pagina.elements.filter((e) => e.type !== "group"), conteudo.entregas.length).operacoes,
+    ];
+    await sessao.aplicar(transacao, 1, operacoes, "SPEC-031/032: linha do tempo e quadro de entregas");
     await sessao.finalizar(transacao, 1, "commit", "SPEC-031: salvar a página do projeto");
   } catch (erro) {
     await sessao.finalizar(transacao, 1, "cancel", "SPEC-031: descartar ajuste com erro").catch(() => {});

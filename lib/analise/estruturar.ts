@@ -2,7 +2,7 @@
 // backlog e links, montados a partir do pacote lido do Notion (SPEC-018/019).
 import type { Pacote } from "../notion/pacote";
 import { dataBrasilia } from "../ciclo/periodo";
-import { VERSAO_FORMATO_CONTEUDO, type BarraDoRoadmap, type ConteudoAnaliseV2 } from "./conteudo";
+import { ordenarBarrasRN32, VERSAO_FORMATO_CONTEUDO, type BarraDoRoadmap, type ConteudoAnaliseV2 } from "./conteudo";
 
 /** RN25: ordem do quadro de entregas. */
 export const ORDEM_STATUS = ["Entregue", "Em homologação", "Em andamento", "Parado", "Backlog"];
@@ -46,13 +46,13 @@ export function limitesDoTrimestre(ano: number, trimestre: string) {
   return { inicio, fim, meses: [0, 1, 2].map((n) => MESES[mesInicio + n]) };
 }
 
-/** RN26: barras pelo Prazo de-até, cortadas no trimestre, mais curtas primeiro, com a posição de hoje. */
+/** RN32: barras pelo Prazo de-até, cortadas no trimestre, em cascata pela data de início, com a posição de hoje. */
 export function montarRoadmap(epicos: Pacote["epicos"], ano: number, trimestre: string, hojeIso: string) {
   const { inicio, fim } = limitesDoTrimestre(ano, trimestre);
   const t0 = dia(inicio);
   const total = dia(fim) - t0;
   const posicao = (iso: string) => Math.round(((dia(iso) - t0) / total) * 1000) / 1000;
-  const barras: (BarraDoRoadmap & { duracao: number })[] = [];
+  const barras: BarraDoRoadmap[] = [];
   const sem_prazo: string[] = [];
   for (const e of epicos) {
     if (!e.prazo_inicio || !e.prazo_fim) {
@@ -62,20 +62,13 @@ export function montarRoadmap(epicos: Pacote["epicos"], ano: number, trimestre: 
     if (e.prazo_fim < inicio || e.prazo_inicio > fim) continue; // fora do trimestre
     const i = e.prazo_inicio < inicio ? inicio : e.prazo_inicio;
     const f = e.prazo_fim > fim ? fim : e.prazo_fim;
-    barras.push({ epico: e.nome, inicio: i, fim: f, posicao_inicio: posicao(i), posicao_fim: posicao(f), duracao: dia(f) - dia(i) });
+    barras.push({ epico: e.nome, inicio: i, fim: f, posicao_inicio: posicao(i), posicao_fim: posicao(f) });
   }
-  barras.sort((a, b) => a.duracao - b.duracao || a.epico.localeCompare(b.epico, "pt-BR"));
   return {
     inicio,
     fim,
     hoje: hojeIso < inicio || hojeIso > fim ? null : posicao(hojeIso),
-    barras: barras.map((b) => ({
-      epico: b.epico,
-      inicio: b.inicio,
-      fim: b.fim,
-      posicao_inicio: b.posicao_inicio,
-      posicao_fim: b.posicao_fim,
-    })),
+    barras: ordenarBarrasRN32(barras),
     sem_prazo,
   };
 }

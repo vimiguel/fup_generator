@@ -155,7 +155,7 @@ export type ElementoPagina = {
   fill?: { dataFieldLabel?: string; color?: { color?: string } };
 };
 
-// Campos conferidos nas provas das SPEC-028 e SPEC-030.
+// Campos conferidos nas provas das SPEC-028, SPEC-030 e SPEC-032.
 export type OperacaoEdicao =
   | { type: "position_element"; locator_id: string; top: number; left: number }
   | { type: "resize_element"; locator_id: string; width: number; height: number }
@@ -187,4 +187,10 @@ export type OperacaoEdicao =
       width: number;
       height: number;
     }
-  | { type: "group_elements"; locator_ids: string[] };
+  | { type: "group_elements"; locator_ids: string[] }
+  | {
+      type: "update_line_properties";
+      locator_id: string;
+      start: { top: number; left: number };
+      end: { top: number; left: number };
+    };

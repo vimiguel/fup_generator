@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-010
 **Sprint:** 04
 **Depende de:** SPEC-030
@@ -23,6 +23,7 @@ Como analista, quero que a linha do tempo desça em cascata pelas datas de iníc
 - Mais de 10 épicos no trimestre: a página mostra os 10 primeiros pela RN32 e a revisão da análise avisa quais ficaram fora, sem bloquear a geração.
 - As barras continuam blocos comuns do Canva, que o analista redimensiona à mão.
 - Função `ajustarLinhaDoTempo(pagina, roadmap)` em `lib/canva` (base: `linha-do-tempo.ts`).
+- _Ajustes na implementação (15/12/2026):_ a função ficou como `ajusteDaLinhaDoTempo` e roda na mesma edição do quadro (SPEC-031), uma transação por página. A ordem da RN32 também é aplicada ao montar a página, para análises gravadas antes da RN32. O Canva não redimensiona caixa de texto pela edição: o nome fora da barra é posicionado pelo alinhamento do texto.
 
 **Não inclui:**
 - Quadro de entregas e blocos de baixo (SPEC-031). Juntar as páginas (FTE-012).
@@ -39,12 +40,12 @@ Como analista, quero que a linha do tempo desça em cascata pelas datas de iníc
 - Lê o roadmap de `Analise.conteudo` (v2). Nenhum campo novo.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dados épicos de outubro, dois de novembro (dias 09 e 30) e um de dezembro, então a ordem é outubro → 09/11 → 30/11 → dezembro.
-- [ ] [auto] Dados dois épicos com a mesma data de início, então o mais curto vem primeiro.
-- [ ] [auto] Dado um nome maior que a barra, então ele vai à direita; numa barra que termina na borda, vai à esquerda.
-- [ ] Dado o Antifraude, quando a página é ajustada, então as 3 barras descem em cascata, o pino não cobre nenhum nome e as barras se redimensionam à mão no Canva.
-- [ ] Dado um projeto com 10 épicos, então as 10 barras aparecem sem sobrepor.
-- [ ] Dado um projeto com 1 épico, então só 1 barra fica e a linha do "hoje" termina nela.
+- [x] [auto] Dados épicos de outubro, dois de novembro (dias 09 e 30) e um de dezembro, então a ordem é outubro → 09/11 → 30/11 → dezembro.
+- [x] [auto] Dados dois épicos com a mesma data de início, então o mais curto vem primeiro.
+- [x] [auto] Dado um nome maior que a barra, então ele vai à direita; numa barra que termina na borda, vai à esquerda.
+- [x] Dado o Antifraude, quando a página é ajustada, então as 3 barras descem em cascata, o pino não cobre nenhum nome e as barras se redimensionam à mão no Canva. _Conferido em 15/12/2026: https://www.canva.com/design/DAHd1cIsL_Q/edit (barras são grupos comuns do Canva: retângulo + texto)._
+- [x] Dado um projeto com 10 épicos, então as 10 barras aparecem sem sobrepor. _Conferido com o Antifraude e 10 épicos de teste: https://www.canva.com/design/DAHd1bp2eV8/edit_
+- [x] Dado um projeto com 1 épico, então só 1 barra fica e a linha do "hoje" termina nela. _Conferido com o Antifraude e 1 épico de teste: https://www.canva.com/design/DAHd1VxKQcM/edit_
 
 ## 7. Requisitos não funcionais
 - Uma transação de edição por página, quando possível (limite de chamadas do Canva).

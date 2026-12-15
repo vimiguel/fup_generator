@@ -1,7 +1,8 @@
 // Prévia da análise no formato do report (SPEC-024). Só leitura: monta a partir do que está gravado,
 // sem LLM e sem Notion (RN02). Cada texto leva o destino no modelo do Canva (nomes da SPEC-005).
 import { LINHAS_ENTREGAS, nomesLongos, valoresSemSelo } from "../canva/campos";
-import type { Roadmap } from "./conteudo";
+import { ordenarBarrasRN32, type Roadmap } from "./conteudo";
+import { MAX_EPICOS_POR_PAGINA } from "../canva/linha-do-tempo";
 
 export const NOTA_SEM_LINHA = "acima de 10 entregas: o report não é gerado (RN33)";
 export const DESTINO_ROADMAP = "Roadmap (campo criado no modelo na Sprint 04)";
@@ -26,6 +27,8 @@ export type Previa = {
     semCor: string[];
     /** SPEC-031: nomes de entrega maiores que a coluna do quadro (o analista encurta no Notion, RN02). */
     nomesLongos: string[];
+    /** SPEC-032: épicos além dos 10 da linha do tempo (RN32), que não aparecem no report. */
+    epicosFora: string[];
   };
   cabecalho: ItemPrevia[];
   roadmap: (Roadmap & { destino: string }) | null;
@@ -98,7 +101,9 @@ export function montarPrevia(conteudo: unknown, vaziosDoPacote: string[] = []): 
     }),
   }));
 
-  const roadmap = c.roadmap ? { ...(c.roadmap as Roadmap), destino: DESTINO_ROADMAP } : null;
+  // RN32: análises gravadas antes da RN32 trazem outra ordem; a prévia mostra a ordem do report.
+  const gravado = c.roadmap as Roadmap | undefined;
+  const roadmap = gravado ? { ...gravado, barras: ordenarBarrasRN32(gravado.barras ?? []), destino: DESTINO_ROADMAP } : null;
 
   const backlog = lista<string | { epico?: string; descricao?: string }>(c.backlog).map((b) =>
     typeof b === "string" ? txt(b) : [txt(b.epico), txt(b.descricao)].filter(Boolean).join(": "),
@@ -109,6 +114,7 @@ export function montarPrevia(conteudo: unknown, vaziosDoPacote: string[] = []): 
     conferencia: {
       alertas: lista<{ entrega: string | null; texto: string }>(c.alertas),
       vazios: vaziosDoPacote,
+      epicosFora: (roadmap?.barras ?? []).slice(MAX_EPICOS_POR_PAGINA).map((b) => b.epico),
       nomesLongos: nomesLongos(lista<{ entrega?: string }>(c.entregas).map((e) => txt(e.entrega))),
       semCor: valoresSemSelo(lista<{ prioridade?: string; status?: string }>(c.entregas).map((e) => ({ prioridade: txt(e.prioridade), status: txt(e.status) }))),
     },

@@ -76,11 +76,12 @@ describe("SPEC-024: prévia no formato do report", () => {
     expect(destinos.some((d) => d.includes("Sem atualização"))).toBe(false);
   });
 
-  it("roadmap sai na ordem gravada, com início, fim, hoje e o destino da Sprint 04", () => {
+  it("roadmap sai na ordem da RN32 (cascata), com início, fim, hoje e o destino", () => {
     const p = montarPrevia(conteudo());
-    expect(p.roadmap?.barras.map((b) => b.epico)).toEqual(["Curto", "Longo"]);
+    expect(p.roadmap?.barras.map((b) => b.epico)).toEqual(["Longo", "Curto"]);
     expect(p.roadmap).toMatchObject({ hoje: 0.79, destino: DESTINO_ROADMAP, sem_prazo: ["Sem fim"] });
-    expect(p.roadmap?.barras[0]).toMatchObject({ inicio: "2026-11-01", fim: "2026-11-30" });
+    expect(p.roadmap?.barras[1]).toMatchObject({ inicio: "2026-11-01", fim: "2026-11-30" });
+    expect(p.conferencia.epicosFora).toEqual([]);
   });
 
   it("11 entregas: todas aparecem; E1 a E10 com destino, a 11ª sem linha no modelo", () => {

@@ -36,7 +36,7 @@ function pct(v: number) {
 
 export function PreviaAnalise({ previa, meses, revisao }: { previa: Previa; meses: string[]; revisao?: BlocoRevisao | null }) {
   const { conferencia, roadmap } = previa;
-  const total = conferencia.alertas.length + conferencia.vazios.length + conferencia.semCor.length + conferencia.nomesLongos.length;
+  const total = conferencia.alertas.length + conferencia.vazios.length + conferencia.semCor.length + conferencia.nomesLongos.length + conferencia.epicosFora.length;
   return (
     <div className="previa">
       {previa.formatoAntigo && (
@@ -72,6 +72,12 @@ export function PreviaAnalise({ previa, meses, revisao }: { previa: Previa; mese
                   ))}
                 </ul>
               </>
+            )}
+            {/* SPEC-032: a linha do tempo mostra até 10 épicos (RN32); os demais ficam fora do report. */}
+            {conferencia.epicosFora.length > 0 && (
+              <p className="aviso-trimestre">
+                Épicos fora da linha do tempo (mais de 10): {conferencia.epicosFora.join(", ")}.
+              </p>
             )}
             {/* SPEC-031: nome maior que a coluna quebra a linha do quadro; o analista encurta no Notion. */}
             {conferencia.nomesLongos.map((n) => (
