@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** rascunho
+**Status:** aprovada
 **Feature:** FTE-010
 **Sprint:** 04
 **Depende de:** SPEC-030
@@ -20,6 +20,7 @@ Como analista, quero que a linha do tempo desça em cascata pelas datas de iníc
   - nome que não cabe na barra vai fora dela, logo à direita; sem espaço à direita, à esquerda; sem cortar texto;
   - posicionar a marca de "hoje" na faixa acima das barras e ajustar a linha dela até a última barra;
   - apagar as barras que sobram.
+- Mais de 10 épicos no trimestre: a página mostra os 10 primeiros pela RN32 e a revisão da análise avisa quais ficaram fora, sem bloquear a geração.
 - As barras continuam blocos comuns do Canva, que o analista redimensiona à mão.
 - Função `ajustarLinhaDoTempo(pagina, roadmap)` em `lib/canva` (base: `linha-do-tempo.ts`).
 
@@ -54,4 +55,9 @@ Como analista, quero que a linha do tempo desça em cascata pelas datas de iníc
 - Épico que começa antes ou termina depois do trimestre: a barra é cortada na borda do trimestre.
 
 ## 9. Perguntas em aberto
+N/A
+
+_Registro:_
 - Mais de 10 épicos no trimestre: o que fazer com os que não cabem? Recomendação: mostrar os 10 primeiros pela RN32 e avisar na revisão quais ficaram fora (sem bloquear a geração).
+Resposta: sim, seguiremos a recomendação
+Resolvido: seção 2 (10 primeiros pela RN32 e aviso na revisão)
