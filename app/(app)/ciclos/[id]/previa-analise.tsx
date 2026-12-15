@@ -36,7 +36,7 @@ function pct(v: number) {
 
 export function PreviaAnalise({ previa, meses, revisao }: { previa: Previa; meses: string[]; revisao?: BlocoRevisao | null }) {
   const { conferencia, roadmap } = previa;
-  const total = conferencia.alertas.length + conferencia.vazios.length + conferencia.semCor.length;
+  const total = conferencia.alertas.length + conferencia.vazios.length + conferencia.semCor.length + conferencia.nomesLongos.length;
   return (
     <div className="previa">
       {previa.formatoAntigo && (
@@ -73,6 +73,12 @@ export function PreviaAnalise({ previa, meses, revisao }: { previa: Previa; mese
                 </ul>
               </>
             )}
+            {/* SPEC-031: nome maior que a coluna quebra a linha do quadro; o analista encurta no Notion. */}
+            {conferencia.nomesLongos.map((n) => (
+              <p key={n} className="aviso-trimestre">
+                Nome de entrega longo (mais de 32 caracteres): {n}. Encurte no Notion.
+              </p>
+            ))}
             {/* SPEC-029: valor sem selo sai com o selo vazio no Canva. */}
             {conferencia.semCor.map((v) => (
               <p key={v} className="aviso-trimestre">

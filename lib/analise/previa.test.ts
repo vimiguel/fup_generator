@@ -71,6 +71,7 @@ describe("SPEC-024: prévia no formato do report", () => {
     expect(p.conferencia.alertas).toEqual([{ entrega: "Entrega 2", texto: "Sem atualização no período" }]);
     expect(p.conferencia.vazios).toEqual(["Card 'wdwd' sem Evolução"]);
     expect(p.conferencia.semCor).toEqual([]);
+    expect(p.conferencia.nomesLongos).toEqual([]);
     const destinos = JSON.stringify(p).match(/"destino":"[^"]*"/g) ?? [];
     expect(destinos.some((d) => d.includes("Sem atualização"))).toBe(false);
   });
@@ -102,5 +103,10 @@ describe("SPEC-024: prévia no formato do report", () => {
   it("SPEC-029: avisa os valores de Prioridade/Status sem cor no Canva", () => {
     const p = montarPrevia({ entregas: [{ entrega: "A", prioridade: "Crítica", status: "Cancelado" }] });
     expect(p.conferencia.semCor).toEqual(["Cancelado"]);
+  });
+  it("SPEC-031: avisa nome de entrega acima de 32 caracteres", () => {
+    const longo = "Fila de análise manual para toda a equipe";
+    const p = montarPrevia({ entregas: [{ entrega: longo }, { entrega: "Curta" }] });
+    expect(p.conferencia.nomesLongos).toEqual([longo]);
   });
 });
