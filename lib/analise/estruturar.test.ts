@@ -57,7 +57,7 @@ describe("SPEC-020: dados estruturados da análise", () => {
     expect(ordem).toEqual(["g", "c", "f", "e", "d", "a", "b"]);
   });
 
-  it("roadmap: mais curtos primeiro, barras dentro de outubro a dezembro, posição de hoje", () => {
+  it("roadmap: em cascata (RN32), barras dentro de outubro a dezembro, posição de hoje", () => {
     const r = montarRoadmap(
       [
         epico("Longo", "2026-09-15", "2027-01-20"),
@@ -68,13 +68,14 @@ describe("SPEC-020: dados estruturados da análise", () => {
       "Q4",
       "2026-12-12",
     );
-    expect(r.barras.map((b) => b.epico)).toEqual(["Curto", "Médio", "Longo"]);
+    // Longo e Médio começam em 01/10 (Longo cortado no trimestre): o mais curto primeiro.
+    expect(r.barras.map((b) => b.epico)).toEqual(["Médio", "Longo", "Curto"]);
     for (const b of r.barras) {
       expect(b.inicio >= "2026-10-01" && b.fim <= "2026-12-31").toBe(true);
       expect(b.posicao_inicio).toBeGreaterThanOrEqual(0);
       expect(b.posicao_fim).toBeLessThanOrEqual(1);
     }
-    expect(r.barras[2]).toMatchObject({ inicio: "2026-10-01", fim: "2026-12-31", posicao_inicio: 0, posicao_fim: 1 });
+    expect(r.barras[1]).toMatchObject({ inicio: "2026-10-01", fim: "2026-12-31", posicao_inicio: 0, posicao_fim: 1 });
     expect(r.hoje).toBeGreaterThan(0.7);
     expect(r.hoje).toBeLessThan(0.8);
   });
@@ -120,5 +121,29 @@ describe("SPEC-020: dados estruturados da análise", () => {
     const { conteudo } = montarDadosEstruturados({ pacote: pacote(), projeto: { nome: "X", analista: "Y" }, trimestre, geradoEm });
     expect(conteudo.entregas).toEqual([]);
     expect(conteudo.vazios).toContain("Quadro de entregas: nenhuma entrega no trimestre");
+  });
+  it("RN32: outubro → 09/11 → 30/11 → dezembro", () => {
+    const r = montarRoadmap(
+      [
+        epico("Dezembro", "2026-12-01", "2026-12-20"),
+        epico("Novembro 30", "2026-11-30", "2026-12-10"),
+        epico("Outubro", "2026-10-05", "2026-11-13"),
+        epico("Novembro 09", "2026-11-09", "2026-12-11"),
+      ],
+      2026,
+      "Q4",
+      "2026-12-12",
+    );
+    expect(r.barras.map((b) => b.epico)).toEqual(["Outubro", "Novembro 09", "Novembro 30", "Dezembro"]);
+  });
+
+  it("RN32: mesma data de início, o mais curto primeiro", () => {
+    const r = montarRoadmap(
+      [epico("Longo", "2026-11-01", "2026-12-20"), epico("Curto", "2026-11-01", "2026-11-10")],
+      2026,
+      "Q4",
+      "2026-12-12",
+    );
+    expect(r.barras.map((b) => b.epico)).toEqual(["Curto", "Longo"]);
   });
 });

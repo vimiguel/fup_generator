@@ -18,7 +18,7 @@ export type Roadmap = {
   fim: string; // último dia do trimestre
   /** Posição da data da geração no trimestre (0 a 1); null se estiver fora dele. */
   hoje: number | null;
-  /** RN26: épicos mais curtos primeiro. */
+  /** RN32: pela data de início (mais cedo primeiro); mesma data, a mais curta primeiro. */
   barras: BarraDoRoadmap[];
   /** Épicos com Prazo sem início ou sem fim: ficam fora das barras (RN23: o LLM aponta). */
   sem_prazo: string[];
@@ -36,3 +36,18 @@ export type ConteudoAnaliseV2 = Omit<ConteudoAnalise, "backlog" | "destaques" | 
   /** RN01: o que veio vazio do Notion. */
   vazios: string[];
 };
+
+const diaIso = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
+
+/**
+ * RN32: barras em cascata, de cima para baixo pela data de início (mais cedo primeiro);
+ * com a mesma data de início, a de menor duração primeiro. Empate total: pelo nome.
+ */
+export function ordenarBarrasRN32<B extends { epico: string; inicio: string; fim: string }>(barras: B[]): B[] {
+  return [...barras].sort(
+    (a, b) =>
+      a.inicio.localeCompare(b.inicio) ||
+      diaIso(a.fim) - diaIso(a.inicio) - (diaIso(b.fim) - diaIso(b.inicio)) ||
+      a.epico.localeCompare(b.epico, "pt-BR"),
+  );
+}
