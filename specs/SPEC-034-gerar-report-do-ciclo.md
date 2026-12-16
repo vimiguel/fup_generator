@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-012
 **Sprint:** 04
 **Depende de:** SPEC-028, SPEC-029, SPEC-031, SPEC-032, SPEC-033
@@ -45,10 +45,12 @@ Como analista, quero gerar o report do ciclo com um clique e acompanhar o progre
 - O link temporário do Canva (com credencial) nunca é guardado.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado um ciclo com uma análise em rascunho ou com o Canva desconectado, quando o servidor recebe o pedido de gerar, então recusa com o motivo e não chama o Canva.
-- [ ] [auto] Dado um ciclo com 4 projetos, quando a geração termina, então as páginas são juntadas na ordem do ciclo, o título é "FUP · dd/mm/aaaa" e só o link permanente é salvo no ciclo.
-- [ ] [auto] Dado que a montagem do 3º projeto falha, quando o erro volta, então nenhum link é salvo e a mensagem diz o projeto e o motivo.
-- [ ] Dado o ciclo de teste com os 4 projetos aprovados, quando clico em "Gerar report do ciclo", então vejo o progresso, "Abrir no Canva" abre um design com 4 páginas na ordem do ciclo.
+- [x] [auto] Dado um ciclo com uma análise em rascunho ou com o Canva desconectado, quando o servidor recebe o pedido de gerar, então recusa com o motivo e não chama o Canva.
+- [x] [auto] Dado um ciclo com 4 projetos, quando a geração termina, então as páginas são juntadas na ordem do ciclo, o título é "FUP · dd/mm/aaaa" e só o link permanente é salvo no ciclo.
+- [x] [auto] Dado que a montagem do 3º projeto falha, quando o erro volta, então nenhum link é salvo e a mensagem diz o projeto e o motivo.
+- [x] Dado o ciclo de teste com os 4 projetos aprovados, quando clico em "Gerar report do ciclo", então vejo o progresso, "Abrir no Canva" abre um design com 4 páginas na ordem do ciclo. _Conferido em 16/12/2026: ciclo "FUP de 15/12/2026", cerca de 2 minutos (1º projeto ~56 s, demais ~18 s, junção ~16 s); design https://www.canva.com/design/DAHd5D_67yg/edit, título "FUP · 15/12/2026", 4 páginas na ordem do ciclo._
+
+_Ajustes na implementação:_ a ordem do ciclo é a da tela (projetos por nome). O link salvo é montado pelo id do design; os links que o Canva devolve na junção são temporários e não são guardados. O link só é salvo se, no fim, o ciclo continua aberto e com tudo aprovado (conferido com a linha do ciclo travada).
 
 ## 7. Requisitos não funcionais
 - Cada chamada ao servidor monta um só projeto, para caber no limite de tempo da Vercel (D11).

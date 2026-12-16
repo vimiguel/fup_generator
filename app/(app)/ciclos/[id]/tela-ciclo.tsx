@@ -7,6 +7,8 @@ import { Botao, MensagemErro, MensagemSucesso, Selo, type Status } from "@/compo
 import { pendentesDeGeracao, type StatusProjetoNoCiclo } from "@/lib/ciclo/ciclo";
 import { aprovarAcao, desfazerAprovacaoAcao, fecharCicloAcao, lerNotionAcao } from "../acoes";
 import { gerarProjeto, type Andamento } from "./gerar";
+import { chamadasReport } from "./report";
+import { gerarReportDoCiclo, type ProgressoReport } from "@/lib/ciclo/sequencia-report";
 import type { Previa } from "@/lib/analise/previa";
 import { avisoAntesDeAprovar, type BlocoRevisao } from "@/lib/analise/revisao";
 import { PreviaAnalise } from "./previa-analise";
@@ -55,6 +57,7 @@ export function TelaCiclo({
   projetos,
   iniciados,
   canva,
+  report,
 }: {
   cicloId: string;
   data: string;
@@ -63,6 +66,8 @@ export function TelaCiclo({
   projetos: ProjetoNaTela[];
   iniciados?: number;
   canva: CanvaNaTela;
+  /** SPEC-034: motivo para não gerar o report (ou null) e o link salvo no ciclo. */
+  report: { motivo: string | null; link: string | null };
 }) {
   const [abertoId, setAbertoId] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -112,6 +117,13 @@ export function TelaCiclo({
       router.refresh();
     });
   };
+  // SPEC-034: report do ciclo, um projeto por vez, com o progresso na tela.
+  const [progresso, setProgresso] = useState<ProgressoReport | null>(null);
+  const gerandoReport = progresso?.rodando === true;
+  const gerarReport = async () => {
+    const link = await gerarReportDoCiclo(projetos, chamadasReport(cicloId), setProgresso);
+    if (link) router.refresh();
+  };
   const aprovadas = projetos.filter((p) => p.status === "aprovada").length;
   const total = projetos.length;
   const fechar = () =>
@@ -156,7 +168,15 @@ export function TelaCiclo({
             <Botao variante="secundario" onClick={gerarTodas} disabled={gerando || total === 0}>
               {gerando ? "Gerando…" : "Gerar todas as análises"}
             </Botao>
-            <Botao onClick={fechar} disabled={!podeFechar || fechando || gerando}>
+            {report.link && (
+              <a className="botao botao-secundario" href={report.link} target="_blank" rel="noopener noreferrer">
+                Abrir no Canva
+              </a>
+            )}
+            <Botao onClick={gerarReport} disabled={report.motivo !== null || gerandoReport || gerando}>
+              {gerandoReport ? "Gerando report…" : "Gerar report do ciclo"}
+            </Botao>
+            <Botao onClick={fechar} disabled={!podeFechar || fechando || gerando || gerandoReport}>
               {fechando ? "Fechando…" : "Fechar ciclo e gerar report"}
             </Botao>
           </div>
@@ -172,6 +192,18 @@ export function TelaCiclo({
       {canva.resultado === "conectado" && <MensagemSucesso>{MENSAGEM_CANVA.conectado}</MensagemSucesso>}
       {canva.resultado && canva.resultado !== "conectado" && <MensagemErro>{MENSAGEM_CANVA[canva.resultado]}</MensagemErro>}
       {erro && <MensagemErro>{erro}</MensagemErro>}
+      {aberto && report.motivo && !progresso && <p className="texto-apoio texto-pequeno">Report do ciclo: {report.motivo}</p>}
+      {progresso?.rodando && (
+        <p className="texto-apoio" role="status">
+          {progresso.atual
+            ? `Gerando ${progresso.atual.n} de ${progresso.atual.total}: ${progresso.atual.nome}`
+            : "Juntando as páginas num documento só"}
+          {progresso.prontos.length > 0 &&
+            ` · ✓ ${projetos.filter((p) => progresso.prontos.includes(p.id)).map((p) => p.nome).join(", ")}`}
+        </p>
+      )}
+      {progresso && !progresso.rodando && !progresso.erro && <MensagemSucesso>Report gerado.</MensagemSucesso>}
+      {progresso?.erro && <MensagemErro>Report não gerado. {progresso.erro}</MensagemErro>}
       {avisoTodas && <MensagemSucesso>{avisoTodas}</MensagemSucesso>}
 
       {total === 0 ? (
