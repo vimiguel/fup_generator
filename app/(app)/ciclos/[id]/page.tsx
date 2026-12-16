@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { podeFecharCiclo, statusDoProjeto, trimestreUsado } from "@/lib/ciclo/ciclo";
+import { motivoParaNaoFechar, statusDoProjeto, trimestreUsado } from "@/lib/ciclo/ciclo";
 import { dataBr } from "@/lib/ciclo/datas";
 import { buscarCiclo } from "@/lib/db";
 import type { PacoteGuardado } from "@/lib/ciclo/ler-notion";
 import { montarPrevia } from "@/lib/analise/previa";
 import { montarRevisao } from "@/lib/analise/revisao";
 import { canvaConectado } from "@/lib/canva/conectar";
+import { motivoParaNaoGerar } from "@/lib/ciclo/report";
 import { TelaCiclo, type CanvaNaTela, type ProjetoNaTela } from "./tela-ciclo";
 
 // Tela do ciclo (SPEC-016).
@@ -67,15 +68,23 @@ export default async function Ciclo({
     aprovadaEm: aprovadaEm(p.analises),
   }));
 
+  const conectado = await canvaConectado();
+  // SPEC-034 (RN34): motivo para não gerar o report e o link já salvo.
+  const report = {
+    motivo: motivoParaNaoGerar({ aberto: ciclo.status === "aberto", conectado, projetos: projetos.map((p) => ({ aprovada: p.status === "aprovada" })) }),
+    link: ciclo.canva_link,
+  };
+
   return (
     <TelaCiclo
       cicloId={ciclo.id}
       data={dataBr(ciclo.data_referencia)}
       aberto={ciclo.status === "aberto"}
-      podeFechar={podeFecharCiclo({ status: ciclo.status, projetos })}
+      motivoNaoFechar={motivoParaNaoFechar({ status: ciclo.status, projetos, canva_link: ciclo.canva_link })}
       projetos={projetos}
       iniciados={iniciado && /^\d+$/.test(iniciado) ? Number(iniciado) : undefined}
-      canva={{ conectado: await canvaConectado(), resultado: RESULTADOS_CANVA.find((r) => r === canva) }}
+      report={report}
+      canva={{ conectado, resultado: RESULTADOS_CANVA.find((r) => r === canva) }}
     />
   );
 }

@@ -32,11 +32,15 @@ async function criarProjeto(nome: string) {
   return id;
 }
 
-async function criarCiclo(data: string, projetoIds: string[], status: "aberto" | "finalizado" = "aberto") {
+const LINK = "https://www.canva.com/design/DATESTE/edit";
+
+// Por padrão com o report gerado (RN34), para isolar as outras regras de fechar.
+async function criarCiclo(data: string, projetoIds: string[], status: "aberto" | "finalizado" = "aberto", canva_link: string | null = LINK) {
   const { id } = await db.cicloFUP.create({
     data: {
       data_referencia: new Date(`${data}T00:00:00Z`),
       status,
+      canva_link,
       projetos: { create: projetoIds.map((projeto_id) => ({ projeto_id })) },
     },
     select: { id: true },
@@ -81,6 +85,22 @@ describe("ciclos e jornada com dados reais (SPEC-016)", () => {
     expect(await fecharCiclo(c)).toBe("fechado");
     const fechado = await db.cicloFUP.findUniqueOrThrow({ where: { id: c } });
     expect(fechado.status).toBe("finalizado");
+    expect(fechado.finalizado_em).not.toBeNull();
+  });
+
+  it("SPEC-035 (RN34): sem o report, recusa e continua aberto; com o report, fecha e mantém o link", async () => {
+    const a = await criarProjeto("Teste SPEC-035 sem report");
+    const c = await criarCiclo("2026-12-15", [a], "aberto", null);
+    await analise(c, a, "aprovada");
+    expect(await fecharCiclo(c)).toBe("recusado");
+    expect((await db.cicloFUP.findUniqueOrThrow({ where: { id: c } })).status).toBe("aberto");
+
+    const b = await criarProjeto("Teste SPEC-035 com report");
+    const c2 = await criarCiclo("2026-12-15", [b]);
+    await analise(c2, b, "aprovada");
+    expect(await fecharCiclo(c2)).toBe("fechado");
+    const fechado = await db.cicloFUP.findUniqueOrThrow({ where: { id: c2 } });
+    expect(fechado).toMatchObject({ status: "finalizado", canva_link: LINK });
     expect(fechado.finalizado_em).not.toBeNull();
   });
 

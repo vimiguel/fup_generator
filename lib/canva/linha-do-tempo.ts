@@ -37,6 +37,20 @@ const FOLGA = 8;
 const DISTANCIA = 4;
 const LARGURA_MINIMA = 4;
 
+/**
+ * SPEC-035: fonte do nome do épico na caixa da barra. A caixa tem largura fixa no modelo (o Canva não a alarga
+ * pela edição); nome que não cabe em uma linha recebe fonte menor, só ele. Medido no Canva: ~0,53 px por ponto
+ * por caractere (55 caracteres cabem em 206 px com fonte 7, não com 8). Devolve null quando o nome já cabe.
+ */
+export const FONTE_NOME_EPICO = { padrao: 10.6, minima: 6, pxPorPonto: 0.53, margem: 0 };
+
+export function fonteDoNomeDoEpico(nome: string, larguraDaCaixa: number): number | null {
+  const { padrao, minima, pxPorPonto, margem } = FONTE_NOME_EPICO;
+  const util = larguraDaCaixa - margem;
+  if (nome.length * pxPorPonto * padrao <= util) return null;
+  return Math.max(minima, Math.floor(util / (nome.length * pxPorPonto)));
+}
+
 export function larguraDoNome(nome: string): number {
   return px(nome.length * PX_POR_CARACTERE + FOLGA);
 }
@@ -107,7 +121,12 @@ export function ajusteDaLinhaDoTempo(elementos: ElementoPagina[], roadmap: Roadm
       lado === "dentro" ? b.left + b.width / 2 - txt.width / 2 : lado === "direita" ? b.nome.left : b.nome.left + b.nome.width - txt.width;
     const alinhamento = lado === "dentro" ? "center" : lado === "direita" ? "start" : "end";
     ops.push({ type: "replace_text", locator_id: txt.locator_id, text: b.epico });
-    ops.push({ type: "format_text", locator_id: txt.locator_id, formatting: { text_align: alinhamento } });
+    const fonte = fonteDoNomeDoEpico(b.epico, txt.width);
+    ops.push({
+      type: "format_text",
+      locator_id: txt.locator_id,
+      formatting: fonte === null ? { text_align: alinhamento } : { text_align: alinhamento, font_size: fonte },
+    });
     ops.push({ type: "position_element", locator_id: txt.locator_id, top: px(b.top + 3), left: px(left) });
   });
 

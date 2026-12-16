@@ -112,6 +112,20 @@ describe("aprovar e desfazer a aprovação (SPEC-026)", () => {
     expect((await analisesDe(c2, p2))[0]).toMatchObject({ status: "aprovada", aprovada_em: AGORA });
   });
 
+  it("SPEC-035 (RN35): desfazer a aprovação apaga o link do report na mesma operação", async () => {
+    const p = await criarProjeto("Teste SPEC-035 desfazer apaga link");
+    const c = await criarCiclo([p]);
+    await rascunho(c, p, true, "aprovada");
+    await db.cicloFUP.update({ where: { id: c }, data: { canva_link: "https://www.canva.com/design/DATESTE/edit" } });
+    expect(await desfazerAprovacao(c, p)).toEqual({ ok: true });
+    expect((await db.cicloFUP.findUniqueOrThrow({ where: { id: c } })).canva_link).toBeNull();
+
+    // Sem análise aprovada para desfazer: nada muda, nem o link.
+    await db.cicloFUP.update({ where: { id: c }, data: { canva_link: "https://www.canva.com/design/DATESTE/edit" } });
+    expect((await desfazerAprovacao(c, p)).ok).toBe(false);
+    expect((await db.cicloFUP.findUniqueOrThrow({ where: { id: c } })).canva_link).not.toBeNull();
+  });
+
   it("todos os projetos aprovados: Fechar ciclo fica disponível", async () => {
     const a = await criarProjeto("Teste SPEC-026 fechar A");
     const b = await criarProjeto("Teste SPEC-026 fechar B");
@@ -121,7 +135,12 @@ describe("aprovar e desfazer a aprovação (SPEC-026)", () => {
     await aprovarAnalise(c, a, AGORA);
     const ler = async () => {
       const ciclo = (await buscarCiclo(c))!;
-      return podeFecharCiclo({ status: ciclo.status, projetos: ciclo.projetos.map((p) => ({ status: statusDoProjeto(p.analises) })) });
+      // Com o report gerado (RN34), para isolar a regra das aprovações.
+      return podeFecharCiclo({
+        status: ciclo.status,
+        canva_link: "https://www.canva.com/design/DATESTE/edit",
+        projetos: ciclo.projetos.map((p) => ({ status: statusDoProjeto(p.analises) })),
+      });
     };
     expect(await ler()).toBe(false);
     await aprovarAnalise(c, b, AGORA);

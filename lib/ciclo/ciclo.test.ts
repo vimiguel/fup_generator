@@ -1,10 +1,12 @@
 // Regras do ciclo com dados reais (SPEC-016), sem banco.
 import { describe, expect, it } from "vitest";
-import { podeFecharCiclo, statusDoProjeto, trimestreUsado, type StatusProjetoNoCiclo } from "./ciclo";
+import { motivoParaNaoFechar, podeFecharCiclo, statusDoProjeto, trimestreUsado, type StatusProjetoNoCiclo } from "./ciclo";
 
+// Com o report gerado (RN34), para isolar a regra das aprovações.
 const ciclo = (status: "aberto" | "finalizado", ...projetos: StatusProjetoNoCiclo[]) => ({
   status,
   projetos: projetos.map((s) => ({ status: s })),
+  canva_link: "https://www.canva.com/design/DATESTE/edit" as string | null,
 });
 
 describe("status do projeto no ciclo (SPEC-016)", () => {
@@ -29,6 +31,15 @@ describe("fechar ciclo (D7, RN11)", () => {
   it("ciclo finalizado não fecha de novo; ciclo sem projetos não fecha", () => {
     expect(podeFecharCiclo(ciclo("finalizado", "aprovada"))).toBe(false);
     expect(podeFecharCiclo(ciclo("aberto"))).toBe(false);
+  });
+});
+
+describe("fechar ciclo só com o report gerado (SPEC-035, RN34)", () => {
+  it("tudo aprovado sem link: não fecha, com o motivo; com o link: fecha", () => {
+    const semReport = { ...ciclo("aberto", "aprovada", "aprovada"), canva_link: null };
+    expect(podeFecharCiclo(semReport)).toBe(false);
+    expect(motivoParaNaoFechar(semReport)).toBe("Gere o report do ciclo antes de fechar.");
+    expect(motivoParaNaoFechar(ciclo("aberto", "aprovada", "aprovada"))).toBeNull();
   });
 });
 

@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { aprovarAnalise, desfazerAprovacao } from "@/lib/ciclo/aprovar";
 import { fecharCiclo } from "@/lib/ciclo/fechar";
+import { motivoParaNaoFechar, statusDoProjeto } from "@/lib/ciclo/ciclo";
+import { buscarCiclo } from "@/lib/db";
 import { iniciarCiclo } from "@/lib/ciclo/iniciar";
 import { lerNotionNoCiclo } from "@/lib/ciclo/ler-notion";
 
@@ -14,12 +16,20 @@ export async function iniciarCicloAcao(dataReferencia: string, projetoIds: strin
   redirect(`/ciclos/${r.id}?iniciado=${r.projetos}`);
 }
 
-// Fechar ciclo e gerar report (SPEC-016): só com todos os projetos com análise aprovada (D7).
+// Fechar ciclo (SPEC-016, SPEC-035): só com todos os projetos aprovados (D7) e o report gerado (RN34).
 export async function fecharCicloAcao(cicloId: string): Promise<{ erro: string }> {
   const r = await fecharCiclo(cicloId);
   if (r === "nao-encontrado") redirect("/ciclos?erro=ciclo-nao-encontrado");
   if (r === "recusado") {
-    return { erro: "O ciclo só pode ser fechado quando todos os projetos têm a análise aprovada." };
+    const ciclo = await buscarCiclo(cicloId);
+    const motivo =
+      ciclo &&
+      motivoParaNaoFechar({
+        status: ciclo.status,
+        canva_link: ciclo.canva_link,
+        projetos: ciclo.projetos.map((p) => ({ status: statusDoProjeto(p.analises) })),
+      });
+    return { erro: motivo ?? "O ciclo não pôde ser fechado. Atualize a página e tente de novo." };
   }
   redirect(`/ciclos/${cicloId}/fechado`);
 }

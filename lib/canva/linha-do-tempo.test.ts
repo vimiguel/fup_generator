@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { montarRoadmap } from "../analise/estruturar";
 import type { ElementoPagina } from "./edicao";
-import { ajusteDaLinhaDoTempo, larguraDoNome, linhaDoTempoNoCanva, MAX_EPICOS_POR_PAGINA, posicaoDoNome } from "./linha-do-tempo";
+import { ajusteDaLinhaDoTempo, FONTE_NOME_EPICO, fonteDoNomeDoEpico, larguraDoNome, linhaDoTempoNoCanva, MAX_EPICOS_POR_PAGINA, posicaoDoNome } from "./linha-do-tempo";
 
 // Área fictícia: 920 px de largura a partir de x=10, linhas de 32 px com 8 px de espaço.
 const AREA = { left: 10, top: 100, width: 920, alturaLinha: 32, espaco: 8 };
@@ -91,5 +91,14 @@ describe("linha do tempo em medidas do Canva (SPEC-027, SPEC-032, RN32)", () => 
     expect(ops.filter((o) => o.type === "replace_text").map((o) => ("text" in o ? o.text : ""))).toEqual(["Outubro", "Começa antes", "Trimestre todo"]);
     const traco = ops.find((o) => o.type === "update_line_properties");
     expect(traco && "end" in traco ? traco.end.top : 0).toBe(180 + 32);
+  });
+});
+
+describe("SPEC-035: nome de épico longo encolhe a fonte para caber na caixa da barra", () => {
+  it("nome que cabe não muda; nome que não cabe recebe fonte menor, nunca abaixo da mínima", () => {
+    expect(fonteDoNomeDoEpico("Retentativa inteligente de cobranças recusadas", 420)).toBeNull();
+    // Medido no Canva: na caixa de 206 px, este nome (55 caracteres) só cabe em uma linha com fonte 7.
+    expect(fonteDoNomeDoEpico("Cobrança automática da mensalidade no cartão de crédito", 206)).toBe(7);
+    expect(fonteDoNomeDoEpico("x".repeat(200), 206)).toBe(FONTE_NOME_EPICO.minima);
   });
 });

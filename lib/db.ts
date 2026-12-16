@@ -135,6 +135,7 @@ export async function buscarCiclo(id: string) {
       data_referencia: true,
       status: true,
       finalizado_em: true,
+      canva_link: true,
       projetos: {
         select: {
           projeto: {
@@ -157,8 +158,33 @@ export async function buscarCiclo(id: string) {
     data_referencia: dataIso(ciclo.data_referencia),
     status: ciclo.status,
     finalizado_em: ciclo.finalizado_em,
+    canva_link: ciclo.canva_link,
     projetos: ciclo.projetos.map((pc) => pc.projeto),
   };
+}
+
+/**
+ * SPEC-034 (RN34): salva o link do report só se o ciclo continua aberto e com todas as análises aprovadas,
+ * conferido dentro da transação, com a linha do ciclo travada (um "Desfazer aprovação" no meio impede salvar).
+ */
+export async function salvarLinkDoReport(cicloId: string, link: string): Promise<boolean> {
+  if (!UUID.test(cicloId)) return false;
+  return db.$transaction(async (tx) => {
+    const travado = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM ciclo_fup WHERE id = ${cicloId}::uuid FOR UPDATE`;
+    if (travado.length === 0) return false;
+    const ciclo = await tx.cicloFUP.findUniqueOrThrow({
+      where: { id: cicloId },
+      select: {
+        status: true,
+        projetos: { select: { projeto: { select: { analises: { where: { ciclo_fup_id: cicloId }, select: { status: true } } } } } },
+      },
+    });
+    const tudoAprovado =
+      ciclo.projetos.length > 0 && ciclo.projetos.every((pc) => pc.projeto.analises.some((a) => a.status === "aprovada"));
+    if (ciclo.status !== "aberto" || !tudoAprovado) return false;
+    await tx.cicloFUP.update({ where: { id: cicloId }, data: { canva_link: link } });
+    return true;
+  });
 }
 
 /** Fecha o ciclo numa transação; `pode` recebe o ciclo lido dentro dela e decide (D7, RN11). */
@@ -178,6 +204,7 @@ export async function finalizarCiclo(
         data_referencia: true,
         status: true,
         finalizado_em: true,
+        canva_link: true,
         projetos: {
           select: {
             projeto: {
@@ -355,7 +382,10 @@ export async function desfazerAprovacaoNoCiclo(
       where: { ciclo_fup_id: cicloId, projeto_id: projetoId, status: "aprovada" },
       data: { status: "rascunho", aprovada_em: null },
     });
-    return r.count > 0 ? ("desfeita" as const) : ("nao-aprovada" as const);
+    if (r.count === 0) return "nao-aprovada" as const;
+    // RN35 (SPEC-035): o report deixa de valer; o link é apagado na mesma transação. O design fica no Canva.
+    await tx.cicloFUP.update({ where: { id: cicloId }, data: { canva_link: null } });
+    return "desfeita" as const;
   });
 }
 

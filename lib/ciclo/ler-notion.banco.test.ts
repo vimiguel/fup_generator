@@ -108,7 +108,7 @@ describe("ler o Notion no ciclo e guardar o pacote (SPEC-019)", () => {
     const ciclo = (await buscarCiclo(c))!;
     const status = statusDoProjeto(ciclo.projetos[0].analises);
     expect(status).toBe("notion-lido");
-    expect(podeFecharCiclo({ status: ciclo.status, projetos: [{ status }] })).toBe(false);
+    expect(podeFecharCiclo({ status: ciclo.status, projetos: [{ status }], canva_link: null })).toBe(false);
   });
 
   it("período começa na aprovação da última análise aprovada (RN03)", async () => {
