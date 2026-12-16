@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-013
 **Sprint:** 05
 **Depende de:** SPEC-037 (e SPEC-036 para a data de julgamento)
@@ -36,10 +36,10 @@ Como analista, quero um resumo do que avançou, do que pede atenção e do que �
 - Preenche `Analise.comparacao.texto` (campo da SPEC-037). Nenhum campo novo.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Primeira FUP: o agente não é chamado.
-- [ ] [auto] Resposta fora do formato ou com entrega inexistente: a geração falha com mensagem clara, sem gravar texto parcial.
-- [ ] [auto] Entrada do agente leva a data de referência do ciclo e as diferenças.
-- [ ] Teste de ponta a ponta (base = ciclo de 16/12, ciclo novo com a foto da 2ª quinzena): Onboarding com avanços; Cobrança com atenção (Retentativa replanejada de novo, Visa replanejada); App do Cliente com novidade (Lembrete de consulta) e atenção (Teleconsulta parada); Antifraude com "sem atualização" em primeiro.
+- [x] [auto] Primeira FUP: o agente não é chamado.
+- [x] [auto] Resposta fora do formato ou com entrega inexistente: a geração falha com mensagem clara, sem gravar texto parcial.
+- [x] [auto] Entrada do agente leva a data de referência do ciclo e as diferenças.
+- [x] Teste de ponta a ponta (base = ciclo de 16/12, ciclo novo com a foto da 2ª quinzena; feito em 16/12/2026 com ciclo de teste de 17/12): Onboarding com avanços; Cobrança com atenção (Retentativa replanejada de novo, Visa replanejada); App do Cliente com novidade (Lembrete de consulta) e atenção (Teleconsulta parada); Antifraude com "sem atualização" em primeiro.
 
 ## 7. Requisitos não funcionais
 - Tempo: em paralelo com o revisor, dentro do limite da Vercel (D11).

@@ -65,7 +65,14 @@ async function criarCiclo(data: string, status: "aberto" | "finalizado", ps: str
   return id;
 }
 
-async function analise(cicloId: string, projetoId: string, status: "rascunho" | "aprovada", aprovadaEm?: string, entregas = [{ nome: "A", status: "Em andamento" }]) {
+async function analise(
+  cicloId: string,
+  projetoId: string,
+  status: "rascunho" | "aprovada",
+  aprovadaEm?: string,
+  entregas = [{ nome: "A", status: "Em andamento" }],
+  conteudo?: object,
+) {
   const { id } = await db.analise.create({
     data: {
       ciclo_fup_id: cicloId,
@@ -75,6 +82,7 @@ async function analise(cicloId: string, projetoId: string, status: "rascunho" | 
       pacote: pacote(entregas),
       status,
       aprovada_em: aprovadaEm ? new Date(aprovadaEm) : null,
+      ...(conteudo ? { conteudo } : {}),
     },
     select: { id: true },
   });
@@ -99,10 +107,17 @@ const resposta = (json: unknown): Anthropic.Message =>
     usage: { input_tokens: 10, output_tokens: 5, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
   }) as unknown as Anthropic.Message;
 
+/** SPEC-038: chamadas ao comparador e o que ele responde ("ok" ou cita entrega inventada). */
+const comparador = { chamadas: [] as { data_referencia: string; diferencas: unknown }[], modo: "ok" as "ok" | "inventa" };
 const modelo: ClienteModelo = {
   messages: {
     create: async (p) => {
       const entrada = JSON.parse(p.messages[0].content as string);
+      if (p.model === "m-comparador") {
+        comparador.chamadas.push({ data_referencia: entrada.data_referencia, diferencas: entrada.diferencas });
+        const entrega = comparador.modo === "ok" ? "A" : "Entrega inventada";
+        return resposta({ resumo: "Avançou.", avancos: [{ entrega, texto: "Entregue." }], pontos_de_atencao: [], novidades: [] });
+      }
       if (p.model === "m-sinais")
         return resposta({ entrega: entrada.entrega.nome, feito: "Feito", falta: "", motivo_status: "", alertas: [], classificacao: "destaque", justificativa: "x" });
       if (p.model === "m-redator") {
@@ -126,6 +141,7 @@ describe("FUP anterior e o que mudou (SPEC-037)", () => {
     process.env.MODELO_AGENTE_SINAIS = "m-sinais";
     process.env.MODELO_AGENTE_REDATOR = "m-redator";
     process.env.MODELO_AGENTE_REVISOR = "m-revisor";
+    process.env.MODELO_AGENTE_COMPARADOR = "m-comparador";
   });
   afterAll(async () => {
     await db.analise.deleteMany({ where: { projeto_id: { in: projetos } } });
@@ -212,5 +228,53 @@ describe("FUP anterior e o que mudou (SPEC-037)", () => {
     const [b] = await db.analise.findMany({ where: { ciclo_fup_id: c2, projeto_id: p2 } });
     expect(b.analise_anterior_id).toBeNull();
     expect((b.comparacao as unknown as Comparacao).primeira_fup).toBe(true);
+  });
+
+  it("SPEC-038: com FUP anterior, o comparador recebe a data de referência e as diferenças e o texto é gravado; na primeira FUP não é chamado", async () => {
+    const conteudoAnterior = { entregas: [], destaques: [], outras_entregas: [], proximos_passos: [], backlog: [], alertas: [] };
+    const p = await criarProjeto();
+    const base = await criarCiclo("2026-12-01", "finalizado", [p]);
+    await analise(base, p, "aprovada", "2026-12-01T15:00:00Z", [{ nome: "A", status: "Em andamento" }], conteudoAnterior);
+    const atual = await criarCiclo("2026-12-15", "aberto", [p]);
+    await analise(atual, p, "rascunho", undefined, [{ nome: "A", status: "Entregue" }]);
+    comparador.chamadas = [];
+    comparador.modo = "ok";
+    const etapas: string[] = [];
+    const r = await gerarAnaliseNoCiclo(atual, p, { cliente: modelo, ler: notion, agora: AGORA, aoEtapa: (e) => etapas.push(e) });
+    expect(r.ok).toBe(true);
+    expect(etapas.at(-1)).toBe("comparando");
+    expect(comparador.chamadas).toHaveLength(1);
+    expect(comparador.chamadas[0].data_referencia).toBe("2026-12-15");
+    expect((comparador.chamadas[0].diferencas as { mudancas_de_status: unknown[] }).mudancas_de_status).toHaveLength(1);
+    const [a] = await db.analise.findMany({ where: { ciclo_fup_id: atual, projeto_id: p } });
+    const c = a.comparacao as unknown as Comparacao;
+    expect(c.texto).toMatchObject({ resumo: "Avançou.", avancos: [{ entrega: "A", texto: "Entregue." }] });
+    expect((a.revisao as { custo: { agentes: { agente: string }[] } }).custo.agentes.map((u) => u.agente)).toContain("comparador");
+
+    const p2 = await criarProjeto();
+    const c2 = await criarCiclo("2026-12-15", "aberto", [p2]);
+    await analise(c2, p2, "rascunho");
+    comparador.chamadas = [];
+    expect((await gerarAnaliseNoCiclo(c2, p2, { cliente: modelo, ler: notion, agora: AGORA })).ok).toBe(true);
+    expect(comparador.chamadas).toHaveLength(0);
+  });
+
+  it("SPEC-038: comparador cita entrega inexistente → a geração falha com mensagem clara e nada é gravado", async () => {
+    const conteudoAnterior = { entregas: [], destaques: [], outras_entregas: [], proximos_passos: [], backlog: [], alertas: [] };
+    const p = await criarProjeto();
+    const base = await criarCiclo("2026-12-01", "finalizado", [p]);
+    await analise(base, p, "aprovada", "2026-12-01T15:00:00Z", [{ nome: "A", status: "Em andamento" }], conteudoAnterior);
+    const atual = await criarCiclo("2026-12-15", "aberto", [p]);
+    await analise(atual, p, "rascunho", undefined, [{ nome: "A", status: "Entregue" }]);
+    comparador.chamadas = [];
+    comparador.modo = "inventa";
+    const r = await gerarAnaliseNoCiclo(atual, p, { cliente: modelo, ler: notion, agora: AGORA });
+    comparador.modo = "ok";
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erro).toMatch(/comparador.*fora do formato/);
+    expect(comparador.chamadas).toHaveLength(2); // 1 nova tentativa (D13)
+    const [a] = await db.analise.findMany({ where: { ciclo_fup_id: atual, projeto_id: p } });
+    expect(a.conteudo).toBeNull();
+    expect(a.comparacao).toBeNull();
   });
 });

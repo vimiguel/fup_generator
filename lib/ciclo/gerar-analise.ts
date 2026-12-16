@@ -1,8 +1,9 @@
 // Gerar a análise do projeto no ciclo (SPEC-023): dados estruturados (SPEC-020), sinais e redator (SPEC-021),
 // revisor e conferência (SPEC-022). Grava conteúdo e revisão numa transação; falha sem texto parcial (RN01).
-import { VERSAO_FORMATO_CONTEUDO } from "../analise/conteudo";
+import { VERSAO_FORMATO_CONTEUDO, type ConteudoAnaliseV2 } from "../analise/conteudo";
 import { limitesDoTrimestre, montarDadosEstruturados } from "../analise/estruturar";
 import { ErroAgente, ErroConfiguracaoAgente, type ClienteModelo, type UsoDoAgente } from "../agentes/cliente";
+import { comparar, entradaDoComparador, nomesCitaveis } from "../agentes/comparador";
 import { escreverAnalise } from "../agentes/escrever-analise";
 import { revisarAnalise } from "../agentes/revisar-analise";
 import { calcularDiferencas, comparacaoPrimeiraFup, VERSAO_COMPARACAO, type Comparacao } from "../comparacao/diferencas";
@@ -18,13 +19,15 @@ import {
 } from "./ler-notion";
 import { trimestreDaData } from "./trimestre-da-data";
 
-export type EtapaGeracao = "lendo-notion" | "montando" | "sinais" | "escrevendo" | "revisando";
+export type EtapaGeracao = "lendo-notion" | "montando" | "sinais" | "escrevendo" | "revisando" | "comparando";
 export const NOME_ETAPA: Record<EtapaGeracao, string> = {
   "lendo-notion": "Lendo o Notion",
   montando: "Montando os dados",
   sinais: "Analisando as entregas",
   escrevendo: "Escrevendo",
   revisando: "Revisando",
+  // SPEC-038: com FUP anterior, revisor e comparador rodam juntos.
+  comparando: "Revisando e comparando com a última FUP",
 };
 
 export const ERRO_SEM_PACOTE = "Leia o Notion do projeto antes de gerar a análise.";
@@ -105,11 +108,29 @@ export async function gerarAnaliseNoCiclo(cicloId: string, projetoId: string, o:
     const dataReferencia = dados.ciclo.data_referencia;
     entrar("sinais");
     const escrita = await escreverAnalise(pacote, conteudo, dataReferencia, o.cliente, () => entrar("escrevendo"));
-    entrar("revisando");
-    const revisao = await revisarAnalise(escrita.conteudo, pacote, dataReferencia, o.cliente);
+    // SPEC-038: com FUP anterior, o comparador roda em paralelo com o revisor (D11). Se um falhar, nada é
+    // gravado (RN01): a análise não fica sem comparação.
+    const anterior = fupAnterior?.conteudo && comparacao.diferencas ? fupAnterior : null;
+    entrar(anterior ? "comparando" : "revisando");
+    const [revisao, comparada] = await Promise.all([
+      revisarAnalise(escrita.conteudo, pacote, dataReferencia, o.cliente),
+      anterior
+        ? comparar(
+            entradaDoComparador(
+              dataReferencia,
+              { data_referencia: anterior.data_referencia, conteudo: anterior.conteudo as unknown as ConteudoAnaliseV2 },
+              escrita.conteudo,
+              comparacao.diferencas!,
+            ),
+            nomesCitaveis(anterior.pacote as unknown as Pacote, pacote),
+            o.cliente,
+          )
+        : Promise.resolve(null),
+    ]);
+    if (comparada) comparacao.texto = comparada.texto;
     const t = Date.now();
     etapas[etapas.length - 1].ms = t - marca;
-    const uso: UsoDoAgente[] = [...escrita.uso, ...revisao.uso];
+    const uso: UsoDoAgente[] = [...escrita.uso, ...revisao.uso, ...(comparada ? [comparada.uso] : [])];
     const custo = {
       tempo_total_ms: t - inicio,
       etapas,
