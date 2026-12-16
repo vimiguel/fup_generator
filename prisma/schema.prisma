@@ -90,6 +90,8 @@ model Analise {
   pacote         Json?         @db.JsonB // o que foi lido do Notion, antes de qualquer LLM (SPEC-019, D3)
   conteudo       Json?         @db.JsonB // vazio até a geração do texto (FTE-007)
   revisao        Json?         @db.JsonB // agente revisor + conferência sem LLM + custo (SPEC-022, SPEC-023, D13)
+  analise_anterior_id String?  @db.Uuid // FUP anterior usada na comparação (RN37, SPEC-037); vazio na primeira FUP
+  comparacao     Json?         @db.JsonB // diferenças sem LLM + texto do comparador (SPEC-037, SPEC-038); fora do Canva (RN39)
   versao_formato Int           @default(1)
   status         StatusAnalise @default(rascunho)
   criado_em      DateTime      @default(now()) @db.Timestamptz(6)
@@ -98,6 +100,9 @@ model Analise {
   // Sem cascata: projeto ou ciclo com análises não pode ser apagado (SPEC-003).
   projeto   Projeto  @relation(fields: [projeto_id], references: [id], onDelete: Restrict)
   ciclo_fup CicloFUP @relation(fields: [ciclo_fup_id], references: [id], onDelete: Restrict)
+  // FUP anterior (RN37): se ela for apagada, a referência fica vazia (SPEC-037).
+  analise_anterior Analise?  @relation("FupAnterior", fields: [analise_anterior_id], references: [id], onDelete: SetNull)
+  comparada_por    Analise[] @relation("FupAnterior")
 
   // "No mesmo Ciclo, cada Projeto tem no máximo uma Análise aprovada" (D7):
   // índice único parcial criado em SQL na migração inicial.

@@ -283,15 +283,51 @@ export async function gravarPacote(
       periodo_inicio: new Date(`${periodo.inicio}T00:00:00Z`),
       periodo_fim: new Date(`${periodo.fim}T00:00:00Z`),
       pacote,
-      // O texto gerado a partir do pacote anterior deixa de valer (RN29).
+      // O texto gerado a partir do pacote anterior deixa de valer (RN29), e a comparação também (RN39).
       conteudo: Prisma.DbNull,
       revisao: Prisma.DbNull,
+      comparacao: Prisma.DbNull,
+      analise_anterior_id: null,
     };
     const rascunho = analises.find((a) => a.status === "rascunho");
     if (rascunho) await tx.analise.update({ where: { id: rascunho.id }, data: dados });
     else await tx.analise.create({ data: { ...dados, projeto_id: projetoId, ciclo_fup_id: cicloId, status: "rascunho" } });
     return "gravado" as const;
   });
+}
+
+/** SPEC-037, RN37, RN38: FUP anterior do projeto = Análise aprovada no Ciclo finalizado mais recente
+ *  (pela data de referência) em que ele teve Análise aprovada, dentro do mesmo Trimestre do ciclo atual.
+ *  Ciclos abertos não contam. `trimestre` = primeiro e último dia do trimestre do ciclo atual (RN19). */
+export async function buscarFupAnterior(
+  projetoId: string,
+  cicloAtual: { id: string; data_referencia: string },
+  trimestre: { inicio: string; fim: string },
+) {
+  if (!UUID.test(projetoId) || !UUID.test(cicloAtual.id)) return null;
+  const limite = cicloAtual.data_referencia < trimestre.fim ? cicloAtual.data_referencia : trimestre.fim;
+  const a = await db.analise.findFirst({
+    where: {
+      projeto_id: projetoId,
+      status: "aprovada",
+      ciclo_fup_id: { not: cicloAtual.id },
+      ciclo_fup: {
+        status: "finalizado",
+        data_referencia: { gte: new Date(`${trimestre.inicio}T00:00:00Z`), lte: new Date(`${limite}T00:00:00Z`) },
+      },
+    },
+    orderBy: [{ ciclo_fup: { data_referencia: "desc" } }, { aprovada_em: "desc" }],
+    select: { id: true, ciclo_fup_id: true, aprovada_em: true, pacote: true, conteudo: true, ciclo_fup: { select: { data_referencia: true } } },
+  });
+  if (!a || !a.aprovada_em) return null;
+  return {
+    id: a.id,
+    ciclo_fup_id: a.ciclo_fup_id,
+    data_referencia: dataIso(a.ciclo_fup.data_referencia),
+    aprovada_em: a.aprovada_em,
+    pacote: a.pacote,
+    conteudo: a.conteudo,
+  };
 }
 
 /** SPEC-023: o que a geração precisa do projeto no ciclo (rascunho com o pacote, trimestres, nome e analista). */
@@ -332,6 +368,8 @@ export async function gravarAnaliseGerada(
   conteudo: object,
   revisao: object,
   versaoFormato: number,
+  /** SPEC-037: comparação com a FUP anterior (RN37) e a análise usada; vazio na primeira FUP. */
+  comparacao: { valor: object; analiseAnteriorId: string | null },
 ): Promise<"gravado" | "ciclo-finalizado" | "ja-aprovada" | "pacote-mudou"> {
   return db.$transaction(async (tx) => {
     const [c] = await tx.$queryRaw<{ status: string }[]>`SELECT status::text FROM ciclo_fup WHERE id = ${cicloId}::uuid FOR UPDATE`;
@@ -343,7 +381,16 @@ export async function gravarAnaliseGerada(
     if (analises.some((a) => a.status === "aprovada")) return "ja-aprovada" as const;
     const rascunho = analises.find((a) => a.status === "rascunho");
     if (!rascunho || (rascunho.pacote as { lido_em?: string } | null)?.lido_em !== lidoEm) return "pacote-mudou" as const;
-    await tx.analise.update({ where: { id: rascunho.id }, data: { conteudo, revisao, versao_formato: versaoFormato } });
+    await tx.analise.update({
+      where: { id: rascunho.id },
+      data: {
+        conteudo,
+        revisao,
+        versao_formato: versaoFormato,
+        comparacao: comparacao.valor,
+        analise_anterior_id: comparacao.analiseAnteriorId,
+      },
+    });
     return "gravado" as const;
   });
 }

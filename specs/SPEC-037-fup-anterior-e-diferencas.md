@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-013
 **Sprint:** 05
 **Depende de:** N/A
@@ -44,12 +44,12 @@ Como analista, quero que a aplicação ache sozinha a última FUP do projeto e c
 - A migração não pode apagar o índice `analise_uma_aprovada_por_projeto_ciclo`.
 
 ## 6. Critérios de aceite
-- [ ] [auto] FUP anterior: ignora ciclos abertos; pula ciclos finalizados em que o projeto não esteve; ignora outro trimestre (`testar:completo`).
-- [ ] [auto] Sem FUP anterior: análise gerada, `primeira_fup` verdadeiro.
-- [ ] [auto] Dado FUP anterior aprovada em 01/12 (ciclo finalizado) e outra aprovação em 08/12 (ciclo aberto), quando o Notion é lido, então o período começa em 01/12; sem FUP anterior, começa pela RN03.
-- [ ] [auto] Dados dois ciclos finalizados com o projeto, quando a FUP anterior é buscada, então vale o de data de referência mais recente.
-- [ ] [auto] Diferenças: entrega nova, entrega que saiu, status alterado, prazo alterado, replanejou de novo, épico alterado, sem card, sem atualização.
-- [ ] Teste com os dados de teste (base = ciclo de 16/12): Onboarding com 2 mudanças de status; Cobrança com `replanejou_de_novo` na Retentativa e prazo alterado na Visa; App do Cliente com entrega nova e Teleconsulta → Parado; Antifraude com `sem_atualizacao_no_notion`.
+- [x] [auto] FUP anterior: ignora ciclos abertos; pula ciclos finalizados em que o projeto não esteve; ignora outro trimestre (`testar:completo`).
+- [x] [auto] Sem FUP anterior: análise gerada, `primeira_fup` verdadeiro.
+- [x] [auto] Dado FUP anterior aprovada em 01/12 (ciclo finalizado) e outra aprovação em 08/12 (ciclo aberto), quando o Notion é lido, então o período começa em 01/12; sem FUP anterior, começa pela RN03.
+- [x] [auto] Dados dois ciclos finalizados com o projeto, quando a FUP anterior é buscada, então vale o de data de referência mais recente.
+- [x] [auto] Diferenças: entrega nova, entrega que saiu, status alterado, prazo alterado, replanejou de novo, épico alterado, sem card, sem atualização.
+- [x] Teste com os dados de teste (base = ciclo de 16/12, 16/12/2026, ciclo de teste 31/12 sem IA): Onboarding com 2 mudanças de status; Cobrança com `replanejou_de_novo` na Retentativa e prazo alterado na Visa; App do Cliente com entrega nova e Teleconsulta → Parado; Antifraude com `sem_atualizacao_no_notion`.
 
 ## 7. Requisitos não funcionais
 - Sem chamada de LLM e sem nova leitura do Notion: usa os pacotes já guardados.

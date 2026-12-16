@@ -1,0 +1,104 @@
+// O que mudou desde a FUP anterior (SPEC-037, D3): calculado pela aplicação, sem LLM, comparando o pacote
+// guardado na FUP anterior (RN37) com o pacote atual. Entregas e épicos são casados pelo nome.
+import type { EntregaDoPacote, Pacote } from "../notion/pacote";
+
+export const VERSAO_COMPARACAO = 1;
+
+export type Diferencas = {
+  entregas_novas: string[];
+  entregas_que_sairam: string[];
+  mudancas_de_status: { entrega: string; de: string | null; para: string | null }[];
+  /** Prazo vigente = replanejado, se houver; senão o prazo (RN22). */
+  mudancas_de_prazo: { entrega: string; antes: string | null; agora: string | null; replanejou_de_novo: boolean }[];
+  epicos: {
+    novos: string[];
+    que_sairam: string[];
+    prazo_alterado: { epico: string; antes: { inicio: string | null; fim: string | null }; agora: { inicio: string | null; fim: string | null } }[];
+  };
+  /** Entregas não entregues sem nenhum card no período (o período começa na FUP anterior, RN41). */
+  entregas_sem_card: string[];
+  /** Nenhum card no período e nenhuma diferença nas entregas e épicos. */
+  sem_atualizacao_no_notion: boolean;
+};
+
+/** Campo `comparacao` da Análise (Entidades). `texto` é preenchido pelo agente comparador (SPEC-038). */
+export type Comparacao = {
+  versao: typeof VERSAO_COMPARACAO;
+  primeira_fup: boolean;
+  fup_anterior: { analise_id: string; ciclo_fup_id: string; data_referencia: string } | null;
+  diferencas: Diferencas | null;
+  texto: null | Record<string, unknown>;
+};
+
+const chave = (nome: string) => nome.trim();
+const vigente = (e: EntregaDoPacote) => e.replanejado_para ?? e.prazo;
+const entregue = (status: string | null) =>
+  (status ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim() === "entregue";
+
+export function calcularDiferencas(anterior: Pacote, atual: Pacote): Diferencas {
+  const antes = new Map(anterior.entregas.map((e) => [chave(e.nome), e]));
+  const agora = new Map(atual.entregas.map((e) => [chave(e.nome), e]));
+
+  const entregas_novas = atual.entregas.filter((e) => !antes.has(chave(e.nome))).map((e) => e.nome);
+  const entregas_que_sairam = anterior.entregas.filter((e) => !agora.has(chave(e.nome))).map((e) => e.nome);
+
+  const mudancas_de_status: Diferencas["mudancas_de_status"] = [];
+  const mudancas_de_prazo: Diferencas["mudancas_de_prazo"] = [];
+  for (const e of atual.entregas) {
+    const a = antes.get(chave(e.nome));
+    if (!a) continue;
+    if ((a.status ?? null) !== (e.status ?? null)) mudancas_de_status.push({ entrega: e.nome, de: a.status, para: e.status });
+    if (vigente(a) !== vigente(e)) {
+      mudancas_de_prazo.push({
+        entrega: e.nome,
+        antes: vigente(a),
+        agora: vigente(e),
+        // Já estava replanejada na FUP anterior e a data mudou outra vez.
+        replanejou_de_novo: a.replanejado_para !== null && e.replanejado_para !== null,
+      });
+    }
+  }
+
+  const epAntes = new Map(anterior.epicos.map((e) => [chave(e.nome), e]));
+  const epAgora = new Map(atual.epicos.map((e) => [chave(e.nome), e]));
+  const epicos: Diferencas["epicos"] = {
+    novos: atual.epicos.filter((e) => !epAntes.has(chave(e.nome))).map((e) => e.nome),
+    que_sairam: anterior.epicos.filter((e) => !epAgora.has(chave(e.nome))).map((e) => e.nome),
+    prazo_alterado: atual.epicos.flatMap((e) => {
+      const a = epAntes.get(chave(e.nome));
+      if (!a || (a.prazo_inicio === e.prazo_inicio && a.prazo_fim === e.prazo_fim)) return [];
+      return [{ epico: e.nome, antes: { inicio: a.prazo_inicio, fim: a.prazo_fim }, agora: { inicio: e.prazo_inicio, fim: e.prazo_fim } }];
+    }),
+  };
+
+  const entregas_sem_card = atual.entregas.filter((e) => !entregue(e.status) && e.cards.length === 0).map((e) => e.nome);
+
+  const temCard = atual.entregas.some((e) => e.cards.length > 0) || atual.cards_sem_entrega.length > 0;
+  const temDiferenca =
+    entregas_novas.length > 0 ||
+    entregas_que_sairam.length > 0 ||
+    mudancas_de_status.length > 0 ||
+    mudancas_de_prazo.length > 0 ||
+    epicos.novos.length > 0 ||
+    epicos.que_sairam.length > 0 ||
+    epicos.prazo_alterado.length > 0;
+
+  return {
+    entregas_novas,
+    entregas_que_sairam,
+    mudancas_de_status,
+    mudancas_de_prazo,
+    epicos,
+    entregas_sem_card,
+    sem_atualizacao_no_notion: !temCard && !temDiferenca,
+  };
+}
+
+/** Primeira FUP do projeto no trimestre (RN37, RN38): sem comparação. */
+export const comparacaoPrimeiraFup = (): Comparacao => ({
+  versao: VERSAO_COMPARACAO,
+  primeira_fup: true,
+  fup_anterior: null,
+  diferencas: null,
+  texto: null,
+});
