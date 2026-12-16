@@ -1,11 +1,13 @@
 // Gerar a análise do projeto no ciclo (SPEC-023): dados estruturados (SPEC-020), sinais e redator (SPEC-021),
 // revisor e conferência (SPEC-022). Grava conteúdo e revisão numa transação; falha sem texto parcial (RN01).
 import { VERSAO_FORMATO_CONTEUDO } from "../analise/conteudo";
-import { montarDadosEstruturados } from "../analise/estruturar";
+import { limitesDoTrimestre, montarDadosEstruturados } from "../analise/estruturar";
 import { ErroAgente, ErroConfiguracaoAgente, type ClienteModelo, type UsoDoAgente } from "../agentes/cliente";
 import { escreverAnalise } from "../agentes/escrever-analise";
 import { revisarAnalise } from "../agentes/revisar-analise";
-import { buscarParaGerar, gravarAnaliseGerada } from "../db";
+import { calcularDiferencas, comparacaoPrimeiraFup, VERSAO_COMPARACAO, type Comparacao } from "../comparacao/diferencas";
+import { buscarFupAnterior, buscarParaGerar, gravarAnaliseGerada } from "../db";
+import type { Pacote } from "../notion/pacote";
 import type { LeitorNotion } from "../notion/api";
 import {
   ERRO_CICLO_FINALIZADO,
@@ -75,6 +77,26 @@ export async function gerarAnaliseNoCiclo(cicloId: string, projetoId: string, o:
   const trimestre = dados.trimestres.find((t) => t.ano === alvo.ano && t.trimestre === alvo.trimestre);
   if (!trimestre) return { ok: false, erro: ERRO_SEM_PACOTE };
 
+  // SPEC-037 (RN37, RN38): FUP anterior e o que mudou desde ela, sem LLM (D3). Sem FUP anterior: primeira FUP.
+  const fupAnterior = await buscarFupAnterior(
+    projetoId,
+    { id: cicloId, data_referencia: dados.ciclo.data_referencia },
+    limitesDoTrimestre(alvo.ano, alvo.trimestre),
+  );
+  const comparacao: Comparacao = fupAnterior
+    ? {
+        versao: VERSAO_COMPARACAO,
+        primeira_fup: false,
+        fup_anterior: {
+          analise_id: fupAnterior.id,
+          ciclo_fup_id: fupAnterior.ciclo_fup_id,
+          data_referencia: fupAnterior.data_referencia,
+        },
+        diferencas: fupAnterior.pacote ? calcularDiferencas(fupAnterior.pacote as unknown as Pacote, pacote) : null,
+        texto: null,
+      }
+    : comparacaoPrimeiraFup();
+
   try {
     entrar("montando");
     const { conteudo } = montarDadosEstruturados({ pacote, projeto: dados.projeto, trimestre, geradoEm: agora });
@@ -107,6 +129,7 @@ export async function gerarAnaliseNoCiclo(cicloId: string, projetoId: string, o:
       escrita.conteudo,
       { ...semUso, custo },
       VERSAO_FORMATO_CONTEUDO,
+      { valor: comparacao, analiseAnteriorId: fupAnterior?.id ?? null },
     );
     if (r === "ciclo-finalizado") return { ok: false, erro: ERRO_CICLO_FINALIZADO };
     if (r === "ja-aprovada") return { ok: false, erro: ERRO_APROVADA };

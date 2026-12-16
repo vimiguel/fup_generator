@@ -1,6 +1,7 @@
 // Ler o Notion no ciclo e guardar o pacote (SPEC-019). Só a aplicação lê, sem LLM (D3); o pacote é guardado
 // antes de qualquer geração ("etapa de segurança" do Miro). Ler de novo substitui o rascunho (RN29).
-import { buscarProjetoNoCiclo, gravarPacote } from "../db";
+import { limitesDoTrimestre } from "../analise/estruturar";
+import { buscarFupAnterior, buscarProjetoNoCiclo, gravarPacote } from "../db";
 import { ErroConexaoNotion, ErroConfiguracaoNotion, type LeitorNotion } from "../notion/api";
 import { ERRO_CONEXAO, ERRO_CONFIGURACAO } from "../notion/conferir-trimestre";
 import { ErroLeituraNotion, lerPacote } from "../notion/ler-pacote";
@@ -40,8 +41,14 @@ export async function lerNotionNoCiclo(
   if (!trimestre) return { ok: false, erro: mensagemSemTrimestre(`${alvo.ano} ${alvo.trimestre}`) };
   if (!trimestre.evolucoes_db_id) return { ok: false, erro: ERRO_SEM_EVOLUCOES };
 
-  // RN03: da aprovação da última análise aprovada do projeto até hoje; sem ela, a semana corrente.
-  const periodo = periodoDaAnalise(dados.ultimaAprovadaEm, agora);
+  // RN41: com FUP anterior (RN37), o período começa na aprovação dela, mesmo havendo aprovação mais recente
+  // em ciclo aberto. Sem FUP anterior, vale a RN03: da última análise aprovada; sem ela, a semana corrente.
+  const fupAnterior = await buscarFupAnterior(
+    projetoId,
+    { id: cicloId, data_referencia: dados.ciclo.data_referencia },
+    limitesDoTrimestre(alvo.ano, alvo.trimestre),
+  );
+  const periodo = periodoDaAnalise(fupAnterior ? fupAnterior.aprovada_em : dados.ultimaAprovadaEm, agora);
 
   let pacote: Pacote;
   try {
