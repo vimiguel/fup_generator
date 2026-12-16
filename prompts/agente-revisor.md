@@ -12,7 +12,7 @@ Você recebe um JSON com:
 
 - `analise`: cabeçalho, quadro de entregas, destaques, outras entregas, próximos passos, backlog e alertas, como vão para o report;
 - `pacote`: os dados lidos do Notion (entregas com status, datas e cards do período), que são a fonte da verdade;
-- `data_geracao`: data de hoje.
+- `data_referencia`: data de referência do ciclo, a data para julgar prazo e atraso (RN40).
 
 Verifique:
 

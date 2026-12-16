@@ -9,3 +9,4 @@
 | `agente-sinais.md` | Prompt do agente de sinais: uma chamada por entrega, fatos, alertas e classificação (SPEC-021). |
 | `agente-redator.md` | Prompt do agente redator: destaques, outras entregas, próximos passos, backlog e alertas (SPEC-021). |
 | `agente-revisor.md` | Prompt do agente revisor: ajustes por criticidade, jogo político e pronta para enviar (SPEC-022). |
+| `agente-comparador.md` | Prompt do agente comparador: compara a FUP anterior com a análise nova e escreve avanços, pontos de atenção e novidades (FTE-013). |
