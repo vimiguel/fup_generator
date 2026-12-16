@@ -4,7 +4,7 @@
 
 - **RN01:** _(D3)_ O LLM não cria dado que não esteja na fonte; campo sem informação fica vazio e é sinalizado ao usuário.
 - **RN02:** _(D3)_ Status, prazos, prioridades e stakeholders são copiados da fonte sem passar pelo LLM.
-- **RN03:** _(D6)_ O período de uma análise começa na data da última análise aprovada do projeto e termina na data da geração. Sem análise anterior, cobre a semana corrente.
+- **RN03:** _(D6)_ O período de uma análise começa na data da última análise aprovada do projeto e termina na data da geração. Sem análise anterior, cobre a semana corrente. Complementada pela RN41.
 - ~~**RN04:** _(FTE-001, D3, D4)_ O Projeto guarda apenas os IDs do Notion (página, banco de Stakeholders, banco de Roadmap), extraídos dos links pela aplicação, sem LLM. O link informado não é guardado.~~ Substituída pela RN13.
 - ~~**RN05:** _(FTE-001)_ Nome, descrição, analista responsável e os três links são obrigatórios para salvar um Projeto.~~ Substituída pela RN14.
 - ~~**RN06:** _(FTE-001)_ Não pode haver dois Projetos com a mesma página do Notion (`notion_page_id`). O nome do Projeto pode se repetir.~~ Substituída pela RN15.
@@ -42,3 +42,4 @@
 - **RN38:** _(FTE-013)_ A comparação só vale dentro do mesmo Trimestre do projeto (RN19). Se a última Análise aprovada for de outro Trimestre, é a primeira FUP do projeto no trimestre.
 - **RN39:** _(FTE-013, FTE-014)_ A comparação fica só no app (revisão da análise e tela do ciclo); nada dela vai para o report do Canva. Ela é refeita junto com a análise ao gerar de novo (RN29).
 - **RN40:** _(FTE-013)_ Para julgar prazo, atraso e replanejamento, os agentes usam a data de referência do Ciclo de FUP, não a data em que a análise é gerada. Complementa a RN22.
+- **RN41:** _(FTE-013, SPEC-037)_ Quando o Projeto tem FUP anterior (RN37), o período da análise começa na data de aprovação dela, mesmo que haja aprovação mais recente em ciclo aberto, e termina na data da geração. Sem FUP anterior, vale a RN03. Complementa a RN03.

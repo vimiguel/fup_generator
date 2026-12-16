@@ -53,5 +53,5 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-034 | Gerar o report do ciclo | FTE-012 | 04 | implementada |
 | SPEC-035 | Report no ciclo de vida | FTE-012 | 04 | implementada |
 | SPEC-036 | Julgar pela data de referência do ciclo | FTE-013 | 05 | implementada |
-| SPEC-037 | Achar a FUP anterior e calcular o que mudou | FTE-013 | 05 | rascunho |
+| SPEC-037 | Achar a FUP anterior e calcular o que mudou | FTE-013 | 05 | aprovada |
 | SPEC-038 | Agente comparador | FTE-013 | 05 | rascunho |
