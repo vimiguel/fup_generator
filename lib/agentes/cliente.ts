@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 
-export type NomeAgente = "sinais" | "redator" | "revisor";
+export type NomeAgente = "sinais" | "redator" | "revisor" | "comparador";
 
 /** Configuração ausente (chave ou modelo). A mensagem nunca traz o valor da chave. */
 export class ErroConfiguracaoAgente extends Error {}
@@ -33,6 +33,7 @@ const VARIAVEL: Record<NomeAgente, string> = {
   sinais: "MODELO_AGENTE_SINAIS",
   redator: "MODELO_AGENTE_REDATOR",
   revisor: "MODELO_AGENTE_REVISOR",
+  comparador: "MODELO_AGENTE_COMPARADOR", // SPEC-038
 };
 
 /** Prompts e bases de cada agente (prompts/, sincronizados do Notion). */
@@ -40,6 +41,7 @@ const ARQUIVOS: Record<NomeAgente, string[]> = {
   sinais: ["agente-sinais.md", "kb-contexto-e-estrutura-da-fup.md"],
   redator: ["agente-redator.md", "kb-contexto-e-estrutura-da-fup.md"],
   revisor: ["agente-revisor.md", "kb-revisao-da-fup.md", "kb-contexto-e-estrutura-da-fup.md"],
+  comparador: ["agente-comparador.md", "kb-contexto-e-estrutura-da-fup.md"], // SPEC-038
 };
 
 const cacheTexto = new Map<NomeAgente, string>();
