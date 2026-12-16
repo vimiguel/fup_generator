@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** rascunho
+**Status:** aprovada
 **Feature:** FTE-013
 **Sprint:** 05
 **Depende de:** SPEC-037 (e SPEC-036 para a data de julgamento)
@@ -22,6 +22,7 @@ Como analista, quero um resumo do que avançou, do que pede atenção e do que �
 
 **Não inclui:**
 - Tela da comparação (FTE-014); comparação no Canva (RN39); editar o texto à mão.
+- Revisor conferir a comparação (fora do MVP; a conferência sem LLM cobre entrega inventada).
 
 ## 3. Regras de negócio
 - RN01: não inventa dado. RN39: só no app. RN40: julga pela data de referência. RN29: gerar de novo substitui.
@@ -46,8 +47,15 @@ Como analista, quero um resumo do que avançou, do que pede atenção e do que �
 
 ## 8. Casos de borda
 - Nada mudou e houve atualização: listas vazias e resumo dizendo que não houve mudança relevante.
-- Falha do agente: a geração inteira falha (como hoje com os outros agentes), sem análise pela metade.
+- Falha do agente comparador: a geração inteira falha (como hoje com os outros agentes), sem gravar a análise sem comparação.
 
 ## 9. Perguntas em aberto
+N/A
+
+_Registro:_
 - O revisor deve conferir também a comparação? Recomendação: não no MVP; a conferência sem LLM do item 2 cobre o risco de inventar entrega.
+Resposta: não no mvp
+Resolvido: seção 2 (Não inclui)
 - Se só o comparador falhar, a análise deve ser gravada sem comparação? Recomendação: não; falha a geração toda, mais simples e coerente com RN01.
+Resposta: não, falha a geração toda
+Resolvido: seção 8 e critério de aceite 2 (seção 6)
