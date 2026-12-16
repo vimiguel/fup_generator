@@ -19,3 +19,4 @@
 | [D12](D12-cadastro-do-projeto-por-ano-e-trimestre.md) | Cadastro do projeto por ano e trimestre | Aprovada |
 | [D13](D13-analise-executiva-por-agentes.md) | Análise executiva por agentes, com um modelo por agente | Aprovada |
 | [D14](D14-token-do-canva.md) | Token do Canva: uma conta, guardado no banco com criptografia | Aprovada |
+| [D15](D15-geracao-do-report-do-ciclo.md) | Geração do report do ciclo no Canva: preencher, ajustar e juntar | Aprovada |
