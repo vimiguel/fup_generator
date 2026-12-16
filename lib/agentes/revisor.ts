@@ -65,24 +65,25 @@ export function validarRevisao(json: unknown): Revisao {
 }
 
 /** D3: a análise como vai para o report e o pacote enxuto (sem stakeholders nem página bruta). */
-export function entradaDoRevisor(analise: ConteudoAnaliseV2, pacote: Pacote, dataGeracao: string) {
+/** RN40: `dataReferencia` é a data de referência do ciclo, usada para julgar prazo e atraso. */
+export function entradaDoRevisor(analise: ConteudoAnaliseV2, pacote: Pacote, dataReferencia: string) {
   const { cabecalho, entregas, destaques, outras_entregas, proximos_passos, backlog, alertas } = analise;
   return {
     analise: { cabecalho, entregas, destaques, outras_entregas, proximos_passos, backlog, alertas },
     pacote: { periodo: pacote.periodo, entregas: pacote.entregas, vazios: pacote.vazios },
-    data_geracao: dataGeracao,
+    data_referencia: dataReferencia,
   };
 }
 
 export async function revisar(
   analise: ConteudoAnaliseV2,
   pacote: Pacote,
-  dataGeracao: string,
+  dataReferencia: string,
   cliente?: ClienteModelo,
 ): Promise<{ revisao: Revisao; uso: UsoDoAgente }> {
   const r = await chamarAgente({
     agente: "revisor",
-    entrada: entradaDoRevisor(analise, pacote, dataGeracao),
+    entrada: entradaDoRevisor(analise, pacote, dataReferencia),
     schema: SCHEMA_REVISOR,
     validar: validarRevisao,
     esforco: esforcoDoRevisor(), // D13; configurável (SPEC-023).

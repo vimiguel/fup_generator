@@ -79,7 +79,8 @@ describe("SPEC-022: agente revisor e conferência", () => {
     expect(sistema[0].cache_control).toEqual({ type: "ephemeral" });
     expect(sistema[0].text).toMatch(/kb-revisao-da-fup/);
     const entrada = JSON.parse(chamadas[0].messages[0].content as string);
-    expect(Object.keys(entrada)).toEqual(["analise", "pacote", "data_geracao"]);
+    expect(Object.keys(entrada)).toEqual(["analise", "pacote", "data_referencia"]);
+    expect(entrada.data_referencia).toBe("2026-12-12"); // RN40 (SPEC-036)
     expect(entrada.pacote).not.toHaveProperty("stakeholders");
   });
 
