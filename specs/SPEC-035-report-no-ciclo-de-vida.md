@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** rascunho
+**Status:** aprovada
 **Feature:** FTE-012
 **Sprint:** 04
 **Depende de:** SPEC-034
@@ -36,7 +36,7 @@ Como analista, quero corrigir uma análise depois de gerar o report, para respon
 4. Depois da FUP, o PMO clica em "Fechar ciclo". O ciclo fechado mostra "Abrir no Canva".
 
 ## 5. Dados
-- Altera: `CicloFUP.canva_link` (apagado ao desfazer aprovação), `CicloFUP.status` e `finalizado_em` (ao fechar).
+- Altera: `CicloFUP.canva_link` (apagado ao desfazer aprovação), `CicloFUP.status` e `finalizado_em` (ao fechar; `finalizado_em` = data em que o ciclo foi fechado, conforme Entidades).
 - Sem campo novo.
 
 ## 6. Critérios de aceite
@@ -53,4 +53,9 @@ Como analista, quero corrigir uma análise depois de gerar o report, para respon
 - Dois analistas: um desfaz a aprovação enquanto outro gera o report. O link só é salvo se todas as análises ainda estiverem aprovadas no fim.
 
 ## 9. Perguntas em aberto
+N/A
+
+_Registro:_
 - Em Entidades, `finalizado_em` diz "data em que o report foi gerado". Com a RN34, gerar o report e fechar o ciclo são momentos diferentes. Recomendação: `finalizado_em` = data em que o ciclo foi fechado; ajustar o texto em Entidades no Notion antes do `/aprovar`.
+Resposta: sim, podemos seguir por esse caminho
+Resolvido: seção 5; texto de Entidades ajustado no Notion e sincronizado (16/12/2026)
