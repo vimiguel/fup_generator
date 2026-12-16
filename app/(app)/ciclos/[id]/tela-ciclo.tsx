@@ -53,7 +53,7 @@ export function TelaCiclo({
   cicloId,
   data,
   aberto,
-  podeFechar,
+  motivoNaoFechar,
   projetos,
   iniciados,
   canva,
@@ -62,7 +62,8 @@ export function TelaCiclo({
   cicloId: string;
   data: string;
   aberto: boolean;
-  podeFechar: boolean;
+  /** SPEC-035: motivo para "Fechar ciclo" ficar desativado (RN34), ou null. */
+  motivoNaoFechar: string | null;
   projetos: ProjetoNaTela[];
   iniciados?: number;
   canva: CanvaNaTela;
@@ -176,8 +177,8 @@ export function TelaCiclo({
             <Botao onClick={gerarReport} disabled={report.motivo !== null || gerandoReport || gerando}>
               {gerandoReport ? "Gerando report…" : "Gerar report do ciclo"}
             </Botao>
-            <Botao onClick={fechar} disabled={!podeFechar || fechando || gerando || gerandoReport}>
-              {fechando ? "Fechando…" : "Fechar ciclo e gerar report"}
+            <Botao onClick={fechar} disabled={motivoNaoFechar !== null || fechando || gerando || gerandoReport}>
+              {fechando ? "Fechando…" : "Fechar ciclo"}
             </Botao>
           </div>
         ) : (
@@ -193,6 +194,7 @@ export function TelaCiclo({
       {canva.resultado && canva.resultado !== "conectado" && <MensagemErro>{MENSAGEM_CANVA[canva.resultado]}</MensagemErro>}
       {erro && <MensagemErro>{erro}</MensagemErro>}
       {aberto && report.motivo && !progresso && <p className="texto-apoio texto-pequeno">Report do ciclo: {report.motivo}</p>}
+      {aberto && !report.motivo && motivoNaoFechar && !progresso && <p className="texto-apoio texto-pequeno">Fechar ciclo: {motivoNaoFechar}</p>}
       {progresso?.rodando && (
         <p className="texto-apoio" role="status">
           {progresso.atual

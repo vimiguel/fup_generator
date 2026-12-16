@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { podeFecharCiclo, statusDoProjeto, trimestreUsado } from "@/lib/ciclo/ciclo";
+import { motivoParaNaoFechar, statusDoProjeto, trimestreUsado } from "@/lib/ciclo/ciclo";
 import { dataBr } from "@/lib/ciclo/datas";
 import { buscarCiclo } from "@/lib/db";
 import type { PacoteGuardado } from "@/lib/ciclo/ler-notion";
@@ -80,7 +80,7 @@ export default async function Ciclo({
       cicloId={ciclo.id}
       data={dataBr(ciclo.data_referencia)}
       aberto={ciclo.status === "aberto"}
-      podeFechar={podeFecharCiclo({ status: ciclo.status, projetos })}
+      motivoNaoFechar={motivoParaNaoFechar({ status: ciclo.status, projetos, canva_link: ciclo.canva_link })}
       projetos={projetos}
       iniciados={iniciado && /^\d+$/.test(iniciado) ? Number(iniciado) : undefined}
       report={report}

@@ -382,7 +382,10 @@ export async function desfazerAprovacaoNoCiclo(
       where: { ciclo_fup_id: cicloId, projeto_id: projetoId, status: "aprovada" },
       data: { status: "rascunho", aprovada_em: null },
     });
-    return r.count > 0 ? ("desfeita" as const) : ("nao-aprovada" as const);
+    if (r.count === 0) return "nao-aprovada" as const;
+    // RN35 (SPEC-035): o report deixa de valer; o link é apagado na mesma transação. O design fica no Canva.
+    await tx.cicloFUP.update({ where: { id: cicloId }, data: { canva_link: null } });
+    return "desfeita" as const;
   });
 }
 

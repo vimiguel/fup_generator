@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-012
 **Sprint:** 04
 **Depende de:** SPEC-034
@@ -17,6 +17,7 @@ Como analista, quero corrigir uma análise depois de gerar o report, para respon
 - Desfazer a aprovação de uma análise apaga `CicloFUP.canva_link` (RN35). O design antigo continua no Canva. Com tudo aprovado de novo, "Gerar report do ciclo" volta a funcionar.
 - "Fechar ciclo" ativo só com o report gerado (RN34). Sem link: desativado, com o motivo.
 - "Abrir no Canva" também no ciclo fechado.
+- Nomes de épico longos na linha do tempo: quando o nome não cabe em uma linha na sua caixa de texto, a fonte daquele nome diminui até caber, sem invadir a barra de baixo e sem cortar texto (FTE-012, decisão do PMO de 16/12/2026).
 - Teste de ponta a ponta: ciclo real com os 4 projetos de teste aprovados → report gerado → ciclo fechado → os 4 projetos abertos no link, sem texto invadindo outro bloco.
 
 **Não inclui:**
@@ -40,10 +41,14 @@ Como analista, quero corrigir uma análise depois de gerar o report, para respon
 - Sem campo novo.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado um ciclo com report gerado, quando a aprovação de uma análise é desfeita, então `canva_link` fica vazio na mesma operação.
-- [ ] [auto] Dado um ciclo aberto sem `canva_link`, quando o servidor recebe o pedido de fechar, então recusa com o motivo e o ciclo continua aberto.
-- [ ] [auto] Dado um ciclo com report gerado, quando é fechado, então o status vira finalizado e o link é mantido.
-- [ ] Dado o teste de ponta a ponta da seção 2, quando abro o link do ciclo fechado, então vejo os 4 projetos sem texto invadindo outro bloco.
+- [x] [auto] Dado um ciclo com report gerado, quando a aprovação de uma análise é desfeita, então `canva_link` fica vazio na mesma operação.
+- [x] [auto] Dado um ciclo aberto sem `canva_link`, quando o servidor recebe o pedido de fechar, então recusa com o motivo e o ciclo continua aberto.
+- [x] [auto] Dado um ciclo com report gerado, quando é fechado, então o status vira finalizado e o link é mantido.
+- [x] [auto] Dado um nome de épico que não cabe em uma linha na caixa da barra, quando a linha do tempo é montada, então só esse nome recebe fonte menor; nome que cabe não muda.
+- [x] Dado o teste de ponta a ponta da seção 2, quando abro o link do ciclo fechado, então vejo os 4 projetos sem texto invadindo outro bloco.
+  _Conferido em 16/12/2026 no ciclo "FUP de 15/12/2026": desfazer a aprovação da Cobrança apagou o link e desativou "Fechar ciclo"; aprovada de novo, o report foi gerado outra vez (https://www.canva.com/design/DAHd5Las8S4/edit) e o ciclo fechou com "Abrir no Canva". Destaques, próximos passos, backlog, links e quadro cabem nos 4 projetos. Na linha do tempo, nomes de épico longos quebravam em 2 linhas e invadiam a barra de baixo (Cobrança e Onboarding); corrigido nesta spec (decisão do PMO). Novo ciclo "FUP de 16/12/2026" com os 4 projetos: análises geradas no app, report gerado (https://www.canva.com/design/DAHd5LWXzW8/edit) com os nomes de épico em uma linha, ciclo fechado com "Abrir no Canva". Nenhum texto invade outro bloco._
+
+_Ajustes na implementação:_ a caixa de texto de cada barra tem largura fixa no modelo e o Canva não a alarga pela edição; a fonte do nome é calculada pela largura da caixa (~0,53 px por ponto por caractere, medido no Canva: 55 caracteres em 206 px pedem fonte 7), com mínimo 6. O botão "Fechar ciclo e gerar report" passou a "Fechar ciclo".
 
 ## 7. Requisitos não funcionais
 - Apagar o link e desfazer a aprovação acontecem juntos: ou os dois, ou nenhum.
@@ -59,3 +64,6 @@ _Registro:_
 - Em Entidades, `finalizado_em` diz "data em que o report foi gerado". Com a RN34, gerar o report e fechar o ciclo são momentos diferentes. Recomendação: `finalizado_em` = data em que o ciclo foi fechado; ajustar o texto em Entidades no Notion antes do `/aprovar`.
 Resposta: sim, podemos seguir por esse caminho
 Resolvido: seção 5; texto de Entidades ajustado no Notion e sincronizado (16/12/2026)
+- Na implementação, nomes de épico longos invadiram a barra de baixo (Cobrança e Onboarding). Corrigir agora ou deixar para a Sprint 05?
+Resposta: Corrigir agora
+Resolvido: seção 2 e critério 4; linha acrescentada na FTE-012 no Notion (16/12/2026)

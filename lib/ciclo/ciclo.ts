@@ -16,9 +16,23 @@ export function statusDoProjeto(analises: AnaliseLida[]): StatusProjetoNoCiclo {
   return "nao-gerada";
 }
 
-/** D7: o ciclo só é finalizado quando todos os seus Projetos do ciclo têm Análise aprovada. RN11: finalizado não muda. */
-export function podeFecharCiclo(ciclo: { status: StatusCiclo; projetos: { status: StatusProjetoNoCiclo }[] }): boolean {
-  return ciclo.status === "aberto" && ciclo.projetos.length > 0 && ciclo.projetos.every((p) => p.status === "aprovada");
+type CicloParaFechar = { status: StatusCiclo; projetos: { status: StatusProjetoNoCiclo }[]; canva_link: string | null };
+
+/**
+ * Motivo para não fechar o ciclo, ou null se pode. D7: todos os Projetos do ciclo com Análise aprovada.
+ * RN34 (SPEC-035): só com o report gerado. RN11: finalizado não muda.
+ */
+export function motivoParaNaoFechar(ciclo: CicloParaFechar): string | null {
+  if (ciclo.status !== "aberto") return "O ciclo já está fechado.";
+  if (ciclo.projetos.length === 0 || ciclo.projetos.some((p) => p.status !== "aprovada")) {
+    return "O ciclo só pode ser fechado quando todos os projetos têm a análise aprovada.";
+  }
+  if (!ciclo.canva_link) return "Gere o report do ciclo antes de fechar.";
+  return null;
+}
+
+export function podeFecharCiclo(ciclo: CicloParaFechar): boolean {
+  return motivoParaNaoFechar(ciclo) === null;
 }
 
 /** RN19: rótulo do trimestre usado pelo projeto no ciclo, ou null se ele não tem mais esse trimestre. */
