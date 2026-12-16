@@ -16,6 +16,7 @@ Quem opera é PMO, não desenvolvedor: explique decisões em linguagem de negóc
 7. Mudou o escopo no meio do caminho? A mudança volta para a feature no Notion antes de seguir.
 8. Sempre a solução mais simples. Biblioteca ou serviço novo só com decisão (ADR) aprovada.
 9. Toda ação que grava no Notion, faz commit/push ou muda banco: mostre o que vai fazer e aguarde ok.
+   Exceção: rodar `/aprovar SPEC-NNN` já é o ok do PMO para gravar a aprovação (status da spec na pasta e no banco Specs do Notion).
 
 ## Fonte da verdade: o Notion decide, a pasta executa
 - Visão, Roadmap, Regras (RN), Entidades, Glossário, Artefatos, Prompts e Decisões (ADR) são discutidos e aprovados no Notion.
@@ -23,7 +24,7 @@ Quem opera é PMO, não desenvolvedor: explique decisões em linguagem de negóc
 - Nunca edite `docs/` ou `prompts/` à mão. Specs vivem só na pasta.
 - IDs do Notion ficam em `.claude/notion.md`. Não pesquise o Notion: use esses IDs.
 - Fora dos comandos, não leia o Notion. Leia apenas os arquivos que a spec cita (economia de tokens).
-- Escrita no Notion (só dentro de `/spec`, `/aprovar`, `/implementar`, `/fechar-sprint`, sempre após ok):
+- Escrita no Notion (só dentro de `/spec`, `/aprovar`, `/implementar`, `/fechar-sprint`, sempre após ok; no `/aprovar`, o próprio comando é o ok):
   criar/atualizar linhas do banco Specs e mudar o Status de uma Feature. Nada mais.
 
 ## Ciclo de vida

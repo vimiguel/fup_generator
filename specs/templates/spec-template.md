@@ -43,5 +43,5 @@ Como [perfil], quero [ação], para [benefício].
 -
 
 ## 9. Perguntas em aberto
-<!-- A spec só pode ser aprovada (/aprovar) com esta seção vazia. -->
+<!-- PMO: responda abaixo de cada pergunta com "Resposta: ...". O /aprovar confere se todas estão claras, aplica as decisões na spec e move tudo para "_Registro:_". -->
 -
