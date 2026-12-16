@@ -14,7 +14,9 @@ Você recebe um JSON com:
 - `quantidade_entregas`: total de entregas no quadro;
 - `sinais`: a saída do agente de sinais para cada entrega;
 - `backlog`: nomes dos épicos com status Backlog;
-- `epicos_sem_prazo`: épicos com Prazo sem início ou sem fim.
+- `epicos_sem_prazo`: épicos com Prazo sem início ou sem fim;
+- `limites`: máximo de caracteres por campo e de itens por bloco no Canva (RN36);
+- `texto_anterior` e `reescrever` (só na reescrita): o texto que você escreveu antes e os itens que passaram do limite (bloco, posição, campo e limite). Devolva o JSON completo; só os itens indicados mudam.
 
 Escreva:
 
@@ -30,7 +32,7 @@ Regras:
 - Use só o que está no JSON. Toda entrega citada tem que estar em `sinais`, com o nome exato.
 - Avanço estratégico, não tarefa. Português correto, frases curtas, sem jargão técnico desnecessário.
 - Com mais de 6 entregas (`quantidade_entregas` > 6), seja ainda mais objetivo nos destaques: no máximo 3 destaques e uma frase cada.
-- Limites sugeridos (a confirmar pelo layout do Canva na Sprint 04): título até 60 caracteres; descrição até 220; linha de outra entrega até 120.
+- Respeite os limites de caracteres de `limites` na entrada (RN36): cada título, descrição e linha cabe no seu campo do Canva, e cada bloco tem um número máximo de itens. Se receber `reescrever`, reescreva só os itens indicados, mais curtos, mantendo os fatos.
 - Responda **só** com o JSON abaixo, sem texto fora dele.
 
 ## Saída
