@@ -49,7 +49,8 @@ export const SCHEMA_SINAIS = {
 };
 
 /** D3: só a entrega e os seus cards do período, em JSON enxuto. */
-export function entradaDosSinais(entrega: EntregaDoPacote, periodo: Periodo, dataGeracao: string) {
+/** RN40: `dataReferencia` é a data de referência do ciclo, usada para julgar prazo e atraso. */
+export function entradaDosSinais(entrega: EntregaDoPacote, periodo: Periodo, dataReferencia: string) {
   const card = (c: CardDoPeriodo) => ({
     titulo: c.titulo,
     semana: c.semana,
@@ -58,7 +59,7 @@ export function entradaDosSinais(entrega: EntregaDoPacote, periodo: Periodo, dat
     visao_de_futuro: c.visao_de_futuro,
   });
   return {
-    data_geracao: dataGeracao,
+    data_referencia: dataReferencia,
     periodo,
     entrega: {
       nome: entrega.nome,
@@ -93,7 +94,7 @@ export function validarSinais(json: unknown, nomeEntrega: string): Sinais {
 export async function lerSinais(
   entregas: EntregaDoPacote[],
   periodo: Periodo,
-  dataGeracao: string,
+  dataReferencia: string,
   cliente?: ClienteModelo,
 ): Promise<{ sinais: Sinais[]; uso: UsoDoAgente[] }> {
   // Em paralelo; se uma falhar, a geração inteira falha (nada parcial).
@@ -101,7 +102,7 @@ export async function lerSinais(
     entregas.map((e) =>
       chamarAgente({
         agente: "sinais",
-        entrada: entradaDosSinais(e, periodo, dataGeracao),
+        entrada: entradaDosSinais(e, periodo, dataReferencia),
         schema: SCHEMA_SINAIS,
         validar: (json) => validarSinais(json, e.nome),
         maxTokens: 8_000,

@@ -18,10 +18,11 @@ export type RevisaoDaAnalise = Revisao & {
 export async function revisarAnalise(
   analise: ConteudoAnaliseV2,
   pacote: Pacote,
-  dataGeracao: string,
+  /** RN40: data de referência do ciclo. */
+  dataReferencia: string,
   cliente?: ClienteModelo,
 ): Promise<RevisaoDaAnalise> {
-  const { revisao, uso } = await revisar(analise, pacote, dataGeracao, cliente);
+  const { revisao, uso } = await revisar(analise, pacote, dataReferencia, cliente);
   const conferencia = conferirAnalise(analise, pacote);
   return {
     versao: VERSAO_REVISAO,

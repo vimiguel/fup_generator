@@ -154,7 +154,8 @@ describe("SPEC-021: agentes de sinais e redator", () => {
       expect(JSON.stringify(entrada)).not.toMatch(/notion\.so|has_children|rich_text/);
     }
     const sinais = JSON.parse(chamadas[0].messages[0].content as string);
-    expect(Object.keys(sinais)).toEqual(["data_geracao", "periodo", "entrega", "cards"]);
+    expect(Object.keys(sinais)).toEqual(["data_referencia", "periodo", "entrega", "cards"]);
+    expect(sinais.data_referencia).toBe("2026-12-12"); // RN40 (SPEC-036)
   });
 
   it("modelo sem variável de ambiente: erro de configuração claro", async () => {

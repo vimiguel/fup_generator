@@ -235,4 +235,28 @@ describe("gerar a análise no ciclo (SPEC-023)", () => {
     expect(await gerarAnaliseNoCiclo(c3, apr, opcoes)).toEqual({ ok: false, erro: ERRO_APROVADA });
     expect((await analisesDe(c3, apr))[0].conteudo).toEqual({ manter: true });
   });
+
+  it("SPEC-036 (RN40): sinais e revisor recebem a data de referência do ciclo, não o dia da geração", async () => {
+    const p = await criarProjeto();
+    const { id: c } = await db.cicloFUP.create({
+      data: { data_referencia: new Date("2026-12-15T00:00:00Z"), status: "aberto", projetos: { create: [{ projeto_id: p }] } },
+      select: { id: true },
+    });
+    ciclos.push(c);
+    await guardarPacote(c, p, ["Pagamento"]);
+    const datas: Record<string, string[]> = {};
+    const espiao: ClienteModelo = {
+      messages: {
+        create: async (params) => {
+          const entrada = JSON.parse(params.messages[0].content as string);
+          if ("data_referencia" in entrada) (datas[params.model] ??= []).push(entrada.data_referencia);
+          return modelo.messages.create(params);
+        },
+      },
+    };
+    const r = await gerarAnaliseNoCiclo(c, p, { cliente: espiao, ler: notion, agora: new Date("2026-12-20T13:00:00Z") });
+    expect(r.ok).toBe(true);
+    expect(datas["m-sinais"]).toEqual(["2026-12-15"]);
+    expect(datas["m-revisor"]).toEqual(["2026-12-15"]);
+  });
 });

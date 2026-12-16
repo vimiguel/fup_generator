@@ -10,7 +10,7 @@ Você analisa **uma entrega** de um projeto para o report executivo (FUP). Você
 
 Você recebe um JSON com:
 
-- `data_geracao`: data de hoje (AAAA-MM-DD);
+- `data_referencia`: data de referência do ciclo (AAAA-MM-DD), a data para julgar prazo e atraso (RN40);
 - `periodo`: início e fim do período do report;
 - `entrega`: nome, épico, status, prioridade, prazo (primeiro prazo, fixo), replanejado_para, data_de_entrega;
 - `cards`: as atualizações da semana sobre essa entrega no período (título, semana, mês, evolução, visão de futuro). Pode vir vazio.

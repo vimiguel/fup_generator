@@ -7,7 +7,6 @@ import { escreverAnalise } from "../agentes/escrever-analise";
 import { revisarAnalise } from "../agentes/revisar-analise";
 import { buscarParaGerar, gravarAnaliseGerada } from "../db";
 import type { LeitorNotion } from "../notion/api";
-import { dataBrasilia } from "./periodo";
 import {
   ERRO_CICLO_FINALIZADO,
   ERRO_CICLO_NAO_ENCONTRADO,
@@ -79,11 +78,13 @@ export async function gerarAnaliseNoCiclo(cicloId: string, projetoId: string, o:
   try {
     entrar("montando");
     const { conteudo } = montarDadosEstruturados({ pacote, projeto: dados.projeto, trimestre, geradoEm: agora });
-    const hoje = dataBrasilia(agora);
+    // RN40: os agentes julgam prazo e atraso pela data de referência do ciclo, não pelo dia da geração.
+    // A marca da linha do tempo (RN32) e o "Atualizado em" seguem com o dia da geração (SPEC-036).
+    const dataReferencia = dados.ciclo.data_referencia;
     entrar("sinais");
-    const escrita = await escreverAnalise(pacote, conteudo, hoje, o.cliente, () => entrar("escrevendo"));
+    const escrita = await escreverAnalise(pacote, conteudo, dataReferencia, o.cliente, () => entrar("escrevendo"));
     entrar("revisando");
-    const revisao = await revisarAnalise(escrita.conteudo, pacote, hoje, o.cliente);
+    const revisao = await revisarAnalise(escrita.conteudo, pacote, dataReferencia, o.cliente);
     const t = Date.now();
     etapas[etapas.length - 1].ms = t - marca;
     const uso: UsoDoAgente[] = [...escrita.uso, ...revisao.uso];

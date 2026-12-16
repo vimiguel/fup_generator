@@ -2,7 +2,7 @@
 
 > Sincronizado do Notion pelo `/sincronizar`. Não edite à mão.
 
-> Fonte única da verdade para entidades. O Miro contém apenas jornadas. Modelo definido pela D7 (aprovada em 09/12/2026) e atualizado pela D12 (12/12/2026): os links do Notion passam para o Trimestre do projeto. Em 12/12/2026 (FTE-005) entra o Projeto do ciclo, que guarda os projetos escolhidos para o ciclo antes de existir análise.
+> Fonte única da verdade para entidades. O Miro contém apenas jornadas. Modelo definido pela D7 (aprovada em 09/12/2026) e atualizado pela D12 (12/12/2026): os links do Notion passam para o Trimestre do projeto. Em 12/12/2026 (FTE-005) entra o Projeto do ciclo, que guarda os projetos escolhidos para o ciclo antes de existir análise. Em 16/12/2026 (FTE-013) a Análise passa a guardar a comparação com a FUP anterior.
 
 ## Entidades
 
@@ -54,6 +54,8 @@ Analise {
   pacote                // JSON com o que foi lido do Notion no período, salvo antes de qualquer LLM (FTE-006)
   conteudo              // JSON com as seções do report (cabeçalho, roadmap, entregas, destaques, outras entregas, próximos passos, backlog, links)
   revisao               // JSON do agente revisor: ajustes por criticidade, pontos de exposição, pronta para enviar (D13)
+  analise_anterior_id   // FUP anterior usada na comparação (FTE-013); vazio na primeira FUP do projeto no trimestre
+  comparacao            // JSON da comparação (FTE-013): diferenças calculadas pela aplicação, sem LLM (D3), e o texto do agente comparador (resumo, avanços, pontos de atenção, novidades); vazio na primeira FUP; refeito ao gerar de novo (RN29); não vai para o report do Canva
   versao_formato        // versão do formato do JSON, para evoluir o template sem quebrar análises antigas
   status                // rascunho | aprovada | descartada
   criado_em             // data da geração
@@ -77,6 +79,7 @@ Projeto  1 ── 0..N  TrimestreProjeto
 Projeto  1 ── 0..N  Analise
 CicloFUP 1 ── 1..N  ProjetoCiclo  N..1  Projeto
 CicloFUP 1 ── 0..N  Analise
+Analise  N ── 0..1  Analise (FUP anterior)
 ```
 
 - Um Projeto tem zero ou mais Trimestres; o Ciclo de FUP usa o Trimestre que contém a sua data de referência (RN19).
@@ -87,7 +90,7 @@ CicloFUP 1 ── 0..N  Analise
 - A ConexaoCanva não se relaciona com outras entidades: é única e serve a todos os ciclos (FTE-009).
 - Em um mesmo Ciclo, cada Projeto tem no máximo uma Análise aprovada.
 - Um Ciclo só pode ser finalizado quando todos os seus Projetos do ciclo têm uma Análise aprovada.
-- A comparação (Sprint 05) usa a última Análise aprovada do mesmo Projeto em um Ciclo anterior.
+- A comparação (FTE-013) usa como FUP anterior a Análise aprovada do mesmo Projeto no último Ciclo finalizado em que ele teve Análise aprovada, dentro do mesmo Trimestre. Ciclos abertos não contam. Sem FUP anterior, é a primeira FUP do projeto no trimestre, sem comparação.
 
 ## Simplificações intencionais do MVP
 - Sem entidade Usuário nem `user_id`: acesso por senha única até a v1 (D8). "Atualizado por" vem de `analista_responsavel`.

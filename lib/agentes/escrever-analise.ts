@@ -16,12 +16,13 @@ export type AnaliseEscrita = {
 export async function escreverAnalise(
   pacote: Pacote,
   estruturado: ConteudoAnaliseV2,
-  dataGeracao: string,
+  /** RN40: data de referência do ciclo. */
+  dataReferencia: string,
   cliente?: ClienteModelo,
   /** Avisa quando começa a etapa do redator (SPEC-023, progresso na tela). */
   aoEscrever?: () => void,
 ): Promise<AnaliseEscrita> {
-  const { sinais, uso } = await lerSinais(pacote.entregas, pacote.periodo, dataGeracao, cliente);
+  const { sinais, uso } = await lerSinais(pacote.entregas, pacote.periodo, dataReferencia, cliente);
   aoEscrever?.();
   const c = estruturado.cabecalho;
   const { texto, uso: usoRedator } = await escreverTexto(
