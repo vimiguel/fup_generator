@@ -105,9 +105,9 @@ describe("SPEC-024: prévia no formato do report", () => {
     const p = montarPrevia({ entregas: [{ entrega: "A", prioridade: "Crítica", status: "Cancelado" }] });
     expect(p.conferencia.semCor).toEqual(["Cancelado"]);
   });
-  it("SPEC-031: avisa nome de entrega acima de 32 caracteres", () => {
-    const longo = "Fila de análise manual para toda a equipe";
-    const p = montarPrevia({ entregas: [{ entrega: longo }, { entrega: "Curta" }] });
+  it("SPEC-033: avisa só o nome de entrega que não cabe nem com a fonte reduzida (mais de 90)", () => {
+    const longo = "Fila de análise manual para toda a equipe de risco, com triagem automática e painel de acompanhamento diário";
+    const p = montarPrevia({ entregas: [{ entrega: longo }, { entrega: "Fila de análise manual para toda a equipe" }] });
     expect(p.conferencia.nomesLongos).toEqual([longo]);
   });
 });

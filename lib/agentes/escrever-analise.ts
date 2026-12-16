@@ -43,5 +43,5 @@ export async function escreverAnalise(
     backlog: estruturado.backlog.map((b) => ({ epico: b.epico, descricao: descricao.get(b.epico) ?? "" })),
     alertas: texto.alertas,
   };
-  return { conteudo, sinais, texto, uso: [...uso, usoRedator] };
+  return { conteudo, sinais, texto, uso: [...uso, ...usoRedator] };
 }

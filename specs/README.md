@@ -49,3 +49,4 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-030 | Modelo FUP v2 no Canva | FTE-010 | 04 | implementada |
 | SPEC-031 | Página do projeto com todas as entregas | FTE-010 | 04 | implementada |
 | SPEC-032 | Linha do tempo em cascata | FTE-010 | 04 | implementada |
+| SPEC-033 | Redator respeita os limites do Canva (links pelo nome e nomes de entrega longos) | FTE-011 | 04 | implementada |

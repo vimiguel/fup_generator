@@ -164,3 +164,45 @@ describe("SPEC-021: agentes de sinais e redator", () => {
     await expect(escreverAnalise(p, estruturado(p), "2026-12-12", cliente)).rejects.toThrow(/MODELO_AGENTE_SINAIS/);
   });
 });
+
+describe("SPEC-033: redator respeita os limites do Canva (RN36)", () => {
+  const nomes = ["Entrega 1", "Entrega 2"];
+  const longa = "y".repeat(200);
+  const comDescricao = (d: string) => ({ ...redatorOk(nomes), destaques: [{ entrega: "Entrega 1", titulo: "Avanço", descricao: d }] });
+  const redator = (chamadas: Anthropic.MessageCreateParamsNonStreaming[]) => chamadas.filter((c) => c.model === "modelo-redator");
+
+  it("dentro do limite: nenhuma chamada extra ao redator e os limites vão na entrada", async () => {
+    const { cliente, chamadas } = simulado((req) =>
+      req.model === "modelo-sinais" ? resposta(sinaisOk(JSON.parse(req.messages[0].content as string).entrega.nome)) : resposta(redatorOk(nomes)),
+    );
+    await escreverAnalise(pacote(2), estruturado(pacote(2)), "2026-12-12", cliente);
+    expect(redator(chamadas)).toHaveLength(1);
+    expect(JSON.parse(redator(chamadas)[0].messages[0].content as string).limites.destaques.descricao).toBe(140);
+  });
+
+  it("acima do limite e a reescrita cabe: salva o texto novo e só aquele item muda", async () => {
+    let vez = 0;
+    const { cliente, chamadas } = simulado((req) => {
+      if (req.model === "modelo-sinais") return resposta(sinaisOk(JSON.parse(req.messages[0].content as string).entrega.nome));
+      vez++;
+      // Na reescrita, o redator devolve também outro texto em "outras entregas", que não deve ser usado.
+      return resposta(vez === 1 ? comDescricao(longa) : { ...comDescricao("Curta"), outras_entregas: [{ entrega: "Entrega 2", texto: "MUDOU" }] });
+    });
+    const r = await escreverAnalise(pacote(2), estruturado(pacote(2)), "2026-12-12", cliente);
+    expect(redator(chamadas)).toHaveLength(2);
+    const pedido = JSON.parse(redator(chamadas)[1].messages[0].content as string);
+    expect(pedido.reescrever).toEqual([{ bloco: "destaques", item: 0, campo: "descricao", limite: 140 }]);
+    expect(r.conteudo.destaques[0].descricao).toBe("Curta");
+    expect(r.conteudo.outras_entregas).toEqual(["Entrega 2"]);
+  });
+
+  it("continua acima depois da reescrita: falha com campo, item e tamanho", async () => {
+    const { cliente } = simulado((req) =>
+      req.model === "modelo-sinais" ? resposta(sinaisOk(JSON.parse(req.messages[0].content as string).entrega.nome)) : resposta(comDescricao(longa)),
+    );
+    await expect(escreverAnalise(pacote(2), estruturado(pacote(2)), "2026-12-12", cliente)).rejects.toThrow(
+      "Destaque 1, descrição: 200 de 140 caracteres",
+    );
+  });
+});
+
