@@ -161,7 +161,7 @@ export type OperacaoEdicao =
   | { type: "resize_element"; locator_id: string; width: number; height: number }
   | { type: "delete_element"; locator_id: string }
   | { type: "replace_text"; locator_id: string; text: string }
-  | { type: "format_text"; locator_id: string; formatting: { font_size?: number; text_align?: "start" | "center" | "end" } }
+  | { type: "format_text"; locator_id: string; formatting: { font_size?: number; text_align?: "start" | "center" | "end"; link?: string } }
   | { type: "recolor_element"; locator_id: string; color: string }
   | { type: "update_title"; title: string }
   | { type: "add_text"; page_id: string; text: string; top: number; left: number; width: number }

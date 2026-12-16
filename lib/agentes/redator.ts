@@ -1,6 +1,7 @@
 // Agente redator (SPEC-021, D13): texto executivo para C-levels a partir dos sinais. Toda entrega ou
 // épico citado precisa existir no pacote (RN01). Prompt: prompts/agente-redator.md.
-import { chamarAgente, ErroFormato, type ClienteModelo, type UsoDoAgente } from "./cliente";
+import { conferirLimites, descreverExcesso, LIMITES, type Excesso } from "../canva/limites";
+import { chamarAgente, ErroAgente, ErroFormato, type ClienteModelo, type UsoDoAgente } from "./cliente";
 import type { Sinais } from "./sinais";
 
 export type TextoRedator = {
@@ -35,6 +36,11 @@ export type EntradaRedator = {
   sinais: Sinais[];
   backlog: string[];
   epicos_sem_prazo: string[];
+  /** RN36: limites de caracteres por campo e de itens por bloco no modelo da FUP. */
+  limites?: typeof LIMITES;
+  /** SPEC-033: na reescrita, o texto anterior e os itens a encurtar. */
+  texto_anterior?: TextoRedator;
+  reescrever?: { bloco: string; item: number | null; campo: string | null; limite: number }[];
 };
 
 /** RN01: recusa entrega ou épico que não estão no pacote. */
@@ -53,16 +59,66 @@ export function validarRedator(json: unknown, entrada: EntradaRedator): TextoRed
   return t;
 }
 
+const paraConferir = (t: TextoRedator) => ({
+  destaques: t.destaques,
+  outras_entregas: t.outras_entregas,
+  proximos_passos: t.proximos_passos,
+  backlog: t.backlog,
+});
+
+/** SPEC-033: troca só os itens apontados pelo excesso; o resto fica como o redator escreveu antes. */
+export function aplicarReescrita(antes: TextoRedator, depois: TextoRedator, excessos: Excesso[]): TextoRedator {
+  const r: TextoRedator = { ...antes };
+  for (const e of excessos) {
+    if (e.item === null) {
+      (r as Record<string, unknown>)[e.bloco] = depois[e.bloco]; // bloco com itens demais: vale o bloco novo
+    } else if (e.bloco === "backlog") {
+      const epico = antes.backlog[e.item].epico;
+      const novo = depois.backlog.find((b) => b.epico === epico);
+      if (novo) r.backlog = r.backlog.map((b) => (b.epico === epico ? novo : b));
+    } else {
+      const lista = depois[e.bloco] as { entrega: string }[];
+      const velho = (antes[e.bloco] as { entrega: string }[])[e.item];
+      const novo = lista[e.item]?.entrega === velho.entrega ? lista[e.item] : lista.find((x) => x.entrega === velho.entrega);
+      if (novo) (r as Record<string, unknown>)[e.bloco] = (r[e.bloco] as unknown[]).map((x, i) => (i === e.item ? novo : x));
+    }
+  }
+  return r;
+}
+
 export async function escreverTexto(
   entrada: EntradaRedator,
   cliente?: ClienteModelo,
-): Promise<{ texto: TextoRedator; uso: UsoDoAgente }> {
+): Promise<{ texto: TextoRedator; uso: UsoDoAgente[] }> {
+  const comLimites = { ...entrada, limites: LIMITES };
   const r = await chamarAgente({
     agente: "redator",
-    entrada,
+    entrada: comLimites,
     schema: SCHEMA_REDATOR,
     validar: (json) => validarRedator(json, entrada),
     cliente,
   });
-  return { texto: r.resultado, uso: r.uso };
+  // RN36: a aplicação confere os tamanhos sem LLM; dentro do limite, nenhuma chamada extra.
+  const excessos = conferirLimites(paraConferir(r.resultado));
+  if (!excessos.length) return { texto: r.resultado, uso: [r.uso] };
+
+  // RN36 e D13: uma reescrita só, numa chamada, apenas dos itens que passaram.
+  const reescrita = await chamarAgente({
+    agente: "redator",
+    entrada: {
+      ...comLimites,
+      texto_anterior: r.resultado,
+      reescrever: excessos.map(({ bloco, item, campo, limite }) => ({ bloco, item, campo, limite })),
+    },
+    schema: SCHEMA_REDATOR,
+    validar: (json) => validarRedator(json, entrada),
+    cliente,
+  });
+  const texto = aplicarReescrita(r.resultado, reescrita.resultado, excessos);
+  const restantes = conferirLimites(paraConferir(texto));
+  if (restantes.length) {
+    const lista = restantes.map((e) => descreverExcesso(e, e.bloco === "backlog" && e.item !== null ? texto.backlog[e.item]?.epico : undefined));
+    throw new ErroAgente(`O texto passou do limite do Canva mesmo depois de reescrito (RN36): ${lista.join("; ")}. Gere de novo.`);
+  }
+  return { texto, uso: [r.uso, reescrita.uso] };
 }

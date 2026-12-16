@@ -59,12 +59,20 @@ function linhas(itens: string[]): string {
   return itens.map((i) => i.trim()).filter(Boolean).join("\n");
 }
 
+/** SPEC-033: nome do link no report; sem nome, "Link". */
+export function nomeDoLink(titulo: string): string {
+  return titulo.trim() || "Link";
+}
+
 /** Caracteres que cabem numa linha da coluna Entrega do quadro (SPEC-031, conferido no modelo v2). */
 export const LIMITE_NOME_ENTREGA = 32;
 
-/** Nomes de entrega que passam do limite da coluna (sem repetir). */
+/** SPEC-033: com a fonte reduzida, caracteres que cabem em 1 linha e em 2 linhas da coluna Entrega. */
+export const NOME_REDUZIDO = { porLinha: 46, maximo: 90 };
+
+/** Nomes de entrega que não cabem nem com a fonte reduzida (SPEC-033): o analista encurta no Notion. */
 export function nomesLongos(nomes: string[]): string[] {
-  return [...new Set(nomes.map((n) => n.trim()).filter((n) => n.length > LIMITE_NOME_ENTREGA))];
+  return [...new Set(nomes.map((n) => n.trim()).filter((n) => n.length > NOME_REDUZIDO.maximo))];
 }
 
 /** Textos de cada campo. Os selos são resolvidos depois (precisam do asset_id). */
@@ -90,7 +98,8 @@ export function montarTextos(c: ConteudoAnalise): Record<string, ValorCampo> {
     OUTRAS_ENTREGAS: texto(linhas(c.outras_entregas)),
     PROXIMOS_PASSOS: texto(linhas(c.proximos_passos.map((p) => `${p.titulo}: ${p.descricao}`))),
     BACKLOG: texto(linhas(c.backlog)),
-    LINKS: texto(linhas(c.links.map((l) => `${l.titulo}: ${l.url}`))),
+    // SPEC-033: só os nomes; o endereço vai embutido em cada nome na edição (lib/canva/pagina.ts).
+    LINKS: texto(linhas(c.links.map((l) => nomeDoLink(l.titulo)))),
   };
   for (let n = 1; n <= LINHAS_ENTREGAS; n++) {
     const e = c.entregas[n - 1];

@@ -1,10 +1,10 @@
 {
   "docs/vision.md": "2026-12-09",
-  "docs/regras-de-negocio.md": "2026-12-14",
+  "docs/regras-de-negocio.md": "2026-12-15",
   "docs/entidades.md": "2026-12-15",
   "docs/glossary.md": "2026-12-12",
   "docs/artefatos/": "2026-12-09",
-  "prompts/": "2026-12-12",
+  "prompts/": "2026-12-15",
   "docs/roadmap.md": "2026-12-15",
   "docs/adr/": "2026-12-14"
 }

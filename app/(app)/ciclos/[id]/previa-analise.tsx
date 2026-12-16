@@ -82,7 +82,7 @@ export function PreviaAnalise({ previa, meses, revisao }: { previa: Previa; mese
             {/* SPEC-031: nome maior que a coluna quebra a linha do quadro; o analista encurta no Notion. */}
             {conferencia.nomesLongos.map((n) => (
               <p key={n} className="aviso-trimestre">
-                Nome de entrega longo (mais de 32 caracteres): {n}. Encurte no Notion.
+                Nome de entrega longo demais para o quadro (mais de 90 caracteres): {n}. Encurte no Notion.
               </p>
             ))}
             {/* SPEC-029: valor sem selo sai com o selo vazio no Canva. */}
