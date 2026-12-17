@@ -1,3 +1,4 @@
+import { verificarUsuario } from "@/lib/acesso";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Botao, BotaoLink, CabecalhoPagina, Cartao } from "@/components/ui";
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "Excluir projeto · FUP generator" };
 export const dynamic = "force-dynamic";
 
 export default async function ExcluirProjeto({ params }: { params: Promise<{ id: string }> }) {
+  await verificarUsuario();
   const { id } = await params;
   const projeto = await buscarProjetoParaExcluir(id);
   if (!projeto) redirect("/projetos?erro=nao-encontrado");

@@ -1,3 +1,4 @@
+import { verificarUsuario } from "@/lib/acesso";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,6 +22,7 @@ export default async function EditarProjeto({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ criado?: string; trimestre?: string; erro?: string }>;
 }) {
+  await verificarUsuario();
   const { id } = await params;
   const { criado, trimestre, erro } = await searchParams;
   const projeto = await buscarProjeto(id);

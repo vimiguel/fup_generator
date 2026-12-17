@@ -2,7 +2,7 @@
 
 > Sincronizado do Notion pelo `/sincronizar`. Não edite à mão.
 
-> Fonte única da verdade para entidades. O Miro contém apenas jornadas. Modelo definido pela D7 (aprovada em 09/12/2026) e atualizado pela D12 (12/12/2026): os links do Notion passam para o Trimestre do projeto. Em 12/12/2026 (FTE-005) entra o Projeto do ciclo, que guarda os projetos escolhidos para o ciclo antes de existir análise. Em 16/12/2026 (FTE-013) a Análise passa a guardar a comparação com a FUP anterior.
+> Fonte única da verdade para entidades. O Miro contém apenas jornadas. Modelo definido pela D7 (aprovada em 09/12/2026) e atualizado pela D12 (12/12/2026): os links do Notion passam para o Trimestre do projeto. Em 12/12/2026 (FTE-005) entra o Projeto do ciclo, que guarda os projetos escolhidos para o ciclo antes de existir análise. Em 16/12/2026 (FTE-013) a Análise passa a guardar a comparação com a FUP anterior. Em 16/12/2026 (FTE-015, D16) entra o Usuário, que substitui a senha única.
 
 ## Entidades
 
@@ -70,6 +70,15 @@ ConexaoCanva {
   selos                 // JSON: valor de Status ou Prioridade → imagem já enviada ao Canva; valor sem selo usa o selo vazio e é avisado na revisão; cor nova = cadastrar a imagem, sem mudar código
   atualizado_em         // data da última conexão ou renovação
 }
+
+Usuario {
+  id                    // gerado pela aplicação
+  email                 // único, em minúsculas e sem espaços nas pontas (RN42)
+  senha_hash            // hash da senha gerada pela aplicação; a senha nunca é guardada em texto (RN43)
+  perfil                // dono | coordenador; só o dono libera acesso e gera nova senha (RN44)
+  status                // pendente | ativo; vira ativo no primeiro login (RN45)
+  criado_em             // data em que o acesso foi liberado
+}
 ```
 
 ## Relacionamentos
@@ -88,12 +97,13 @@ Analise  N ── 0..1  Analise (FUP anterior)
 - Um Ciclo de FUP tem zero ou mais Análises: a Análise nasce na geração (FTE-006 e FTE-007), sempre de um Projeto do ciclo.
 - Toda Análise pertence a exatamente um Projeto e a exatamente um Ciclo de FUP.
 - A ConexaoCanva não se relaciona com outras entidades: é única e serve a todos os ciclos (FTE-009).
+- O Usuario não se relaciona com outras entidades: todo Usuário vê e usa todos os Projetos e Ciclos de FUP (RN44, D16).
 - Em um mesmo Ciclo, cada Projeto tem no máximo uma Análise aprovada.
 - Um Ciclo só pode ser finalizado quando todos os seus Projetos do ciclo têm uma Análise aprovada.
 - A comparação (FTE-013) usa como FUP anterior a Análise aprovada do mesmo Projeto no último Ciclo finalizado em que ele teve Análise aprovada, dentro do mesmo Trimestre. Ciclos abertos não contam. Sem FUP anterior, é a primeira FUP do projeto no trimestre, sem comparação.
 
 ## Simplificações intencionais do MVP
-- Sem entidade Usuário nem `user_id`: acesso por senha única até a v1 (D8). "Atualizado por" vem de `analista_responsavel`.
+- ~~Sem entidade Usuário nem `user_id`: acesso por senha única até a v1 (D8).~~ Substituído pela D16: existe o Usuario, mas sem `user_id` nos dados. "Atualizado por" continua vindo de `analista_responsavel`.
 - ~~Sem entidade Quarter: na virada do quarter, o usuário edita os IDs do Notion no Projeto (D4).~~ Substituído pela D12: cada trimestre é um TrimestreProjeto.
 - O "Report executivo" não é uma entidade própria: é o Ciclo de FUP finalizado com seu `canva_link`.
 - KRs, Foco, Prioridades e Stakeholders não são guardados no Projeto: são lidos do Notion a cada análise e ficam registrados dentro do `conteudo` da Análise (D5).

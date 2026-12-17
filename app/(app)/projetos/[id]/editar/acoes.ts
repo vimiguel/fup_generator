@@ -1,5 +1,6 @@
 "use server";
 
+import { verificarUsuario } from "@/lib/acesso";
 import { redirect } from "next/navigation";
 import { editarProjeto } from "@/lib/projetos/editar";
 import { lerFormulario, type EstadoFormulario } from "@/lib/projetos/validar";
@@ -10,6 +11,7 @@ export async function salvarEdicao(
   estado: EstadoFormulario,
   formulario: FormData,
 ): Promise<EstadoFormulario> {
+  await verificarUsuario();
   const valores = lerFormulario(formulario);
   const resultado = await editarProjeto(id, valores);
   if (resultado.ok) redirect("/projetos?atualizado=1");

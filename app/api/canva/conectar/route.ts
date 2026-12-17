@@ -1,11 +1,13 @@
+import { verificarUsuarioApi } from "@/lib/acesso";
 import { NextResponse, type NextRequest } from "next/server";
 import { origemPublica } from "../origem";
 import { COOKIE_LOGIN_CANVA, iniciarLogin } from "@/lib/canva/conectar";
 import { destinoSeguro } from "@/lib/sessao";
 
-// SPEC-028: "Conectar Canva" leva ao login do Canva. Fica atrás da senha única (proxy, D8).
+// SPEC-028: "Conectar Canva" leva ao login do Canva. Fica atrás do login (proxy e verificarUsuarioApi, D16).
 // Os segredos de uso único do login (PKCE + estado) vão num cookie cifrado, lido no retorno.
-export function GET(request: NextRequest) {
+export async function GET(request: NextRequest) {
+  if (!(await verificarUsuarioApi())) return Response.json({ erro: "Não autorizado" }, { status: 401 });
   const voltar = destinoSeguro(request.nextUrl.searchParams.get("voltar"));
   try {
     const { url, cookie } = iniciarLogin(origemPublica(request), voltar);

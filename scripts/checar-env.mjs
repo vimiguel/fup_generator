@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 // Variáveis obrigatórias para o build. Nova variável obrigatória: acrescente aqui e no .env.example.
-export const OBRIGATORIAS = ["DATABASE_URL", "DATABASE_URL_UNPOOLED", "APP_PASSWORD"];
+export const OBRIGATORIAS = ["DATABASE_URL", "DATABASE_URL_UNPOOLED", "SESSAO_SEGREDO", "DONO_EMAIL", "DONO_SENHA"];
 
 export function variaveisFaltando(env, nomes = OBRIGATORIAS) {
   return nomes.filter((nome) => !env[nome] || !String(env[nome]).trim());

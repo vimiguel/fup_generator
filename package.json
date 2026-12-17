@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/checar-env.mjs && prisma migrate deploy && next build",
+    "build": "node scripts/checar-env.mjs && prisma migrate deploy && npm run db:criar-dono && next build",
     "start": "next start",
     "lint": "eslint .",
     "tipos": "tsc --noEmit",
@@ -18,6 +18,7 @@
     "testar:completo": "npm run testar && npm run test:banco",
     "db:migrar": "prisma migrate dev",
     "db:aplicar": "prisma migrate deploy",
+    "db:criar-dono": "node --no-warnings scripts/criar-dono.ts",
     "prova:canva": "node --no-warnings scripts/prova-canva/index.ts",
     "prova:ciclo": "node --no-warnings scripts/prova-report-ciclo/index.ts",
     "prova:ciclo:real": "node --no-warnings scripts/prova-report-ciclo/antifraude.ts",

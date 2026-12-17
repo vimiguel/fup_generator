@@ -1,3 +1,4 @@
+import { verificarUsuarioApi } from "@/lib/acesso";
 import { NextResponse, type NextRequest } from "next/server";
 import { origemPublica } from "../origem";
 import { COOKIE_LOGIN_CANVA, concluirLogin, lerEstadoLogin } from "@/lib/canva/conectar";
@@ -5,6 +6,7 @@ import { COOKIE_LOGIN_CANVA, concluirLogin, lerEstadoLogin } from "@/lib/canva/c
 // SPEC-028: retorno do login do Canva. Confere o estado (PKCE), troca o código pelos tokens e grava a conexão
 // cifrada (D14). Nunca mostra nem registra tokens. Cancelado ou inválido: volta ao ciclo com aviso, sem gravar.
 export async function GET(request: NextRequest) {
+  if (!(await verificarUsuarioApi())) return Response.json({ erro: "Não autorizado" }, { status: 401 });
   const login = lerEstadoLogin(request.cookies.get(COOKIE_LOGIN_CANVA)?.value);
   const voltar = (resultado: string) => {
     const destino = new URL(login?.voltar ?? "/ciclos", origemPublica(request));

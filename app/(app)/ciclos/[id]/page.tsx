@@ -1,3 +1,4 @@
+import { verificarUsuario } from "@/lib/acesso";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { motivoParaNaoFechar, statusDoProjeto, trimestreUsado } from "@/lib/ciclo/ciclo";
@@ -54,6 +55,7 @@ export default async function Ciclo({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ iniciado?: string; canva?: string }>;
 }) {
+  await verificarUsuario();
   const { id } = await params;
   const { iniciado, canva } = await searchParams;
   const ciclo = await buscarCiclo(id);

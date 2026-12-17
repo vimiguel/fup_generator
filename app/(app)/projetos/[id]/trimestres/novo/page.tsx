@@ -1,3 +1,4 @@
+import { verificarUsuario } from "@/lib/acesso";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CabecalhoPagina, Cartao } from "@/components/ui";
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "Adicionar trimestre · FUP generator
 export const dynamic = "force-dynamic";
 
 export default async function NovoTrimestre({ params }: { params: Promise<{ id: string }> }) {
+  await verificarUsuario();
   const { id } = await params;
   const projeto = await buscarProjeto(id);
   if (!projeto) redirect("/projetos?erro=nao-encontrado");

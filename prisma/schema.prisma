@@ -139,3 +139,29 @@ model ConexaoCanva {
 
   @@map("conexao_canva")
 }
+
+enum PerfilUsuario {
+  dono
+  coordenador
+
+  @@map("perfil_usuario")
+}
+
+enum StatusUsuario {
+  pendente
+  ativo
+
+  @@map("status_usuario")
+}
+
+// Usuário (D16, SPEC-041): login por e-mail. Sem relação com outras entidades: todo usuário vê e usa tudo (RN44).
+model Usuario {
+  id         String        @id @default(uuid()) @db.Uuid
+  email      String        @unique // minúsculas, sem espaços nas pontas (RN42)
+  senha_hash String // nunca a senha em texto (RN43)
+  perfil     PerfilUsuario @default(coordenador)
+  status     StatusUsuario @default(pendente) // vira ativo no primeiro login (RN45)
+  criado_em  DateTime      @default(now()) @db.Timestamptz(6)
+
+  @@map("usuario")
+}

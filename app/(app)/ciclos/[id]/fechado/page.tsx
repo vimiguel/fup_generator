@@ -1,3 +1,4 @@
+import { verificarUsuario } from "@/lib/acesso";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BotaoLink, Cartao, Selo } from "@/components/ui";
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: "Ciclo fechado · FUP generator" };
 export const dynamic = "force-dynamic";
 
 export default async function CicloFechado({ params }: { params: Promise<{ id: string }> }) {
+  await verificarUsuario();
   const { id } = await params;
   const ciclo = await buscarCiclo(id);
   if (!ciclo) redirect("/ciclos?erro=ciclo-nao-encontrado");

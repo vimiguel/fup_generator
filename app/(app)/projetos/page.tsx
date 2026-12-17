@@ -1,3 +1,4 @@
+import { verificarUsuario } from "@/lib/acesso";
 import type { Metadata } from "next";
 import { BotaoLink, CabecalhoPagina, Cartao, MensagemErro, MensagemSucesso, Tabela } from "@/components/ui";
 import { listarProjetos } from "@/lib/db";
@@ -12,6 +13,7 @@ export default async function Projetos({
 }: {
   searchParams: Promise<{ criado?: string; atualizado?: string; excluido?: string; erro?: string }>;
 }) {
+  await verificarUsuario();
   const { criado, atualizado, excluido, erro } = await searchParams;
   const projetos = await listarProjetos();
   const novoProjeto = <BotaoLink href="/projetos/novo">+ Novo projeto</BotaoLink>;

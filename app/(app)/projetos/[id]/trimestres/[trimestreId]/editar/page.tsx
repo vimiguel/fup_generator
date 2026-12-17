@@ -1,3 +1,4 @@
+import { verificarUsuario } from "@/lib/acesso";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CabecalhoPagina, Cartao } from "@/components/ui";
@@ -15,6 +16,7 @@ export default async function EditarTrimestre({
 }: {
   params: Promise<{ id: string; trimestreId: string }>;
 }) {
+  await verificarUsuario();
   const { id, trimestreId } = await params;
   const trimestre = await buscarTrimestre(id, trimestreId);
   if (!trimestre) redirect(`/projetos/${id}/editar?erro=trimestre-nao-encontrado`);

@@ -604,3 +604,18 @@ export async function gravarSelosCanva(selos: Record<string, string>): Promise<v
   await db.conexaoCanva.updateMany({ data: { selos } });
 }
 
+
+/** Usuário (D16, SPEC-041). O e-mail já chega normalizado (RN42). */
+export async function buscarUsuarioPorEmail(email: string) {
+  return db.usuario.findUnique({ where: { email }, select: { id: true, email: true, senha_hash: true, perfil: true, status: true } });
+}
+
+export async function buscarUsuarioPorId(id: string) {
+  if (!UUID.test(id)) return null;
+  return db.usuario.findUnique({ where: { id }, select: { id: true, email: true, senha_hash: true, perfil: true, status: true } });
+}
+
+/** RN45: pendente vira ativo no primeiro login; quem já é ativo não muda. */
+export async function ativarUsuario(id: string): Promise<void> {
+  await db.usuario.updateMany({ where: { id, status: "pendente" }, data: { status: "ativo" } });
+}
