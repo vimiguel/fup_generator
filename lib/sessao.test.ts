@@ -1,47 +1,66 @@
-import { describe, expect, it } from "vitest";
-import { criarToken, destinoSeguro, senhaConfere, tokenValido, VALIDADE_SEGUNDOS } from "./sessao";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { gerarHash } from "./senha";
+import { acessoConfigurado, criarToken, destinoSeguro, lerToken, VALIDADE_SEGUNDOS } from "./sessao";
 
-const SENHA = "senha-de-teste";
+const ID = "4f0c2a7e-1b2c-4d3e-8f90-123456789abc";
+const HASH = gerarHash("senha-de-teste");
 
-describe("sessão (SPEC-004)", () => {
-  it("aceita o crachá criado com a mesma senha", async () => {
-    expect(await tokenValido(await criarToken(SENHA), SENHA)).toBe(true);
+// Critérios [auto] da SPEC-041 (sessão por usuário, D16).
+describe("sessão (SPEC-041)", () => {
+  beforeEach(() => vi.stubEnv("SESSAO_SEGREDO", "segredo-de-teste"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("lê o usuário do cookie que ela mesma criou", () => {
+    expect(lerToken(criarToken(ID, HASH))?.usuario_id).toBe(ID);
   });
 
-  it("recusa crachá adulterado", async () => {
-    const token = await criarToken(SENHA);
-    const [expira, assinatura] = token.split(".");
-    const outroDigito = assinatura[0] === "a" ? "b" : "a";
-    expect(await tokenValido(`${expira}.${outroDigito}${assinatura.slice(1)}`, SENHA)).toBe(false);
-    expect(await tokenValido(`${Number(expira) + 999}.${assinatura}`, SENHA)).toBe(false);
-    expect(await tokenValido("lixo", SENHA)).toBe(false);
+  it("cookie não leva a senha nem o hash", () => {
+    const token = criarToken(ID, HASH);
+    expect(token).not.toContain("senha-de-teste");
+    expect(token).not.toContain(HASH.split("$")[2]);
   });
 
-  it("trocar a senha derruba as sessões", async () => {
-    expect(await tokenValido(await criarToken(SENHA), "outra-senha")).toBe(false);
+  it("recusa cookie adulterado", () => {
+    const token = criarToken(ID, HASH);
+    const outro = token.slice(0, -1) + (token.endsWith("a") ? "b" : "a");
+    expect(lerToken(outro)).toBeNull();
+    expect(lerToken(token.replace(ID, "outro-usuario"))).toBeNull();
+    expect(lerToken("lixo")).toBeNull();
   });
 
-  it("vence depois de 7 dias", async () => {
+  it("SESSAO_SEGREDO trocado derruba as sessões", () => {
+    const token = criarToken(ID, HASH);
+    vi.stubEnv("SESSAO_SEGREDO", "outro-segredo");
+    expect(lerToken(token)).toBeNull();
+  });
+
+  it("vale 7 dias", () => {
     const agora = Date.now();
-    const token = await criarToken(SENHA, agora);
-    expect(await tokenValido(token, SENHA, agora + (VALIDADE_SEGUNDOS - 60) * 1000)).toBe(true);
-    expect(await tokenValido(token, SENHA, agora + (VALIDADE_SEGUNDOS + 1) * 1000)).toBe(false);
+    const token = criarToken(ID, HASH, agora);
+    expect(VALIDADE_SEGUNDOS).toBe(7 * 24 * 60 * 60);
+    expect(lerToken(token, agora + (VALIDADE_SEGUNDOS - 60) * 1000)).not.toBeNull();
+    expect(lerToken(token, agora + (VALIDADE_SEGUNDOS + 1) * 1000)).toBeNull();
   });
 
-  it("sem APP_PASSWORD nada é válido (falha fechada)", async () => {
-    expect(await tokenValido(await criarToken(SENHA), undefined)).toBe(false);
-    expect(await senhaConfere("", undefined)).toBe(false);
+  it("senha trocada muda a marca do cookie", () => {
+    const antes = lerToken(criarToken(ID, HASH))!.marca;
+    const depois = lerToken(criarToken(ID, gerarHash("nova")))!.marca;
+    expect(antes).not.toBe(depois);
   });
 
-  it("confere a senha digitada", async () => {
-    expect(await senhaConfere(SENHA, SENHA)).toBe(true);
-    expect(await senhaConfere("errada", SENHA)).toBe(false);
+  it("sem SESSAO_SEGREDO nada é válido (falha fechada)", () => {
+    const token = criarToken(ID, HASH);
+    vi.stubEnv("SESSAO_SEGREDO", "");
+    expect(acessoConfigurado()).toBe(false);
+    expect(lerToken(token)).toBeNull();
+    expect(() => criarToken(ID, HASH)).toThrow();
   });
 
-  it("só volta para páginas do próprio app", () => {
-    expect(destinoSeguro("/projetos?x=1")).toBe("/projetos?x=1");
-    expect(destinoSeguro("https://outro.site")).toBe("/");
-    expect(destinoSeguro("//outro.site")).toBe("/");
+  it("destino só para caminhos internos", () => {
+    expect(destinoSeguro("/ciclos/1")).toBe("/ciclos/1");
+    expect(destinoSeguro("//site.com")).toBe("/");
+    expect(destinoSeguro("/\\site.com")).toBe("/");
+    expect(destinoSeguro("https://site.com")).toBe("/");
     expect(destinoSeguro(undefined)).toBe("/");
   });
 });

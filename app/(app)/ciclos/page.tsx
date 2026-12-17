@@ -1,3 +1,4 @@
+import { verificarUsuario } from "@/lib/acesso";
 import type { Metadata } from "next";
 import { BotaoLink, CabecalhoPagina, Cartao, MensagemErro, Selo } from "@/components/ui";
 import { dataBr } from "@/lib/ciclo/datas";
@@ -16,6 +17,7 @@ function AbrirNoCanva() {
 }
 
 export default async function Ciclos({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+  await verificarUsuario();
   const { erro } = await searchParams;
   const ciclos = await listarCiclos();
   const novo = <BotaoLink href="/ciclos/novo">+ Novo ciclo</BotaoLink>;

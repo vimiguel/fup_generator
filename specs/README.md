@@ -57,3 +57,5 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-038 | Agente comparador | FTE-013 | 05 | implementada |
 | SPEC-039 | Bloco "O que mudou" na revisão da análise | FTE-014 | 05 | implementada |
 | SPEC-040 | Indicador de atenção na tela do ciclo | FTE-014 | 05 | implementada |
+| SPEC-041 | Login por e-mail | FTE-015 | 06 | implementada |
+| SPEC-042 | Página de acessos | FTE-015 | 06 | rascunho |

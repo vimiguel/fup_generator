@@ -1,5 +1,6 @@
 "use server";
 
+import { verificarUsuario } from "@/lib/acesso";
 import { redirect } from "next/navigation";
 import { adicionarTrimestre } from "@/lib/trimestres/salvar";
 import { lerTrimestre, type EstadoTrimestre } from "@/lib/trimestres/validar";
@@ -10,6 +11,7 @@ export async function salvarNovoTrimestre(
   estado: EstadoTrimestre,
   formulario: FormData,
 ): Promise<EstadoTrimestre> {
+  await verificarUsuario();
   const valores = lerTrimestre(formulario);
   const resultado = await adicionarTrimestre(projetoId, valores);
   if (resultado.ok) redirect(`/projetos/${projetoId}/editar?trimestre=criado`);

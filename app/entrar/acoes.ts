@@ -2,19 +2,19 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { COOKIE_SESSAO, criarToken, destinoSeguro, senhaConfere, VALIDADE_SEGUNDOS } from "@/lib/sessao";
+import { autenticar } from "@/lib/acesso";
+import { acessoConfigurado, COOKIE_SESSAO, criarToken, destinoSeguro, VALIDADE_SEGUNDOS } from "@/lib/sessao";
 
-// Senha única (D8, SPEC-004). Vai por POST: nunca aparece na URL nem em log.
+// Login por e-mail (D16, SPEC-041). Vai por POST: a senha nunca aparece na URL nem em log.
 export async function entrar(formulario: FormData) {
-  const senha = process.env.APP_PASSWORD;
-  const digitada = String(formulario.get("senha") ?? "");
   const destino = destinoSeguro(String(formulario.get("de") ?? "/"));
+  if (!acessoConfigurado()) redirect(`/entrar?de=${encodeURIComponent(destino)}`);
 
-  if (!(await senhaConfere(digitada, senha))) {
-    redirect(`/entrar?erro=1&de=${encodeURIComponent(destino)}`);
-  }
+  const usuario = await autenticar(String(formulario.get("email") ?? ""), String(formulario.get("senha") ?? ""));
+  // Mesma mensagem para e-mail inexistente e senha errada; nenhum cookie é criado.
+  if (!usuario) redirect(`/entrar?erro=1&de=${encodeURIComponent(destino)}`);
 
-  (await cookies()).set(COOKIE_SESSAO, await criarToken(senha!), {
+  (await cookies()).set(COOKIE_SESSAO, criarToken(usuario.id, usuario.senha_hash), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

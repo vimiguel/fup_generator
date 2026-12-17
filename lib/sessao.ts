@@ -1,67 +1,49 @@
-// Sessão por senha única (D8, SPEC-004). Sem SESSION_SECRET no MVP: a chave deriva de APP_PASSWORD.
-// Trocar APP_PASSWORD derruba todas as sessões. Usa Web Crypto (funciona no proxy e no servidor).
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { marcaDaSenha } from "./senha";
+
+// Sessão por usuário (D16, SPEC-041; substitui a senha única da SPEC-004).
+// Cookie: "<usuario_id>.<marca da senha>.<expira em (s)>.<assinatura HMAC>". Nunca leva a senha.
+// Assinado com SESSAO_SEGREDO: trocar o segredo derruba todas as sessões. Sem banco: roda no proxy.
 
 export const COOKIE_SESSAO = "sessao";
 export const VALIDADE_SEGUNDOS = 7 * 24 * 60 * 60;
 
-const codificador = new TextEncoder();
+const segredo = () => process.env.SESSAO_SEGREDO?.trim() || null;
 
-async function chaveHmac(material: string | Uint8Array): Promise<CryptoKey> {
-  const bytes = typeof material === "string" ? codificador.encode(material) : material;
-  return crypto.subtle.importKey("raw", bytes as BufferSource, { name: "HMAC", hash: "SHA-256" }, false, [
-    "sign",
-    "verify",
-  ]);
+/** Falha fechada: sem SESSAO_SEGREDO, ninguém entra. */
+export function acessoConfigurado(): boolean {
+  return segredo() !== null;
 }
 
-function paraHex(buffer: ArrayBuffer): string {
-  return Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, "0")).join("");
+const assinar = (conteudo: string, chave: string) => createHmac("sha256", chave).update(conteudo).digest("base64url");
+
+/** Compara em tempo constante, mesmo com tamanhos diferentes. */
+export function iguais(a: string, b: string): boolean {
+  const ha = createHash("sha256").update(a).digest();
+  const hb = createHash("sha256").update(b).digest();
+  return timingSafeEqual(ha, hb);
 }
 
-function deHex(hex: string): Uint8Array {
-  const bytes = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-  return bytes;
-}
-
-function chaveDaSessao(senha: string): Promise<CryptoKey> {
-  return chaveHmac(`fup-generator:sessao:${senha}`);
-}
-
-/** Crachá de sessão: "<expira em (s)>.<assinatura HMAC>". */
-export async function criarToken(senha: string, agoraMs: number = Date.now()): Promise<string> {
+export function criarToken(usuarioId: string, senhaHash: string, agoraMs: number = Date.now()): string {
+  const chave = segredo();
+  if (!chave) throw new Error("SESSAO_SEGREDO não definida.");
   const expira = String(Math.floor(agoraMs / 1000) + VALIDADE_SEGUNDOS);
-  const assinatura = await crypto.subtle.sign("HMAC", await chaveDaSessao(senha), codificador.encode(expira));
-  return `${expira}.${paraHex(assinatura)}`;
+  const conteudo = `${usuarioId}.${marcaDaSenha(senhaHash)}.${expira}`;
+  return `${conteudo}.${assinar(conteudo, chave)}`;
 }
 
-/** Falha fechada: sem senha configurada, nenhum crachá é válido. */
-export async function tokenValido(
+/** Confere assinatura e validade. Não confere o banco: isso é o verificarUsuario() (lib/acesso.ts). */
+export function lerToken(
   token: string | undefined,
-  senha: string | undefined,
   agoraMs: number = Date.now(),
-): Promise<boolean> {
-  if (!senha || !token) return false;
-  const [expira, assinatura, ...resto] = token.split(".");
-  if (resto.length > 0 || !/^\d{1,12}$/.test(expira ?? "") || !/^[0-9a-f]{64}$/.test(assinatura ?? "")) {
-    return false;
-  }
-  if (Number(expira) * 1000 <= agoraMs) return false;
-  // verify compara a assinatura em tempo constante.
-  return crypto.subtle.verify(
-    "HMAC",
-    await chaveDaSessao(senha),
-    deHex(assinatura) as BufferSource,
-    codificador.encode(expira),
-  );
-}
-
-/** Compara a senha digitada em tempo constante (SPEC-004, seção 7). */
-export async function senhaConfere(digitada: string, senha: string | undefined): Promise<boolean> {
-  if (!senha) return false;
-  const chave = await chaveHmac(crypto.getRandomValues(new Uint8Array(32)));
-  const esperada = await crypto.subtle.sign("HMAC", chave, codificador.encode(senha));
-  return crypto.subtle.verify("HMAC", chave, esperada, codificador.encode(digitada));
+): { usuario_id: string; marca: string } | null {
+  const chave = segredo();
+  if (!chave || !token) return null;
+  const [usuario_id, marca, expira, assinatura, ...resto] = token.split(".");
+  if (resto.length || !usuario_id || !marca || !assinatura || !/^\d{1,12}$/.test(expira ?? "")) return null;
+  if (!iguais(assinatura, assinar(`${usuario_id}.${marca}.${expira}`, chave))) return null;
+  if (Number(expira) * 1000 <= agoraMs) return null;
+  return { usuario_id, marca };
 }
 
 /** Depois de entrar, só volta para páginas do próprio app. */
