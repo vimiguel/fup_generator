@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** rascunho
+**Status:** aprovada
 **Feature:** FTE-015
 **Sprint:** 06
 **Depende de:** SPEC-041
@@ -16,7 +16,7 @@
 **Inclui:**
 - Página `/acessos` e item "Acessos" no menu lateral, visíveis só para o dono. Quem não é dono: item escondido e página e ações recusadas no servidor.
 - Campo E-mail + botão "Gerar senha". E-mail novo → cria usuário coordenador, pendente, e mostra o quadro da senha.
-- Quadro da senha: e-mail, senha, endereço de entrada e caixa "Texto para enviar" com botão "Copiar acesso". Aviso: "Copie agora: ela não será mostrada de novo." Ao fechar, some para sempre.
+- Quadro da senha: e-mail, senha, endereço de entrada e caixa "Texto para enviar" com botão "Copiar acesso". O texto traz só o título "Seu acesso ao FUP generator", endereço, e-mail e senha, sem aviso extra. Aviso: "Copie agora: ela não será mostrada de novo." Ao fechar, some para sempre.
 - O endereço do texto vem do endereço por onde o dono está usando a aplicação (funciona em local, preview e produção sem configurar domínio).
 - E-mail já cadastrado → aviso "Este e-mail já está cadastrado" e oferta de "Gerar nova senha".
 - Lista de usuários: e-mail (com "(dono)"), selo Pendente/Ativo, data de criação e ação "Gerar nova senha" por linha.
@@ -60,13 +60,17 @@
 - Lista vira cartões no celular. Padrão visual da FTE-002.
 
 ## 8. Casos de borda
-- Dono gera nova senha para si mesmo: a própria sessão cai e ele entra com a senha nova (permitido; `DONO_SENHA` continua servindo só para criar o dono).
+- Dono gera nova senha para si mesmo pela página (permitido): a própria sessão cai e ele entra com a senha nova; `DONO_SENHA` continua servindo só para criar o dono.
 - E-mail com mais de 254 caracteres: "E-mail inválido".
 - Lista vazia além do dono: mostra só o dono.
 
 ## 9. Perguntas em aberto
+N/A
+
+_Registro:_
 - O texto do acesso leva algum aviso, como "você verá todos os projetos e ciclos"? Recomendação: não; só título "Seu acesso ao FUP generator", endereço, e-mail e senha.
 Resposta: não
-
+Resolvido: seção 2.
 - O dono pode gerar nova senha para si mesmo pela página? Recomendação: sim (seção 8); é o jeito de trocar a própria senha.
 Resposta: sim
+Resolvido: seção 8.
