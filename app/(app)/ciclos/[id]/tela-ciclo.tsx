@@ -13,7 +13,7 @@ import type { Previa } from "@/lib/analise/previa";
 import { avisoAntesDeAprovar, type BlocoRevisao } from "@/lib/analise/revisao";
 import { PreviaAnalise } from "./previa-analise";
 import { OQueMudou } from "./o-que-mudou";
-import type { BlocoComparacao } from "@/lib/analise/comparacao";
+import { etiquetaDoCiclo, type BlocoComparacao } from "@/lib/analise/comparacao";
 
 // Tela do ciclo (SPEC-012, SPEC-016): só os Projetos do ciclo, com o status da análise de cada um.
 // SPEC-023: "Gerar análise" por projeto e "Gerar todas as análises" no ciclo, com as etapas de cada projeto.
@@ -52,6 +52,12 @@ const MENSAGEM_CANVA: Record<NonNullable<CanvaNaTela["resultado"]>, string> = {
   erro: "Não foi possível conectar o Canva. Tente de novo.",
   "erro-configuracao": "Não foi possível conectar o Canva: falta configuração no servidor (chave de criptografia ou credenciais do Canva).",
 };
+
+/** SPEC-040: etiqueta curta do que mudou desde a última FUP, na lista de projetos. */
+function EtiquetaMudou({ bloco }: { bloco: BlocoComparacao | null }) {
+  const e = etiquetaDoCiclo(bloco);
+  return e ? <span className={`etiqueta-mudou etiqueta-mudou-${e.tipo}`}>{e.texto}</span> : null;
+}
 
 export function TelaCiclo({
   cicloId,
@@ -233,6 +239,7 @@ export function TelaCiclo({
                   {p.trimestre ?? <span className="aviso-trimestre">Sem trimestre para a data do ciclo</span>}
                 </span>
                 <Selo status={SELO[p.status]} />
+                <EtiquetaMudou bloco={p.comparacao} />
                 {andamento[p.id]?.rodando && <span className="texto-apoio texto-pequeno etapa-geracao">{andamento[p.id].etapa}…</span>}
                 {andamento[p.id]?.erro && <span className="aviso-trimestre texto-pequeno">Falhou: veja o painel</span>}
               </button>

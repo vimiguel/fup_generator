@@ -80,3 +80,20 @@ export function montarComparacao(comparacao: unknown): BlocoComparacao | null {
     novidades: (t?.novidades ?? []).map((n) => item(n)),
   };
 }
+
+export type EtiquetaCiclo = { texto: string; tipo: "sem-atualizacao" | "atencao" | "avanco" };
+
+const contar = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
+/**
+ * SPEC-040: etiqueta curta na lista de projetos do ciclo. "Sem atualização" vence; depois a contagem
+ * de pontos de atenção; sem atenção, os avanços. Primeira FUP, análise antiga ou sem texto: sem etiqueta.
+ */
+export function etiquetaDoCiclo(bloco: BlocoComparacao | null): EtiquetaCiclo | null {
+  if (!bloco || bloco.primeiraFup || bloco.semTexto) return null;
+  const atencao = [...bloco.atencao, ...bloco.atencaoMais];
+  if (atencao.some((a) => a.rotulo === ROTULO_ATENCAO.sem_atualizacao)) return { texto: "Sem atualização", tipo: "sem-atualizacao" };
+  if (atencao.length > 0) return { texto: contar(atencao.length, "ponto de atenção", "pontos de atenção"), tipo: "atencao" };
+  if (bloco.avancos.length > 0) return { texto: contar(bloco.avancos.length, "avanço", "avanços"), tipo: "avanco" };
+  return null;
+}

@@ -1,6 +1,6 @@
 // Critérios [auto] da SPEC-039: bloco "O que mudou desde a última FUP", sem banco e sem internet.
 import { describe, expect, it } from "vitest";
-import { montarComparacao } from "./comparacao";
+import { etiquetaDoCiclo, montarComparacao } from "./comparacao";
 
 const ponto = (tipo: string, entrega: string) => ({
   tipo,
@@ -86,5 +86,36 @@ describe("SPEC-039: o que mudou desde a última FUP", () => {
     if (!estranho || estranho.primeiraFup)
       throw new Error("deveria ter comparação");
     expect(estranho.atencao[0].rotulo).toBeNull();
+  });
+});
+
+describe("SPEC-040: etiqueta na lista do ciclo", () => {
+  const etiqueta = (c: unknown) => etiquetaDoCiclo(montarComparacao(c));
+  const semAvanco = (pontos: ReturnType<typeof ponto>[], avancos: { entrega: string; texto: string }[] = []) => {
+    const c = comparacao(pontos);
+    return { ...c, texto: { ...c.texto, avancos } };
+  };
+
+  it("conta os pontos de atenção, com singular", () => {
+    const quatro = Array.from({ length: 4 }, (_, i) => ponto("atrasou", `E${i}`));
+    expect(etiqueta(semAvanco(quatro))).toEqual({ texto: "4 pontos de atenção", tipo: "atencao" });
+    expect(etiqueta(semAvanco([ponto("parou", "A")]))?.texto).toBe("1 ponto de atenção");
+  });
+
+  it("'sem atualização' vira a etiqueta", () => {
+    expect(etiqueta(comparacao())).toEqual({ texto: "Sem atualização", tipo: "sem-atualizacao" });
+  });
+
+  it("sem atenção, mostra os avanços; sem nada, sem etiqueta", () => {
+    const av = (n: number) => Array.from({ length: n }, (_, i) => ({ entrega: `C${i}`, texto: "andou" }));
+    expect(etiqueta(semAvanco([], av(2)))).toEqual({ texto: "2 avanços", tipo: "avanco" });
+    expect(etiqueta(semAvanco([], av(1)))?.texto).toBe("1 avanço");
+    expect(etiqueta(semAvanco([], []))).toBeNull();
+  });
+
+  it("primeira FUP, análise sem comparação ou comparação sem texto: sem etiqueta", () => {
+    expect(etiqueta({ versao: 1, primeira_fup: true, fup_anterior: null, diferencas: null, texto: null })).toBeNull();
+    expect(etiqueta(null)).toBeNull();
+    expect(etiqueta({ ...comparacao(), texto: null })).toBeNull();
   });
 });
