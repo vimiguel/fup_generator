@@ -6,6 +6,7 @@ import { buscarCiclo } from "@/lib/db";
 import type { PacoteGuardado } from "@/lib/ciclo/ler-notion";
 import { montarPrevia } from "@/lib/analise/previa";
 import { montarRevisao } from "@/lib/analise/revisao";
+import { montarComparacao } from "@/lib/analise/comparacao";
 import { canvaConectado } from "@/lib/canva/conectar";
 import { motivoParaNaoGerar } from "@/lib/ciclo/report";
 import { TelaCiclo, type CanvaNaTela, type ProjetoNaTela } from "./tela-ciclo";
@@ -33,13 +34,14 @@ function aprovadaEm(analises: { status: string; aprovada_em?: Date | null }[]) {
   return d ? d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }) : null;
 }
 
-function previaDaAnalise(analises: { status: string; conteudo: unknown; pacote: unknown; revisao?: unknown }[]) {
+function previaDaAnalise(analises: { status: string; conteudo: unknown; pacote: unknown; revisao?: unknown; comparacao?: unknown }[]) {
   const a = analises.find((x) => x.status === "aprovada") ?? analises.find((x) => x.status === "rascunho" && x.conteudo);
-  if (!a?.conteudo) return { previa: null, meses: [], revisao: null };
+  if (!a?.conteudo) return { previa: null, meses: [], revisao: null, comparacao: null };
   const vazios = (a.pacote as PacoteGuardado | null)?.vazios ?? [];
   const meses = ((a.conteudo as { cabecalho?: { meses?: string[] } }).cabecalho?.meses ?? []).slice(0, 3);
   // SPEC-025: revisão do agente da mesma análise.
-  return { previa: montarPrevia(a.conteudo, vazios), meses, revisao: montarRevisao(a.revisao) };
+  // SPEC-039: o que mudou desde a última FUP, da mesma análise (RN39: só no app).
+  return { previa: montarPrevia(a.conteudo, vazios), meses, revisao: montarRevisao(a.revisao), comparacao: montarComparacao(a.comparacao) };
 }
 
 // SPEC-028: resultados possíveis do retorno do login do Canva (?canva=).

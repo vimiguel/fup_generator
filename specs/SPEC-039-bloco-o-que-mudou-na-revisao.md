@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-014
 **Sprint:** 05
 **Depende de:** SPEC-037, SPEC-038
@@ -41,12 +41,12 @@ Como quem conduz a FUP, quero ver o que mudou também no ciclo já fechado, para
 - Lê `Analise.comparacao` (SPEC-037 e SPEC-038). Nenhum campo novo.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dada uma comparação com texto, quando o bloco é montado, então os pontos de atenção vêm antes de avanços e novidades, com "sem atualização" em primeiro, e a data da FUP anterior aparece.
-- [ ] [auto] Dada a primeira FUP, quando o bloco é montado, então ele traz só o aviso de primeira FUP.
-- [ ] [auto] Dada uma análise sem `comparacao`, quando a tela é montada, então não há bloco.
-- [ ] [auto] Dada uma comparação com 8 pontos de atenção, quando o bloco é montado, então 4 ficam visíveis e o botão mostra "Ver todos (+4)"; com 4 ou menos, não há botão.
+- [x] [auto] Dada uma comparação com texto, quando o bloco é montado, então os pontos de atenção vêm antes de avanços e novidades, com "sem atualização" em primeiro, e a data da FUP anterior aparece.
+- [x] [auto] Dada a primeira FUP, quando o bloco é montado, então ele traz só o aviso de primeira FUP.
+- [x] [auto] Dada uma análise sem `comparacao`, quando a tela é montada, então não há bloco.
+- [x] [auto] Dada uma comparação com 8 pontos de atenção, quando o bloco é montado, então 4 ficam visíveis e o botão mostra "Ver todos (+4)"; com 4 ou menos, não há botão.
 - [ ] Dado um ciclo fechado com análises comparadas, quando a tela do ciclo fechado é aberta, então cada projeto mostra o bloco, sem botões de gerar ou aprovar.
-- [ ] No ciclo de teste de 17/12, cada um dos 4 projetos mostra o bloco como no mock (Cobrança com 4 pontos de atenção, Antifraude com "sem atualização" em primeiro).
+- [x] No ciclo de teste de 17/12, cada um dos 4 projetos mostra o bloco como no mock (Cobrança com 4 pontos de atenção, Antifraude com "sem atualização" em primeiro).
 
 ## 7. Requisitos não funcionais
 - Sem chamada de LLM e sem leitura do Notion ao abrir a tela. Legível no celular (blocos empilham).
