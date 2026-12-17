@@ -12,6 +12,8 @@ import { gerarReportDoCiclo, type ProgressoReport } from "@/lib/ciclo/sequencia-
 import type { Previa } from "@/lib/analise/previa";
 import { avisoAntesDeAprovar, type BlocoRevisao } from "@/lib/analise/revisao";
 import { PreviaAnalise } from "./previa-analise";
+import { OQueMudou } from "./o-que-mudou";
+import type { BlocoComparacao } from "@/lib/analise/comparacao";
 
 // Tela do ciclo (SPEC-012, SPEC-016): só os Projetos do ciclo, com o status da análise de cada um.
 // SPEC-023: "Gerar análise" por projeto e "Gerar todas as análises" no ciclo, com as etapas de cada projeto.
@@ -30,6 +32,8 @@ export type ProjetoNaTela = {
   /** SPEC-026: data e hora da aprovação, já formatada. */
   aprovadaEm: string | null;
   meses: string[];
+  /** SPEC-039: o que mudou desde a última FUP (null em análise antiga ou sem análise). */
+  comparacao: BlocoComparacao | null;
 };
 
 const SELO: Record<StatusProjetoNoCiclo, Status> = {
@@ -265,11 +269,13 @@ export function TelaCiclo({
                         </Botao>
                       </div>
                     )}
+                    {aberta.comparacao && <OQueMudou bloco={aberta.comparacao} />}
                     {aberta.previa && <PreviaAnalise previa={aberta.previa} meses={aberta.meses} revisao={aberta.revisao} />}
                   </>
                 ) : (
                   <>
                     {aberta.status === "revisar" && <h3>Análise gerada, pronta para revisar</h3>}
+                    {aberta.status === "revisar" && aberta.comparacao && <OQueMudou bloco={aberta.comparacao} />}
                     {aberta.leitura && aberta.status !== "revisar" ? (
                       <>
                         <h3>Notion lido em {aberta.leitura.lidoEm}</h3>

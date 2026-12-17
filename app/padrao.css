@@ -246,6 +246,25 @@ span.botao[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 /* Destaque "O que mudou" */
 .destaque { background: var(--cor-acao-suave); border-radius: 12px; padding: var(--espaco-4) 20px; }
 .destaque-titulo { font-weight: 700; color: var(--cor-acao-forte); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+.destaque { display: flex; flex-direction: column; gap: 8px; }
+.destaque p, .destaque h4 { margin: 0; }
+/* SPEC-039: bloco "O que mudou desde a última FUP" */
+.mudou-cabecalho { font-size: 12px; color: var(--cor-texto-apoio); }
+.mudou-resumo { line-height: 1.5; }
+.mudou-titulo { font-size: 13px; }
+.mudou-titulo-atencao { color: var(--cor-selo-revisar-texto); }
+.mudou-titulo-avanco { color: var(--cor-aprovado); }
+.mudou-itens, .painel-corpo .mudou-itens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mudou-item { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.5; border-radius: 8px; padding: 8px 10px; background: var(--cor-superficie); }
+.mudou-atencao { background: var(--cor-selo-revisar); color: var(--cor-selo-revisar-texto); }
+.mudou-avanco { background: var(--cor-selo-aprovado); color: var(--cor-selo-aprovado-texto); }
+.mudou-rotulo { font-size: 11px; font-weight: 700; }
+.mudou-vazio { font-size: 13px; color: var(--cor-texto-apoio); }
+.mudou-ver-todos { align-self: flex-start; font-size: 13px; }
+.mudou-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.mudou-colunas > div { display: flex; flex-direction: column; gap: 6px; }
+.ciclo-fechado-projetos { display: flex; flex-direction: column; gap: var(--espaco-4); }
+.ciclo-fechado-projetos h2 { margin: 0 0 8px; font-size: 16px; }
 
 /* Tela de entrada (sem menu) */
 .entrada { max-width: 380px; margin: 15vh auto; padding: 0 var(--espaco-4); }
