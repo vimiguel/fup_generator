@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** rascunho
+**Status:** implementada
 **Feature:** FTE-015
 **Sprint:** 06
 **Depende de:** SPEC-041
@@ -16,7 +16,7 @@
 **Inclui:**
 - Página `/acessos` e item "Acessos" no menu lateral, visíveis só para o dono. Quem não é dono: item escondido e página e ações recusadas no servidor.
 - Campo E-mail + botão "Gerar senha". E-mail novo → cria usuário coordenador, pendente, e mostra o quadro da senha.
-- Quadro da senha: e-mail, senha, endereço de entrada e caixa "Texto para enviar" com botão "Copiar acesso". Aviso: "Copie agora: ela não será mostrada de novo." Ao fechar, some para sempre.
+- Quadro da senha: e-mail, senha, endereço de entrada e caixa "Texto para enviar" com botão "Copiar acesso". O texto traz só o título "Seu acesso ao FUP generator", endereço, e-mail e senha, sem aviso extra. Aviso: "Copie agora: ela não será mostrada de novo." Ao fechar, some para sempre.
 - O endereço do texto vem do endereço por onde o dono está usando a aplicação (funciona em local, preview e produção sem configurar domínio).
 - E-mail já cadastrado → aviso "Este e-mail já está cadastrado" e oferta de "Gerar nova senha".
 - Lista de usuários: e-mail (com "(dono)"), selo Pendente/Ativo, data de criação e ação "Gerar nova senha" por linha.
@@ -43,15 +43,15 @@
 - Nenhuma outra entidade muda.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado um coordenador, quando abre `/acessos` ou chama as ações, então é recusado no servidor; o menu não mostra "Acessos".
-- [ ] [auto] Dado e-mail novo válido, quando o dono gera a senha, então nasce um usuário coordenador pendente e a senha aparece uma vez.
-- [ ] [auto] Dadas 200 senhas geradas, então todas têm 12 caracteres só de `[a-km-np-z2-9]` e são diferentes.
-- [ ] [auto] Dado e-mail inválido, quando o dono gera a senha, então vê "E-mail inválido" e nada é criado.
-- [ ] [auto] Dado e-mail já cadastrado (até com maiúsculas), quando o dono tenta criar, então vê "Este e-mail já está cadastrado" e nada muda.
-- [ ] [auto] Dado clique duplo em "Gerar senha", então existe um único usuário com o e-mail.
-- [ ] [auto] Dada nova senha confirmada, então a antiga é recusada, a nova é aceita, a sessão aberta cai e o status não muda.
-- [ ] Dado "Cancelar" na confirmação, então nada muda e o servidor não é chamado.
-- [ ] "Copiar acesso" copia endereço, e-mail e senha; o texto usa https://fup-generator.vercel.app quando o dono está em produção.
+- [x] [auto] Dado um coordenador, quando abre `/acessos` ou chama as ações, então é recusado no servidor; o menu não mostra "Acessos".
+- [x] [auto] Dado e-mail novo válido, quando o dono gera a senha, então nasce um usuário coordenador pendente e a senha aparece uma vez.
+- [x] [auto] Dadas 200 senhas geradas, então todas têm 12 caracteres só de `[a-km-np-z2-9]` e são diferentes.
+- [x] [auto] Dado e-mail inválido, quando o dono gera a senha, então vê "E-mail inválido" e nada é criado.
+- [x] [auto] Dado e-mail já cadastrado (até com maiúsculas), quando o dono tenta criar, então vê "Este e-mail já está cadastrado" e nada muda.
+- [x] [auto] Dado clique duplo em "Gerar senha", então existe um único usuário com o e-mail.
+- [x] [auto] Dada nova senha confirmada, então a antiga é recusada, a nova é aceita, a sessão aberta cai e o status não muda.
+- [x] Dado "Cancelar" na confirmação, então nada muda e o servidor não é chamado.
+- [ ] "Copiar acesso" copia endereço, e-mail e senha; o texto usa https://fup-generator.vercel.app quando o dono está em produção. _(conferido em local com http://localhost/entrar; conferir o endereço de produção após o deploy)_
 
 ## 7. Requisitos não funcionais
 - Senha só no quadro: nunca em log, URL nem banco em texto; recarregar a página não a mostra de novo.
@@ -60,13 +60,17 @@
 - Lista vira cartões no celular. Padrão visual da FTE-002.
 
 ## 8. Casos de borda
-- Dono gera nova senha para si mesmo: a própria sessão cai e ele entra com a senha nova (permitido; `DONO_SENHA` continua servindo só para criar o dono).
+- Dono gera nova senha para si mesmo pela página (permitido): a própria sessão cai e ele entra com a senha nova; `DONO_SENHA` continua servindo só para criar o dono.
 - E-mail com mais de 254 caracteres: "E-mail inválido".
 - Lista vazia além do dono: mostra só o dono.
 
 ## 9. Perguntas em aberto
+N/A
+
+_Registro:_
 - O texto do acesso leva algum aviso, como "você verá todos os projetos e ciclos"? Recomendação: não; só título "Seu acesso ao FUP generator", endereço, e-mail e senha.
 Resposta: não
-
+Resolvido: seção 2.
 - O dono pode gerar nova senha para si mesmo pela página? Recomendação: sim (seção 8); é o jeito de trocar a própria senha.
 Resposta: sim
+Resolvido: seção 8.

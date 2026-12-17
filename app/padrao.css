@@ -406,3 +406,29 @@ button.item-lista[aria-current="true"] { border-color: var(--cor-acao); }
 .grupo-ajustes li { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
 .criticidade-alta { color: var(--cor-destrutivo); }
 .criticidade-media { color: var(--cor-alteracao-texto); }
+
+/* SPEC-042: página de acessos */
+.acessos { display: flex; flex-direction: column; gap: var(--espaco-5); }
+.acessos-gerar { display: grid; gap: var(--espaco-4); max-width: 520px; }
+.acessos-existente { display: flex; flex-wrap: wrap; gap: var(--espaco-3); align-items: center; }
+.acessos-dono { color: var(--cor-texto-apoio); font-size: 13px; }
+.quadro-senha { display: grid; gap: var(--espaco-4); max-width: 520px; border-color: var(--cor-acao); }
+.quadro-senha-aviso { margin: 0; font-weight: 600; color: var(--cor-acao-forte); }
+.quadro-senha-dados { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--espaco-4); margin: 0; }
+.quadro-senha-dados dt { font-weight: 600; font-size: 13px; color: var(--cor-texto-apoio); }
+.quadro-senha-dados dd { margin: 0; }
+.quadro-senha-valor { font-family: ui-monospace, Menlo, monospace; font-size: 16px; letter-spacing: 0.05em; }
+.dialogo { border: 1px solid var(--cor-borda); border-radius: var(--canto-g); padding: var(--espaco-5); max-width: 440px; width: calc(100% - 32px); color: var(--cor-texto); background: var(--cor-superficie); }
+.dialogo::backdrop { background: rgb(0 0 0 / 0.35); }
+.dialogo h2 { margin: 0 0 var(--espaco-3); font-size: 18px; }
+.dialogo p { margin: 0 0 var(--espaco-3); }
+
+/* SPEC-042: lista de usuários vira cartões no celular */
+@media (max-width: 800px) {
+  .acessos .tabela { min-width: 0; }
+  .acessos .tabela thead { display: none; }
+  .acessos .tabela tr { display: grid; gap: 6px; padding: var(--espaco-4); border-bottom: 1px solid var(--cor-linha); }
+  .acessos .tabela td { padding: 0; border: 0; }
+  .acessos .tabela td[data-rotulo]::before { content: attr(data-rotulo); display: block; font-size: 12px; color: var(--cor-texto-apoio); }
+  .acessos .tabela .acoes { text-align: left; }
+}

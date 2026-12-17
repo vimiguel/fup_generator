@@ -28,3 +28,12 @@ describe("senha", () => {
     expect(normalizarEmail("  Fulano@Empresa.COM ")).toBe("fulano@empresa.com");
   });
 });
+
+describe("senha gerada (SPEC-042, RN43)", () => {
+  it("200 senhas: 12 caracteres só de [a-km-np-z2-9] e todas diferentes", async () => {
+    const { gerarSenha } = await import("./senha");
+    const senhas = Array.from({ length: 200 }, gerarSenha);
+    for (const s of senhas) expect(s).toMatch(/^[a-km-np-z2-9]{12}$/);
+    expect(new Set(senhas).size).toBe(200);
+  });
+});
