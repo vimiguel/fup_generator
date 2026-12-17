@@ -56,4 +56,4 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-037 | Achar a FUP anterior e calcular o que mudou | FTE-013 | 05 | implementada |
 | SPEC-038 | Agente comparador | FTE-013 | 05 | implementada |
 | SPEC-039 | Bloco "O que mudou" na revisão da análise | FTE-014 | 05 | implementada |
-| SPEC-040 | Indicador de atenção na tela do ciclo | FTE-014 | 05 | aprovada |
+| SPEC-040 | Indicador de atenção na tela do ciclo | FTE-014 | 05 | implementada |

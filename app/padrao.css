@@ -265,6 +265,11 @@ span.botao[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .mudou-colunas > div { display: flex; flex-direction: column; gap: 6px; }
 .ciclo-fechado-projetos { display: flex; flex-direction: column; gap: var(--espaco-4); }
 .ciclo-fechado-projetos h2 { margin: 0 0 8px; font-size: 16px; }
+/* SPEC-040: etiqueta na lista de projetos do ciclo */
+.etiqueta-mudou { align-self: flex-start; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 8px; }
+.etiqueta-mudou-atencao { background: var(--cor-selo-revisar); color: var(--cor-selo-revisar-texto); }
+.etiqueta-mudou-sem-atualizacao { background: var(--cor-destrutivo-borda); color: var(--cor-destrutivo); }
+.etiqueta-mudou-avanco { background: var(--cor-selo-aprovado); color: var(--cor-selo-aprovado-texto); }
 
 /* Tela de entrada (sem menu) */
 .entrada { max-width: 380px; margin: 15vh auto; padding: 0 var(--espaco-4); }

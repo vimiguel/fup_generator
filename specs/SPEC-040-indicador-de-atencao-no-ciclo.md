@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-014
 **Sprint:** 05
 **Depende de:** SPEC-039
@@ -34,11 +34,11 @@ Como analista, quero saber na tela do ciclo quais projetos têm pontos de atenç
 - Lê `Analise.comparacao` na busca do ciclo (já incluída na SPEC-039). Nenhum campo novo.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dada uma comparação com 4 pontos de atenção, quando a etiqueta é montada, então mostra "4 pontos de atenção" (e "1 ponto de atenção" no singular).
-- [ ] [auto] Dada uma comparação com "sem atualização", quando a etiqueta é montada, então mostra "Sem atualização".
-- [ ] [auto] Dada uma comparação sem pontos de atenção e com 2 avanços, quando a etiqueta é montada, então mostra "2 avanços" em verde ("1 avanço" no singular); sem avanço nem atenção, não há etiqueta.
-- [ ] [auto] Dada a primeira FUP ou análise sem comparação, quando a etiqueta é montada, então não há etiqueta.
-- [ ] No ciclo de teste de 17/12: Cobrança "4 pontos de atenção", App do Cliente "2 pontos de atenção", Antifraude "Sem atualização", Onboarding "2 avanços".
+- [x] [auto] Dada uma comparação com 4 pontos de atenção, quando a etiqueta é montada, então mostra "4 pontos de atenção" (e "1 ponto de atenção" no singular).
+- [x] [auto] Dada uma comparação com "sem atualização", quando a etiqueta é montada, então mostra "Sem atualização".
+- [x] [auto] Dada uma comparação sem pontos de atenção e com 2 avanços, quando a etiqueta é montada, então mostra "2 avanços" em verde ("1 avanço" no singular); sem avanço nem atenção, não há etiqueta.
+- [x] [auto] Dada a primeira FUP ou análise sem comparação, quando a etiqueta é montada, então não há etiqueta.
+- [x] No ciclo de teste de 17/12: Cobrança "4 pontos de atenção", App do Cliente "2 pontos de atenção", Antifraude "Sem atualização", Onboarding "2 avanços".
 
 ## 7. Requisitos não funcionais
 - Sem chamada de LLM ao abrir a tela. A etiqueta cabe na linha do projeto no celular.
