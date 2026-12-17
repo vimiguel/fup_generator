@@ -1,4 +1,4 @@
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
 
 // Senha do usuário (D16, SPEC-041). Só crypto nativo do Node. Sem imports do app: o script do dono também usa.
 
@@ -30,4 +30,13 @@ export function marcaDaSenha(senhaHash: string): string {
 /** RN42: e-mail em minúsculas e sem espaços nas pontas. */
 export function normalizarEmail(email: string): string {
   return email.trim().toLowerCase();
+}
+
+// RN43 (SPEC-042): 12 caracteres, minúsculas e números, sem os ambíguos 0, o, 1, l.
+export const ALFABETO_SENHA = "abcdefghijkmnpqrstuvwxyz23456789";
+
+export function gerarSenha(): string {
+  let senha = "";
+  for (let i = 0; i < 12; i++) senha += ALFABETO_SENHA[randomInt(ALFABETO_SENHA.length)];
+  return senha;
 }

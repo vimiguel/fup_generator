@@ -2,7 +2,7 @@
 
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
-**Status:** aprovada
+**Status:** implementada
 **Feature:** FTE-015
 **Sprint:** 06
 **Depende de:** SPEC-041
@@ -43,15 +43,15 @@
 - Nenhuma outra entidade muda.
 
 ## 6. Critérios de aceite
-- [ ] [auto] Dado um coordenador, quando abre `/acessos` ou chama as ações, então é recusado no servidor; o menu não mostra "Acessos".
-- [ ] [auto] Dado e-mail novo válido, quando o dono gera a senha, então nasce um usuário coordenador pendente e a senha aparece uma vez.
-- [ ] [auto] Dadas 200 senhas geradas, então todas têm 12 caracteres só de `[a-km-np-z2-9]` e são diferentes.
-- [ ] [auto] Dado e-mail inválido, quando o dono gera a senha, então vê "E-mail inválido" e nada é criado.
-- [ ] [auto] Dado e-mail já cadastrado (até com maiúsculas), quando o dono tenta criar, então vê "Este e-mail já está cadastrado" e nada muda.
-- [ ] [auto] Dado clique duplo em "Gerar senha", então existe um único usuário com o e-mail.
-- [ ] [auto] Dada nova senha confirmada, então a antiga é recusada, a nova é aceita, a sessão aberta cai e o status não muda.
-- [ ] Dado "Cancelar" na confirmação, então nada muda e o servidor não é chamado.
-- [ ] "Copiar acesso" copia endereço, e-mail e senha; o texto usa https://fup-generator.vercel.app quando o dono está em produção.
+- [x] [auto] Dado um coordenador, quando abre `/acessos` ou chama as ações, então é recusado no servidor; o menu não mostra "Acessos".
+- [x] [auto] Dado e-mail novo válido, quando o dono gera a senha, então nasce um usuário coordenador pendente e a senha aparece uma vez.
+- [x] [auto] Dadas 200 senhas geradas, então todas têm 12 caracteres só de `[a-km-np-z2-9]` e são diferentes.
+- [x] [auto] Dado e-mail inválido, quando o dono gera a senha, então vê "E-mail inválido" e nada é criado.
+- [x] [auto] Dado e-mail já cadastrado (até com maiúsculas), quando o dono tenta criar, então vê "Este e-mail já está cadastrado" e nada muda.
+- [x] [auto] Dado clique duplo em "Gerar senha", então existe um único usuário com o e-mail.
+- [x] [auto] Dada nova senha confirmada, então a antiga é recusada, a nova é aceita, a sessão aberta cai e o status não muda.
+- [x] Dado "Cancelar" na confirmação, então nada muda e o servidor não é chamado.
+- [ ] "Copiar acesso" copia endereço, e-mail e senha; o texto usa https://fup-generator.vercel.app quando o dono está em produção. _(conferido em local com http://localhost/entrar; conferir o endereço de produção após o deploy)_
 
 ## 7. Requisitos não funcionais
 - Senha só no quadro: nunca em log, URL nem banco em texto; recarregar a página não a mostra de novo.

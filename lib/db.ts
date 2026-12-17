@@ -619,3 +619,27 @@ export async function buscarUsuarioPorId(id: string) {
 export async function ativarUsuario(id: string): Promise<void> {
   await db.usuario.updateMany({ where: { id, status: "pendente" }, data: { status: "ativo" } });
 }
+
+/** Lista da página de acessos (SPEC-042): dono primeiro, depois por data de criação. Nunca devolve o hash. */
+export async function listarUsuarios() {
+  return db.usuario.findMany({
+    select: { id: true, email: true, perfil: true, status: true, criado_em: true },
+    orderBy: [{ perfil: "asc" }, { criado_em: "asc" }],
+  });
+}
+
+/** RN45: nasce coordenador e pendente. O e-mail é único no banco (aguenta clique duplo). */
+export async function criarUsuario(email: string, senhaHash: string) {
+  return db.usuario.create({ data: { email, senha_hash: senhaHash, perfil: "coordenador", status: "pendente" }, select: { id: true } });
+}
+
+/** RN44: troca só o hash; status, perfil e dados não mudam. Devolve se o e-mail existia. */
+export async function trocarSenhaDoUsuario(email: string, senhaHash: string): Promise<boolean> {
+  const { count } = await db.usuario.updateMany({ where: { email }, data: { senha_hash: senhaHash } });
+  return count > 0;
+}
+
+/** Erro de e-mail repetido (índice único). */
+export function eEmailRepetido(erro: unknown): boolean {
+  return erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === "P2002";
+}
