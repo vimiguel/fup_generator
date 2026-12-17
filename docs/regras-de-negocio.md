@@ -43,3 +43,7 @@
 - **RN39:** _(FTE-013, FTE-014)_ A comparação fica só no app (revisão da análise e tela do ciclo); nada dela vai para o report do Canva. Ela é refeita junto com a análise ao gerar de novo (RN29).
 - **RN40:** _(FTE-013)_ Para julgar prazo, atraso e replanejamento, os agentes usam a data de referência do Ciclo de FUP, não a data em que a análise é gerada. Complementa a RN22.
 - **RN41:** _(FTE-013, SPEC-037)_ Quando o Projeto tem FUP anterior (RN37), o período da análise começa na data de aprovação dela, mesmo que haja aprovação mais recente em ciclo aberto, e termina na data da geração. Sem FUP anterior, vale a RN03. Complementa a RN03.
+- **RN42:** _(FTE-015, D16)_ Cada e-mail tem no máximo um Usuário e uma senha válida. O e-mail é guardado em minúsculas e sem espaços nas pontas.
+- **RN43:** _(FTE-015, D16)_ A senha é sempre gerada pela aplicação (12 caracteres, sem caracteres ambíguos), mostrada uma única vez e nunca guardada em texto. Exceção: o dono, criado por script, usa a senha da variável `DONO_SENHA`.
+- **RN44:** _(FTE-015, D16)_ Só o perfil dono cria Usuários e gera nova senha. Gerar nova senha exige confirmação, invalida a anterior e encerra a sessão aberta do Usuário. Não há limite de Usuários, e todo Usuário vê e usa todos os Projetos e Ciclos de FUP.
+- **RN45:** _(FTE-015, D16)_ O Usuário nasce pendente e passa a ativo no primeiro login. Gerar nova senha não muda o status.

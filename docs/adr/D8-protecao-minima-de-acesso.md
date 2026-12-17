@@ -2,7 +2,9 @@
 
 > Sincronizado do Notion pelo `/sincronizar`. Não edite à mão.
 
-**Status:** Aprovada · **Data:** 09/12/2026
+> ⚠️ **Substituída pela [D16](D16-usuario-e-acesso-por-email.md)** (16/12/2026): login por e-mail e senha gerada. Mantida só como histórico.
+
+**Status:** Substituída · **Data:** 09/12/2026
 
 ## Contexto
 A aplicação fica em uma URL pública da Vercel, exibe dados da empresa e tem botões que gastam tokens. Gestão de acesso por usuário ficou para a v1.
