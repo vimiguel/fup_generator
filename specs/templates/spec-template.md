@@ -3,7 +3,7 @@
 > Meta: caber em até 1 página. Seção sem conteúdo? Escreva "N/A".
 
 **Status:** rascunho | aprovada | implementada | descartada
-**Feature:** FTE-___
+**Origem:** FTE-___ | FUP-BKL-___
 **Sprint:**
 **Depende de:** SPEC-___
 **Referências:** RN__, D__, Miro (frame)
@@ -45,3 +45,7 @@ Como [perfil], quero [ação], para [benefício].
 ## 9. Perguntas em aberto
 <!-- PMO: responda abaixo de cada pergunta com "Resposta: ...". O /aprovar confere se todas estão claras, aplica as decisões na spec e move tudo para "_Registro:_". -->
 -
+
+## 10. Ajustes durante a implementação
+<!-- Preenchido no /implementar quando o PMO escolhe "resolver agora" um achado fora do escopo. Uma linha por ajuste: o que foi · por quê · ok do PMO. Sem ajustes: N/A. -->
+N/A
