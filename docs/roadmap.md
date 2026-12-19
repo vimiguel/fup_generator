@@ -11,8 +11,8 @@
 | 02 - Primeiro layout e design do projeto | MVP | 09/12–10/12/2026 | Construir a identidade visual, os padrões de design e os mocks das jornadas principais: definir o padrão visual da aplicação (cores, tipografia, componentes e estrutura de telas) e deixar prontas, com dados de exemplo, as jornadas de cadastro de projeto e de ciclo de FUP, para que as próximas sprints só conectem dados reais, sem retrabalho de design. | FTE-002, FTE-003 | SPEC-010, SPEC-011, SPEC-012 | Completed |
 | 03 - Conectar ao Notion e transformar informação tática em analise estratégica | MVP | 10/12–11/12/2026 | O analista escolhe um projeto num ciclo de FUP; a aplicação lê o Notion daquele trimestre, agentes de IA transformam a informação tática em análise executiva, e o analista vê a análise organizada como ficará no Canva para aprovar ou gerar novamente. | FTE-004, FTE-005, FTE-006, FTE-007, FTE-008 | SPEC-013, SPEC-014, SPEC-015, SPEC-016, SPEC-017, SPEC-018, SPEC-019, SPEC-020, SPEC-021, SPEC-022, SPEC-023, SPEC-024, SPEC-025, SPEC-026 | Completed |
 | 04 - Gerar layout no Canva | MVP | 11/12/2026 | Com um clique, as Análises aprovadas de um ciclo viram o report FUP no Canva: um documento único, com uma página por projeto, no layout oficial, com a tabela colorida e a linha do tempo montada pela aplicação. O link fica no ciclo para envio antes da reunião. | FTE-009, FTE-010, FTE-011, FTE-012 | SPEC-027, SPEC-028, SPEC-029, SPEC-030, SPEC-031, SPEC-032, SPEC-033, SPEC-034, SPEC-035 | Completed |
-| 05 - Comparar analises | MVP | a partir de 16/12/2026 | Antes de cada FUP, a aplicação compara a análise nova de cada projeto com a última FUP aprovada e um agente consultor mostra ao analista o que avançou, o que piorou e o que pede atenção. O time chega briefado à reunião, e esta sprint fecha o escopo do MVP. | FTE-013, FTE-014 | — | Planned |
-| 06 - Gerenciar acesso e definir ambientes | v1 | — | — | — | — | Planned |
+| 05 - Comparar analises | MVP | a partir de 16/12/2026 | Antes de cada FUP, a aplicação compara a análise nova de cada projeto com a última FUP aprovada e um agente consultor mostra ao analista o que avançou, o que piorou e o que pede atenção. O time chega briefado à reunião, e esta sprint fecha o escopo do MVP. | FTE-013, FTE-014 | SPEC-036, SPEC-037, SPEC-038, SPEC-039, SPEC-040 | Planned |
+| 06 - Gerenciar acesso e definir ambientes | v1 | — | Liberar a aplicação para quem precisa gerar a FUP: o dono (PMO) cadastra o e-mail, o sistema gera a senha e mostra um texto pronto para enviar, e a pessoa entra pelo link de produção, sem conta na Vercel. Substitui a senha única do MVP (D8) e tira a geração da FUP da dependência de uma pessoa só. | FTE-015 | SPEC-041, SPEC-042 | Planned |
 
 ## Sprint 00 — escopo
 Sprint de infraestrutura: as specs nascem sem feature, com ok explícito do PMO.
@@ -121,3 +121,27 @@ Specs previstas (nascem via `/spec`): padrão visual e estrutura de telas; cadas
 **Dependências:** Sprints 03 e 04 (análise por agentes, revisão e aprovação, report do ciclo); decisões do PMO (seção 9 da FTE-013), a registrar como RN: qual é a FUP anterior, comparar ou não entre trimestres, comparação fora do report, data do julgamento = data de referência do ciclo, modelo do agente comparador; prompt do agente comparador aprovado na página Prompts; Entidades: a Análise ganha a comparação e a referência à FUP anterior; dados de teste prontos (16/12/2026): base = ciclo de 16/12, já aprovado; foto da 2ª quinzena de dezembro aplicada nos 4 projetos de teste (Onboarding: avanços; Cobrança: replanejamentos; App do Cliente: entrega nova e entrega parada; Antifraude: sem atualização).
 
 **Riscos:** agente inventar uma mudança (recebe só diferenças calculadas pela aplicação; o revisor confere); aprovar uma análise de teste antes da hora muda a base da comparação (não aprovar análises dos 4 projetos de teste nem editá-los no Notion até o teste final); ciclo gerado depois da data de referência acusar atraso falso (julgar pela data de referência do ciclo, decisão pendente); custo e tempo maiores por projeto (uma chamada por projeto, dentro do limite de tempo da Vercel, D11).
+
+## Sprint 06 — escopo
+1. **FTE-015-Liberar acesso por e-mail.** Duas specs previstas:
+   - **Login por e-mail:** entidade Usuário (e-mail, perfil dono | coordenador, status pendente | ativo); script que cria o dono a partir de `DONO_EMAIL` e `DONO_SENHA`; tela `/entrar` com e-mail e senha e sair; sessão que cai quando a senha muda; conferência do usuário em toda página, ação e rota de API; fim da `APP_PASSWORD`.
+   - **Página de acessos:** `/acessos` só para o dono; gerar senha e "Copiar acesso" (senha mostrada uma vez); lista de usuários com status; gerar nova senha com confirmação.
+2. **Ambientes (conferência, sem código):** o link de produção https://fup-generator.vercel.app abre sem login da Vercel (conferido em 16/12/2026); o time recebe sempre esse domínio, nunca um link de preview; preview continua com o banco de desenvolvimento (D9).
+
+Hoje terão acesso o PMO, o par e o líder, mas não há limite de usuários: o dono libera quem precisar. Todo usuário liberado vê e usa tudo (projetos, ciclos, análises e report).
+
+**Fora da sprint:** cada analista ver só os próprios projetos (analistas continuam só preenchendo o Notion do seu projeto); envio automático de e-mail, "esqueci minha senha" e autocadastro; registrar quem gerou ou aprovou cada análise; excluir ou desativar usuário; ambiente de homologação.
+
+**Ganhos esperados:** cada pessoa entra com o próprio acesso e a FUP é gerada mesmo quando o PMO não pode; cortar o acesso de uma pessoa sem trocar a senha de todo mundo; nenhuma senha guardada em texto, e liberar acesso leva segundos, sem configurar nada; custo zero, sem biblioteca nova nem serviço de e-mail.
+
+**Critérios de pronto:**
+- [ ] Dono criado por script entra com e-mail e senha em produção.
+- [ ] Dono libera um acesso novo pela página de acessos e a pessoa entra pelo link de produção, sem login da Vercel.
+- [ ] Gerar nova senha derruba a sessão aberta da pessoa e a senha antiga para de valer.
+- [ ] Quem não é dono não vê nem usa a página de acessos (recusado no servidor).
+- [ ] Senha única (`APP_PASSWORD`) removida; toda página, ação e rota de API confere o usuário.
+- [ ] Specs da FTE-015 implementadas, com `testar` passando no GitHub Actions.
+
+**Dependências:** ADR nova D16 – Usuário e acesso por e-mail, substituindo a D8; regras novas RN42 a RN45 aprovadas; Entidades: incluir Usuário e retirar a nota "Sem entidade Usuário nem user_id"; variáveis na Vercel (produção e preview): `SESSAO_SEGREDO`, `DONO_EMAIL`, `DONO_SENHA` (`APP_PASSWORD` sai depois do deploy). Ordem: login por e-mail → página de acessos.
+
+**Riscos:** dono enviar link de preview, que pede login da Vercel (liberar acessos sempre pelo link de produção; o texto "Copiar acesso" usa o endereço por onde o dono entrou); rota de API sem conferência do usuário (checagem automática no `testar`); dono perder a própria senha (script recria o acesso a partir das variáveis de ambiente); sem limite de tentativas de login e sem expiração de senha (risco aceito, registrado na D16); troca da senha única derrubar quem está usando (publicar fora do horário de geração da FUP e avisar o par e o líder).
