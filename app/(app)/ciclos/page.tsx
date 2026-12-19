@@ -3,18 +3,13 @@ import type { Metadata } from "next";
 import { BotaoLink, CabecalhoPagina, Cartao, MensagemErro, Selo } from "@/components/ui";
 import { dataBr } from "@/lib/ciclo/datas";
 import { listarCiclos } from "@/lib/db";
+import { acoesDoCicloNaLista } from "@/lib/ciclo/lista";
+import { AbrirNoCanva } from "./abrir-no-canva";
 
 // Ciclos de FUP lidos do banco (SPEC-016): abertos primeiro, depois finalizados, dos mais recentes aos mais antigos.
+// SPEC-043: ciclo finalizado abre o report no Canva (RN34) e "Ver análises" leva à tela de ciclo fechado (RN11).
 export const metadata: Metadata = { title: "Ciclos de FUP · FUP generator" };
 export const dynamic = "force-dynamic";
-
-function AbrirNoCanva() {
-  return (
-    <span className="botao botao-secundario" aria-disabled="true" title="Disponível quando o report for gerado no Canva">
-      Abrir no Canva
-    </span>
-  );
-}
 
 export default async function Ciclos({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   await verificarUsuario();
@@ -38,23 +33,26 @@ export default async function Ciclos({ searchParams }: { searchParams: Promise<{
         </Cartao>
       ) : (
         <div className="lista-ciclos">
-          {ciclos.map((c) => (
-            <Cartao key={c.id} className="cartao-ciclo">
-              <div>
-                <h2>FUP de {dataBr(c.data_referencia)}</h2>
-                <p className="texto-apoio">
-                  {c.projetos} {c.projetos === 1 ? "projeto" : "projetos"} · {c.aprovadas} de {c.projetos} análises aprovadas
-                </p>
-              </div>
-              <div className="formulario-acoes">
-                <Selo status={c.status === "aberto" ? "ciclo-aberto" : "ciclo-finalizado"} />
-                {c.status === "finalizado" && <AbrirNoCanva />}
-                <BotaoLink href={`/ciclos/${c.id}`} variante={c.status === "aberto" ? "primario" : "secundario"}>
-                  {c.status === "aberto" ? "Abrir ciclo" : "Ver análises"}
-                </BotaoLink>
-              </div>
-            </Cartao>
-          ))}
+          {ciclos.map((c) => {
+            const acoes = acoesDoCicloNaLista(c);
+            return (
+              <Cartao key={c.id} className="cartao-ciclo">
+                <div>
+                  <h2>FUP de {dataBr(c.data_referencia)}</h2>
+                  <p className="texto-apoio">
+                    {c.projetos} {c.projetos === 1 ? "projeto" : "projetos"} · {c.aprovadas} de {c.projetos} análises aprovadas
+                  </p>
+                </div>
+                <div className="formulario-acoes">
+                  <Selo status={c.status === "aberto" ? "ciclo-aberto" : "ciclo-finalizado"} />
+                  {acoes.canva && <AbrirNoCanva canva={acoes.canva} />}
+                  <BotaoLink href={acoes.destino.href} variante={c.status === "aberto" ? "primario" : "secundario"}>
+                    {acoes.destino.rotulo}
+                  </BotaoLink>
+                </div>
+              </Cartao>
+            );
+          })}
         </div>
       )}
     </>

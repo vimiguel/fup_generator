@@ -60,6 +60,8 @@ export default async function Ciclo({
   const { iniciado, canva } = await searchParams;
   const ciclo = await buscarCiclo(id);
   if (!ciclo) redirect("/ciclos?erro=ciclo-nao-encontrado");
+  // SPEC-043: ciclo finalizado não reabre (RN11); links antigos vão para a tela de ciclo fechado.
+  if (ciclo.status === "finalizado") redirect(`/ciclos/${ciclo.id}/fechado`);
 
   const projetos: ProjetoNaTela[] = ciclo.projetos.map((p) => ({
     id: p.id,
