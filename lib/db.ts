@@ -107,6 +107,7 @@ export async function listarCiclos() {
       id: true,
       data_referencia: true,
       status: true,
+      canva_link: true,
       criado_em: true,
       projetos: { select: { projeto_id: true } },
       analises: { where: { status: "aprovada" }, select: { projeto_id: true } },
@@ -119,6 +120,7 @@ export async function listarCiclos() {
       id: c.id,
       data_referencia: dataIso(c.data_referencia),
       status: c.status,
+      canva_link: c.canva_link, // SPEC-043: report do ciclo fechado na lista
       projetos: doCiclo.size,
       aprovadas: new Set(c.analises.map((a) => a.projeto_id).filter((id) => doCiclo.has(id))).size,
     };
