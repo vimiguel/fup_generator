@@ -3,8 +3,8 @@
 Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven Development).
 
 ## Ciclo de vida
-0. **Feature:** nasce no Notion (banco Features, `FTE-NNN-Nome`) e é refinada até "Pronta para Spec".
-1. **Escrever:** `/spec FTE-NNN` quebra a feature em `SPEC-NNN-slug.md` (`rascunho`) e cria as linhas no banco Specs.
+0. **Origem:** feature do Notion (banco Features, `FTE-NNN-Nome`) refinada até "Pronta para Spec", ou item do Backlog Tático (`FUP-BKL-N`) marcado "Priorizado" pelo PMO.
+1. **Escrever:** `/spec FTE-NNN` (ou `/spec FUP-BKL-N`) quebra a feature ou o item em `SPEC-NNN-slug.md` (`rascunho`) e cria as linhas no banco Specs.
 2. **Aprovar:** o PMO responde a seção 9 e roda `/aprovar SPEC-NNN` (`aprovada`).
 3. **Implementar:** `/implementar SPEC-NNN` (`implementada`). Última spec da feature → feature "Implementada".
 4. **Fechar a sprint:** `/fechar-sprint N`. Spec não feita vira `descartada` (motivo na spec).
@@ -15,7 +15,7 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 - Critérios de aceite são testáveis; os marcados com `[auto]` viram checagem automática.
 
 ## Índice
-| Spec | Título | Feature | Sprint | Status |
+| Spec | Título | Origem | Sprint | Status |
 |---|---|---|---|---|
 | SPEC-001 | Repositório, projeto Next.js e CI | N/A (infra) | 00 | implementada |
 | SPEC-002 | Deploy na Vercel (produção + preview por PR) | N/A (infra) | 00 | implementada |

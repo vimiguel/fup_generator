@@ -8,7 +8,9 @@ Quem opera é PMO, não desenvolvedor: explique decisões em linguagem de negóc
 ## Governança (inegociável)
 1. **Spec Driven Development:** nada é implementado sem spec com status `aprovada` em `specs/`.
 2. **Cadeia:** Visão → Roadmap (sprint) → Feature (Notion) → Spec (pasta) → Código.
-3. Spec nova só nasce de feature com status "Pronta para Spec", via `/spec FTE-NNN`.
+   Atalho do dia a dia: item do Backlog Tático → Spec → Código. Sprint é opcional.
+3. Spec nova só nasce de feature com status "Pronta para Spec" (`/spec FTE-NNN`) ou de item do Backlog Tático com status "Priorizado" (`/spec FUP-BKL-N`).
+   Item que cria regra de negócio, entidade ou muda escopo de feature não vira spec direta: vira feature.
    Exceção: spec de infraestrutura (ex.: setup, deploy) pode nascer sem feature, com ok explícito do PMO.
 4. Só o PMO aprova spec, via `/aprovar SPEC-NNN`. Nunca mude status para `aprovada` por conta própria.
 5. Implemente só o que está em "Escopo > Inclui". Ideia fora disso: liste como sugestão, não implemente.
@@ -17,6 +19,10 @@ Quem opera é PMO, não desenvolvedor: explique decisões em linguagem de negóc
 8. Sempre a solução mais simples. Biblioteca ou serviço novo só com decisão (ADR) aprovada.
 9. Toda ação que grava no Notion, faz commit/push ou muda banco: mostre o que vai fazer e aguarde ok.
    Exceção: rodar `/aprovar SPEC-NNN` já é o ok do PMO para gravar a aprovação (status da spec na pasta e no banco Specs do Notion).
+10. **Achou bug, melhoria ou débito técnico fora do escopo da tarefa?** Nunca corrija calado e nunca ignore. Pare e pergunte, em até 3 linhas (o que é · Tipo · impacto):
+   - **Resolver agora:** só se for pequeno, sem regra/entidade nova e sem mudar o escopo da feature. Com meu ok, entra no escopo da spec em andamento e fica registrado na seção 10 dela;
+   - **Registrar no Backlog Tático:** cria o item via `/backlog` e segue a tarefa atual sem tocar nele.
+   Recomende uma das duas. Bug que impede a spec atual de passar nos critérios não é achado: é parte da spec.
 
 ## Fonte da verdade: o Notion decide, a pasta executa
 - Visão, Roadmap, Regras (RN), Entidades, Glossário, Artefatos, Prompts e Decisões (ADR) são discutidos e aprovados no Notion.
@@ -24,14 +30,18 @@ Quem opera é PMO, não desenvolvedor: explique decisões em linguagem de negóc
 - Nunca edite `docs/` ou `prompts/` à mão. Specs vivem só na pasta.
 - IDs do Notion ficam em `.claude/notion.md`. Não pesquise o Notion: use esses IDs.
 - Fora dos comandos, não leia o Notion. Leia apenas os arquivos que a spec cita (economia de tokens).
-- Escrita no Notion (só dentro de `/spec`, `/aprovar`, `/implementar`, `/fechar-sprint`, sempre após ok; no `/aprovar`, o próprio comando é o ok):
-  criar/atualizar linhas do banco Specs e mudar o Status de uma Feature. Nada mais.
+- Escrita no Notion (só dentro de `/backlog`, `/spec`, `/aprovar`, `/implementar`, `/fechar-sprint`, sempre após ok; no `/aprovar`, o próprio comando é o ok):
+  criar/atualizar linhas do banco Specs, mudar o Status de uma Feature, criar item no Backlog Tático e mudar o Status de um item. Nada mais.
 
 ## Ciclo de vida
 - Feature: `FTE-NNN-Nome` (3 dígitos, sequencial, nunca muda nem é reaproveitado). Vive só no Notion.
   Status: Em refinamento → Em revisão → Pronta para Spec → Implementada | descartada da sprint.
 - Spec: `SPEC-NNN-slug` (numeração global). Status: `rascunho` → `aprovada` → `implementada` | `descartada` (motivo na spec).
 - Feature "Implementada" só quando todas as suas specs estão `implementada` ou `descartada`, com ao menos uma `implementada`.
+- Item do Backlog Tático: `FUP-BKL-N` (automático). Tipo: Bug · Melhoria · Deb.Tec. Status: Novo → Priorizado → Em andamento → Resolvido | Descartado.
+  Sprint é opcional: um item pode ser resolvido sem sprint, e uma sprint pode não ter item de backlog.
+  Spec que nasce do backlog leva **Origem:** `FUP-BKL-N` (em vez de `FTE-NNN`). Feature que nasce do backlog fica ligada ao item na coluna "Feature".
+  Só o PMO marca "Priorizado", define a Prioridade final e preenche a Sprint.
 - Sprint lista suas features na propriedade "Features" do Roadmap (`FTE-001, FTE-002`, em ordem de prioridade).
 
 ## Comandos
@@ -39,7 +49,8 @@ Quem opera é PMO, não desenvolvedor: explique decisões em linguagem de negóc
 |---|---|
 | `/iniciar <link do Notion>` | Uma vez, no início do projeto |
 | `/sincronizar [página]` | Antes de `/spec` e `/implementar`, e sempre que algo for aprovado no Notion |
-| `/spec FTE-NNN` | Feature "Pronta para Spec" → specs em `rascunho` |
+| `/backlog [descrição]` | Registrar um achado (com descrição) ou fazer a triagem dos itens abertos (vazio) |
+| `/spec FTE-NNN` ou `/spec FUP-BKL-N` | Feature "Pronta para Spec" ou item "Priorizado" → specs em `rascunho` |
 | `/aprovar SPEC-NNN` | PMO respondeu a seção 9 e aceita a spec |
 | `/implementar SPEC-NNN` | Spec `aprovada` → código |
 | `/fechar-sprint N` | Fim da sprint |
