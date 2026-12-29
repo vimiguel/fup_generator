@@ -1,7 +1,7 @@
 // O que mudou desde a FUP anterior (SPEC-037, D3): calculado pela aplicação, sem LLM, comparando o pacote
 // guardado na FUP anterior (RN37) com o pacote atual. Entregas e épicos são casados pelo nome.
 import type { EntregaDoPacote, Pacote } from "../notion/pacote";
-import { estaEntregue as entregue } from "./comunicadas";
+import { chaveEntrega as chave, estaEntregue as entregue, type HistoricoEntregas } from "./comunicadas";
 
 export const VERSAO_COMPARACAO = 1;
 
@@ -18,6 +18,10 @@ export type Diferencas = {
   };
   /** Entregas não entregues sem nenhum card no período (o período começa na FUP anterior, RN41). */
   entregas_sem_card: string[];
+  /** RN46: fora da análise atual por já terem sido comunicadas como Entregue (SPEC-044). */
+  entregas_ja_comunicadas: string[];
+  /** RN48: já comunicadas como Entregue e agora com outro status (SPEC-045). */
+  entregas_reabertas: { entrega: string; status_atual: string | null }[];
   /** Nenhum card no período e nenhuma diferença nas entregas e épicos. */
   sem_atualizacao_no_notion: boolean;
 };
@@ -31,14 +35,17 @@ export type Comparacao = {
   texto: null | Record<string, unknown>;
 };
 
-const chave = (nome: string) => nome.trim();
 const vigente = (e: EntregaDoPacote) => e.replanejado_para ?? e.prazo;
 
-export function calcularDiferencas(anterior: Pacote, atual: Pacote): Diferencas {
+/** `historico`: o que as FUPs finalizadas do trimestre já comunicaram, não só a anterior (RN46, RN48). */
+export function calcularDiferencas(anterior: Pacote, atual: Pacote, historico: HistoricoEntregas = new Map()): Diferencas {
   const antes = new Map(anterior.entregas.map((e) => [chave(e.nome), e]));
   const agora = new Map(atual.entregas.map((e) => [chave(e.nome), e]));
 
-  const entregas_novas = atual.entregas.filter((e) => !antes.has(chave(e.nome))).map((e) => e.nome);
+  // RN48: a reaberta não é nova, mesmo que não estivesse na última FUP.
+  const reaberta = (e: EntregaDoPacote) => historico.get(chave(e.nome)) === true && !entregue(e.status);
+  const entregas_reabertas = atual.entregas.filter(reaberta).map((e) => ({ entrega: e.nome, status_atual: e.status }));
+  const entregas_novas = atual.entregas.filter((e) => !antes.has(chave(e.nome)) && !reaberta(e)).map((e) => e.nome);
   // RN46: a que ficou fora por já ter sido comunicada como Entregue não "saiu" do projeto.
   const jaComunicadas = atual.ja_comunicadas ?? [];
   const comunicadas = new Set(jaComunicadas.map((e) => chave(e.nome)));
@@ -84,6 +91,7 @@ export function calcularDiferencas(anterior: Pacote, atual: Pacote): Diferencas 
   const temDiferenca =
     entregas_novas.length > 0 ||
     entregas_que_sairam.length > 0 ||
+    entregas_reabertas.length > 0 ||
     mudancas_de_status.length > 0 ||
     mudancas_de_prazo.length > 0 ||
     epicos.novos.length > 0 ||
@@ -97,6 +105,8 @@ export function calcularDiferencas(anterior: Pacote, atual: Pacote): Diferencas 
     mudancas_de_prazo,
     epicos,
     entregas_sem_card,
+    entregas_ja_comunicadas: jaComunicadas.map((e) => e.nome),
+    entregas_reabertas,
     sem_atualizacao_no_notion: !temCard && !temDiferenca,
   };
 }

@@ -107,6 +107,12 @@ describe("SPEC-040: etiqueta na lista do ciclo", () => {
     expect(etiqueta(semAvanco([ponto("parou", "A")]))?.texto).toBe("1 ponto de atenção");
   });
 
+  it("SPEC-045: entrega reaberta tem rótulo próprio e conta na etiqueta", () => {
+    const b = montarComparacao(comparacao([ponto("entrega_reaberta", "Painel")]));
+    expect(b).toMatchObject({ atencao: [{ rotulo: "Entrega reaberta", entrega: "Painel" }] });
+    expect(etiquetaDoCiclo(b)).toEqual({ texto: "1 ponto de atenção", tipo: "atencao" });
+  });
+
   it("'sem atualização' vira a etiqueta", () => {
     expect(etiqueta(comparacao())).toEqual({ texto: "Sem atualização", tipo: "sem-atualizacao" });
   });

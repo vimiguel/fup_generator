@@ -61,4 +61,4 @@ Nenhuma funcionalidade é implementada sem uma spec **aprovada** (Spec Driven De
 | SPEC-042 | Página de acessos | FTE-015 | 06 | implementada |
 | SPEC-043 | Acesso ao report de ciclo fechado | FTE-016 | — | implementada |
 | SPEC-044 | Entregas já comunicadas saem da FUP | FTE-017 | — | implementada |
-| SPEC-045 | Alerta de entrega reaberta | FTE-017 | — | rascunho |
+| SPEC-045 | Alerta de entrega reaberta | FTE-017 | — | implementada |
