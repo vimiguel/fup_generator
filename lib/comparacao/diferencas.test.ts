@@ -1,6 +1,7 @@
 // Critério [auto] da SPEC-037: diferenças calculadas sem LLM (D3).
 import { describe, expect, it } from "vitest";
 import type { CardDoPeriodo, EntregaDoPacote, EpicoDoPacote, Pacote } from "../notion/pacote";
+import { historicoDasEntregas } from "./comunicadas";
 import { calcularDiferencas } from "./diferencas";
 
 const card: CardDoPeriodo = { titulo: "Card", semana: "S3", mes: "Dezembro", editado_em: "2026-12-16T14:00:00Z", evolucao: "x", visao_de_futuro: "y" };
@@ -102,5 +103,27 @@ describe("diferenças desde a FUP anterior (SPEC-037)", () => {
     const soPainel = pacote([entrega("Painel", { status: "Entregue" }), entrega("Motor")]);
     expect(calcularDiferencas(soPainel, agora).sem_atualizacao_no_notion).toBe(false);
     expect(calcularDiferencas(soPainel, { ...agora, ja_comunicadas: [{ nome: "Painel", cards: 0 }] }).sem_atualizacao_no_notion).toBe(true);
+  });
+
+  it("SPEC-045 (RN48): já comunicada e agora com outro status é reaberta, com o status atual", () => {
+    const fup = pacote([entrega("Painel", { status: "Entregue" })]);
+    const d = calcularDiferencas(fup, pacote([entrega("Painel")]), historicoDasEntregas([fup]));
+    expect(d.entregas_reabertas).toEqual([{ entrega: "Painel", status_atual: "Em andamento" }]);
+    expect(d.sem_atualizacao_no_notion).toBe(false);
+  });
+
+  it("SPEC-045: comunicada na FUP 1, ausente da FUP 2 e reaberta na FUP 3 não é entrega nova", () => {
+    const fup1 = pacote([entrega("Painel", { status: "Entregue" }), entrega("Motor")]);
+    const fup2 = pacote([entrega("Motor")]);
+    const d = calcularDiferencas(fup2, pacote([entrega("Motor"), entrega("Painel", { status: null })]), historicoDasEntregas([fup2, fup1]));
+    expect(d.entregas_reabertas).toEqual([{ entrega: "Painel", status_atual: null }]);
+    expect(d.entregas_novas).toEqual([]);
+    expect(d.sem_atualizacao_no_notion).toBe(false);
+  });
+
+  it("SPEC-045: nunca comunicada como Entregue, ou apagada do Notion, não é reaberta", () => {
+    const fup = pacote([entrega("Motor"), entrega("Apagada", { status: "Entregue" })]);
+    const d = calcularDiferencas(fup, pacote([entrega("Motor", { status: "Parado" })]), historicoDasEntregas([fup]));
+    expect(d.entregas_reabertas).toEqual([]);
   });
 });

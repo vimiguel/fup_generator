@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ConteudoAnaliseV2 } from "../analise/conteudo";
 import type { Diferencas } from "../comparacao/diferencas";
 import { ErroFormato } from "./cliente";
-import { entradaDoComparador, validarComparacao } from "./comparador";
+import { entradaDoComparador, garantirReabertas, validarComparacao, type TextoComparacao } from "./comparador";
 
 const nomes = new Set(["Teleconsulta", "Lembrete"]);
 const ok = {
@@ -37,5 +37,36 @@ describe("agente comparador (SPEC-038)", () => {
     expect(e.fup_anterior.data_referencia).toBe("2026-12-16");
     expect(e.atual).not.toHaveProperty("cabecalho");
     expect(e.diferencas).toBe(diferencas);
+  });
+
+  it("SPEC-045: aceita o tipo entrega_reaberta", () => {
+    const r = { ...ok, pontos_de_atencao: [{ tipo: "entrega_reaberta", entrega: "Lembrete", texto: "Reaberta." }] };
+    expect(validarComparacao(r, nomes)).toEqual(r);
+  });
+
+  it("SPEC-045: garante um alerta por entrega reaberta, com o texto padrão só quando o agente não escreveu", () => {
+    const ponto = (tipo: string, entrega: string, texto = "t") => ({ tipo, entrega, texto });
+    const t = {
+      ...ok,
+      pontos_de_atencao: [
+        ponto("parou", "Lembrete"),
+        ponto("entrega_reaberta", "Lembrete", "Do agente."),
+        ponto("entrega_reaberta", "Lembrete", "Repetido."),
+        ponto("entrega_reaberta", "Outra", "Não foi reaberta."),
+        ponto("sem_atualizacao", ""),
+      ],
+    } as TextoComparacao;
+    const r = garantirReabertas(t, [
+      { entrega: "Lembrete", status_atual: "Parado" },
+      { entrega: "Teleconsulta", status_atual: "Em andamento" },
+      { entrega: "Agenda", status_atual: null },
+    ]);
+    expect(r.pontos_de_atencao).toEqual([
+      ponto("sem_atualizacao", ""),
+      ponto("entrega_reaberta", "Lembrete", "Do agente."),
+      ponto("entrega_reaberta", "Teleconsulta", "Já comunicada como Entregue; status atual: Em andamento."),
+      ponto("entrega_reaberta", "Agenda", "Já comunicada como Entregue; status atual: sem status."),
+      ponto("parou", "Lembrete"),
+    ]);
   });
 });

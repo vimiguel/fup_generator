@@ -293,4 +293,27 @@ describe("FUP anterior e o que mudou (SPEC-037)", () => {
     const pacotes = (await buscarPacotesDasFups(p, { id: atual, data_referencia: "2026-12-15" }, Q4)) as unknown as Pacote[];
     expect(pacotes.map((x) => x.entregas[0].nome)).toEqual(["FUP 2", "FUP 1"]);
   });
+
+  it("SPEC-045 (RN48): comunicada na FUP 1, ausente da FUP 2 e reaberta agora → vai ao comparador e o alerta é gravado, mesmo sem o texto do agente", async () => {
+    const vazio = { entregas: [], destaques: [], outras_entregas: [], proximos_passos: [], backlog: [], alertas: [] };
+    const p = await criarProjeto();
+    const fup1 = await criarCiclo("2026-11-15", "finalizado", [p]);
+    await analise(fup1, p, "aprovada", "2026-11-15T15:00:00Z", [{ nome: "Painel", status: "Entregue" }], vazio);
+    const fup2 = await criarCiclo("2026-12-01", "finalizado", [p]);
+    await analise(fup2, p, "aprovada", "2026-12-01T15:00:00Z", [{ nome: "A", status: "Em andamento" }], vazio);
+    const atual = await criarCiclo("2026-12-15", "aberto", [p]);
+    await analise(atual, p, "rascunho", undefined, [{ nome: "A", status: "Entregue" }, { nome: "Painel", status: "Em andamento" }]);
+    comparador.chamadas = [];
+    comparador.modo = "ok";
+    expect((await gerarAnaliseNoCiclo(atual, p, { cliente: modelo, ler: notion, agora: AGORA })).ok).toBe(true);
+    expect(comparador.chamadas[0].diferencas).toMatchObject({
+      entregas_novas: [],
+      entregas_ja_comunicadas: [],
+      entregas_reabertas: [{ entrega: "Painel", status_atual: "Em andamento" }],
+    });
+    const [a] = await db.analise.findMany({ where: { ciclo_fup_id: atual, projeto_id: p } });
+    expect((a.comparacao as unknown as Comparacao).texto).toMatchObject({
+      pontos_de_atencao: [{ tipo: "entrega_reaberta", entrega: "Painel", texto: "Já comunicada como Entregue; status atual: Em andamento." }],
+    });
+  });
 });

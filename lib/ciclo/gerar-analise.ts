@@ -3,11 +3,12 @@
 import { VERSAO_FORMATO_CONTEUDO, type ConteudoAnaliseV2 } from "../analise/conteudo";
 import { limitesDoTrimestre, montarDadosEstruturados } from "../analise/estruturar";
 import { ErroAgente, ErroConfiguracaoAgente, type ClienteModelo, type UsoDoAgente } from "../agentes/cliente";
-import { comparar, entradaDoComparador, nomesCitaveis } from "../agentes/comparador";
+import { comparar, entradaDoComparador, garantirReabertas, nomesCitaveis } from "../agentes/comparador";
 import { escreverAnalise } from "../agentes/escrever-analise";
 import { revisarAnalise } from "../agentes/revisar-analise";
+import { historicoDasEntregas } from "../comparacao/comunicadas";
 import { calcularDiferencas, comparacaoPrimeiraFup, VERSAO_COMPARACAO, type Comparacao } from "../comparacao/diferencas";
-import { buscarFupAnterior, buscarParaGerar, gravarAnaliseGerada } from "../db";
+import { buscarFupAnterior, buscarPacotesDasFups, buscarParaGerar, gravarAnaliseGerada } from "../db";
 import type { Pacote } from "../notion/pacote";
 import type { LeitorNotion } from "../notion/api";
 import {
@@ -81,11 +82,11 @@ export async function gerarAnaliseNoCiclo(cicloId: string, projetoId: string, o:
   if (!trimestre) return { ok: false, erro: ERRO_SEM_PACOTE };
 
   // SPEC-037 (RN37, RN38): FUP anterior e o que mudou desde ela, sem LLM (D3). Sem FUP anterior: primeira FUP.
-  const fupAnterior = await buscarFupAnterior(
-    projetoId,
-    { id: cicloId, data_referencia: dados.ciclo.data_referencia },
-    limitesDoTrimestre(alvo.ano, alvo.trimestre),
-  );
+  const cicloAtual = { id: cicloId, data_referencia: dados.ciclo.data_referencia };
+  const limites = limitesDoTrimestre(alvo.ano, alvo.trimestre);
+  const fupAnterior = await buscarFupAnterior(projetoId, cicloAtual, limites);
+  // SPEC-045 (RN48): reaberta = já comunicada em qualquer FUP finalizada do trimestre, não só na anterior.
+  const historico = historicoDasEntregas((await buscarPacotesDasFups(projetoId, cicloAtual, limites)) as unknown as Pacote[]);
   const comparacao: Comparacao = fupAnterior
     ? {
         versao: VERSAO_COMPARACAO,
@@ -95,7 +96,7 @@ export async function gerarAnaliseNoCiclo(cicloId: string, projetoId: string, o:
           ciclo_fup_id: fupAnterior.ciclo_fup_id,
           data_referencia: fupAnterior.data_referencia,
         },
-        diferencas: fupAnterior.pacote ? calcularDiferencas(fupAnterior.pacote as unknown as Pacote, pacote) : null,
+        diferencas: fupAnterior.pacote ? calcularDiferencas(fupAnterior.pacote as unknown as Pacote, pacote, historico) : null,
         texto: null,
       }
     : comparacaoPrimeiraFup();
@@ -127,7 +128,7 @@ export async function gerarAnaliseNoCiclo(cicloId: string, projetoId: string, o:
           )
         : Promise.resolve(null),
     ]);
-    if (comparada) comparacao.texto = comparada.texto;
+    if (comparada) comparacao.texto = garantirReabertas(comparada.texto, comparacao.diferencas!.entregas_reabertas);
     const t = Date.now();
     etapas[etapas.length - 1].ms = t - marca;
     const uso: UsoDoAgente[] = [...escrita.uso, ...revisao.uso, ...(comparada ? [comparada.uso] : [])];

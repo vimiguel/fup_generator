@@ -8,6 +8,7 @@ export const ATENCAO_VISIVEIS = 4;
 
 const ROTULO_ATENCAO: Record<string, string> = {
   sem_atualizacao: "Sem atualização no Notion",
+  entrega_reaberta: "Entrega reaberta",
   replanejou_de_novo: "Replanejou de novo",
   parou: "Parou",
   atrasou: "Atrasou",

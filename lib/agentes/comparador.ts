@@ -8,6 +8,7 @@ import { chamarAgente, ErroFormato, type ClienteModelo, type UsoDoAgente } from 
 
 export const TIPOS_ATENCAO = [
   "sem_atualizacao",
+  "entrega_reaberta",
   "replanejou_de_novo",
   "parou",
   "atrasou",
@@ -93,6 +94,31 @@ export function validarComparacao(json: unknown, nomesValidos: Set<string>): Tex
   const fora = citadas.filter((n) => !nomesValidos.has(n));
   if (fora.length) throw new ErroFormato(`cita o que não existe nas duas FUPs: ${fora.join(", ")}`);
   return t as TextoComparacao;
+}
+
+/**
+ * SPEC-045 (RN48): um ponto de atenção por entrega reaberta, logo depois de "sem atualização". Vale o texto do
+ * agente; se faltar, entra o texto padrão. Reabertura que a aplicação não identificou é descartada (D3).
+ */
+export function garantirReabertas(t: TextoComparacao, reabertas: Diferencas["entregas_reabertas"]): TextoComparacao {
+  const pontos = t.pontos_de_atencao;
+  const doAgente = pontos.filter((p) => p.tipo === "entrega_reaberta");
+  const alertas = reabertas.map(
+    ({ entrega, status_atual }) =>
+      doAgente.find((p) => p.entrega.trim() === entrega.trim()) ?? {
+        tipo: "entrega_reaberta" as const,
+        entrega,
+        texto: `Já comunicada como Entregue; status atual: ${status_atual ?? "sem status"}.`,
+      },
+  );
+  return {
+    ...t,
+    pontos_de_atencao: [
+      ...pontos.filter((p) => p.tipo === "sem_atualizacao"),
+      ...alertas,
+      ...pontos.filter((p) => p.tipo !== "sem_atualizacao" && p.tipo !== "entrega_reaberta"),
+    ],
+  };
 }
 
 /** Nomes que o comparador pode citar: entregas e épicos da FUP anterior e da atual. */
