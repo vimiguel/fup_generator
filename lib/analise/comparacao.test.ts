@@ -59,6 +59,11 @@ describe("SPEC-039: o que mudou desde a última FUP", () => {
     ).toEqual({ primeiraFup: true });
   });
 
+  it("SPEC-044: lista as já comunicadas; pacote antigo, sem a lista, fica vazio", () => {
+    expect(montarComparacao(comparacao(), { ja_comunicadas: [{ nome: "Painel", cards: 1 }] })).toMatchObject({ jaComunicadas: ["Painel"] });
+    expect(montarComparacao(comparacao(), { versao: 2 })).toMatchObject({ jaComunicadas: [] });
+  });
+
   it("análise sem comparação não tem bloco", () => {
     expect(montarComparacao(null)).toBeNull();
     expect(montarComparacao(undefined)).toBeNull();

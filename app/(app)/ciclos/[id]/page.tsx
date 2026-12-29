@@ -42,7 +42,7 @@ function previaDaAnalise(analises: { status: string; conteudo: unknown; pacote: 
   const meses = ((a.conteudo as { cabecalho?: { meses?: string[] } }).cabecalho?.meses ?? []).slice(0, 3);
   // SPEC-025: revisão do agente da mesma análise.
   // SPEC-039: o que mudou desde a última FUP, da mesma análise (RN39: só no app).
-  return { previa: montarPrevia(a.conteudo, vazios), meses, revisao: montarRevisao(a.revisao), comparacao: montarComparacao(a.comparacao) };
+  return { previa: montarPrevia(a.conteudo, vazios), meses, revisao: montarRevisao(a.revisao), comparacao: montarComparacao(a.comparacao, a.pacote) };
 }
 
 // SPEC-028: resultados possíveis do retorno do login do Canva (?canva=).

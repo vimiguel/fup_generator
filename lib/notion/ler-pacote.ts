@@ -1,5 +1,6 @@
 // Leitura do Notion do trimestre e montagem do pacote do período (SPEC-018). Só a aplicação lê, sem LLM (D3).
 // Lê página (Direcionadores, D5), Stakeholders, Roadmap, Evoluções e Entregas (D4) e marca o que veio vazio (RN01).
+import { chaveEntrega, type HistoricoEntregas } from "../comparacao/comunicadas";
 import type { DadosTrimestre } from "../db";
 import { criarLeitorNotion, type LeitorNotion, type RespostaNotion } from "./api";
 import {
@@ -176,10 +177,14 @@ const limites = (p: Periodo) => ({
   ate: new Date(`${p.fim}T23:59:59.999-03:00`).getTime(),
 });
 
+const avisoSemEvolucao = (tituloDoCard: string) => `Card ${tituloDoCard || "sem título"}: Evolução`;
+
 export async function lerPacote(
   trimestre: IdsDoTrimestre,
   periodo: Periodo,
   ler: LeitorNotion = criarLeitorNotion(),
+  /** RN46, RN47: o que as FUPs finalizadas do trimestre já mostraram; vazio na primeira FUP. */
+  historico: HistoricoEntregas = new Map(),
 ): Promise<Pacote> {
   const vazios: string[] = [];
   const nome = criarNomes(ler);
@@ -231,7 +236,7 @@ export async function lerPacote(
       editado_em: c.last_edited_time ?? "",
       ...textos[i],
     };
-    if (!card.evolucao) vazios.push(`Card ${card.titulo || "sem título"}: Evolução`);
+    if (!card.evolucao) vazios.push(avisoSemEvolucao(card.titulo));
     const entrega = vinculos(c.properties.Entrega)[0];
     if (entrega) cardsPorEntrega.set(entrega, [...(cardsPorEntrega.get(entrega) ?? []), card]);
     else {
@@ -240,7 +245,8 @@ export async function lerPacote(
     }
   });
 
-  // Entregas: toda entrega não entregue entra, mesmo sem card; entregue entra só se teve card no período (RN21).
+  // Entregas: toda entrega não entregue entra, mesmo sem card (RN21). Entregue: fica fora se já foi comunicada
+  // (RN46); entra se a última FUP a mostrou com outro status (RN47); se nunca apareceu, só com card no período.
   const esquemaEntregas = exigir(await ler(`/data_sources/${fonteEntregas}`), "a tabela de Entregas");
   const linhasEntregas = await consultar(ler, fonteEntregas);
   const resolvidas = await Promise.all(
@@ -255,11 +261,19 @@ export async function lerPacote(
     }),
   );
   const entregas: EntregaDoPacote[] = [];
+  const ja_comunicadas: { nome: string; cards: number }[] = [];
   for (const { e, status, epico, prioridade } of resolvidas) {
     const p = e.properties;
     const cards = cardsPorEntrega.get(e.id) ?? [];
     const entregue = status !== null && normalizar(status) === "entregue";
-    if (entregue && cards.length === 0) continue;
+    const comunicada = historico.get(chaveEntrega(titulo(e)));
+    if (entregue && comunicada) {
+      ja_comunicadas.push({ nome: titulo(e), cards: cards.length });
+      // O que ficou fora não gera aviso de campo vazio.
+      for (const c of cards) if (!c.evolucao) vazios.splice(vazios.indexOf(avisoSemEvolucao(c.titulo)), 1);
+      continue;
+    }
+    if (entregue && cards.length === 0 && comunicada === undefined) continue;
     const entrega: EntregaDoPacote = {
       nome: titulo(e),
       epico,
@@ -308,5 +322,5 @@ export async function lerPacote(
     return epico;
   });
 
-  return { versao: VERSAO_PACOTE, periodo, cabecalho, stakeholders, epicos, entregas, cards_sem_entrega, vazios };
+  return { versao: VERSAO_PACOTE, periodo, cabecalho, stakeholders, epicos, entregas, ja_comunicadas, cards_sem_entrega, vazios };
 }

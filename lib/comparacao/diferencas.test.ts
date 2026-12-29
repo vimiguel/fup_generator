@@ -94,4 +94,13 @@ describe("diferenças desde a FUP anterior (SPEC-037)", () => {
     const d = calcularDiferencas(pacote([entrega("A")]), pacote([entrega("A", { status: "Parado" })]));
     expect(d.sem_atualizacao_no_notion).toBe(false);
   });
+
+  it("SPEC-044: já comunicada não conta como 'saiu', e card editado nela não é 'sem atualização'", () => {
+    const antes = pacote([entrega("Painel", { status: "Entregue" }), entrega("Motor"), entrega("Apagada")]);
+    const agora = { ...pacote([entrega("Motor")]), ja_comunicadas: [{ nome: "Painel", cards: 1 }] };
+    expect(calcularDiferencas(antes, agora).entregas_que_sairam).toEqual(["Apagada"]);
+    const soPainel = pacote([entrega("Painel", { status: "Entregue" }), entrega("Motor")]);
+    expect(calcularDiferencas(soPainel, agora).sem_atualizacao_no_notion).toBe(false);
+    expect(calcularDiferencas(soPainel, { ...agora, ja_comunicadas: [{ nome: "Painel", cards: 0 }] }).sem_atualizacao_no_notion).toBe(true);
+  });
 });

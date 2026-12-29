@@ -1,6 +1,7 @@
 // O que mudou desde a FUP anterior (SPEC-037, D3): calculado pela aplicação, sem LLM, comparando o pacote
 // guardado na FUP anterior (RN37) com o pacote atual. Entregas e épicos são casados pelo nome.
 import type { EntregaDoPacote, Pacote } from "../notion/pacote";
+import { estaEntregue as entregue } from "./comunicadas";
 
 export const VERSAO_COMPARACAO = 1;
 
@@ -32,15 +33,18 @@ export type Comparacao = {
 
 const chave = (nome: string) => nome.trim();
 const vigente = (e: EntregaDoPacote) => e.replanejado_para ?? e.prazo;
-const entregue = (status: string | null) =>
-  (status ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim() === "entregue";
 
 export function calcularDiferencas(anterior: Pacote, atual: Pacote): Diferencas {
   const antes = new Map(anterior.entregas.map((e) => [chave(e.nome), e]));
   const agora = new Map(atual.entregas.map((e) => [chave(e.nome), e]));
 
   const entregas_novas = atual.entregas.filter((e) => !antes.has(chave(e.nome))).map((e) => e.nome);
-  const entregas_que_sairam = anterior.entregas.filter((e) => !agora.has(chave(e.nome))).map((e) => e.nome);
+  // RN46: a que ficou fora por já ter sido comunicada como Entregue não "saiu" do projeto.
+  const jaComunicadas = atual.ja_comunicadas ?? [];
+  const comunicadas = new Set(jaComunicadas.map((e) => chave(e.nome)));
+  const entregas_que_sairam = anterior.entregas
+    .filter((e) => !agora.has(chave(e.nome)) && !comunicadas.has(chave(e.nome)))
+    .map((e) => e.nome);
 
   const mudancas_de_status: Diferencas["mudancas_de_status"] = [];
   const mudancas_de_prazo: Diferencas["mudancas_de_prazo"] = [];
@@ -73,7 +77,10 @@ export function calcularDiferencas(anterior: Pacote, atual: Pacote): Diferencas 
 
   const entregas_sem_card = atual.entregas.filter((e) => !entregue(e.status) && e.cards.length === 0).map((e) => e.nome);
 
-  const temCard = atual.entregas.some((e) => e.cards.length > 0) || atual.cards_sem_entrega.length > 0;
+  const temCard =
+    atual.entregas.some((e) => e.cards.length > 0) ||
+    atual.cards_sem_entrega.length > 0 ||
+    jaComunicadas.some((e) => e.cards > 0); // SPEC-044: houve edição no Notion, mesmo que a entrega fique fora
   const temDiferenca =
     entregas_novas.length > 0 ||
     entregas_que_sairam.length > 0 ||
