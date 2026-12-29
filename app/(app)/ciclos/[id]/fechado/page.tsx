@@ -21,11 +21,10 @@ export default async function CicloFechado({ params }: { params: Promise<{ id: s
   const ciclo = await buscarCiclo(id);
   if (!ciclo) redirect("/ciclos?erro=ciclo-nao-encontrado");
   if (ciclo.status !== "finalizado") redirect(`/ciclos/${ciclo.id}`);
-  const projetos = ciclo.projetos.map((p) => ({
-    id: p.id,
-    nome: p.nome,
-    comparacao: montarComparacao(p.analises.find((a) => a.status === "aprovada")?.comparacao),
-  }));
+  const projetos = ciclo.projetos.map((p) => {
+    const aprovada = p.analises.find((a) => a.status === "aprovada");
+    return { id: p.id, nome: p.nome, comparacao: montarComparacao(aprovada?.comparacao, aprovada?.pacote) };
+  });
 
   return (
     <>

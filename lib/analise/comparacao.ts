@@ -1,6 +1,7 @@
 // Bloco "O que mudou desde a última FUP" (SPEC-039). Só leitura, sem LLM: monta a partir do
 // campo `comparacao` gravado na geração (SPEC-037, SPEC-038). Fica só no app (RN39).
 import { dataBr } from "../ciclo/datas";
+import type { Pacote } from "../notion/pacote";
 
 /** SPEC-039: quantos pontos de atenção ficam visíveis antes do "Ver todos". */
 export const ATENCAO_VISIVEIS = 4;
@@ -36,6 +37,8 @@ export type BlocoComparacao =
       atencaoMais: ItemMudou[];
       avancos: ItemMudou[];
       novidades: ItemMudou[];
+      /** SPEC-044, RN46: nomes das entregas fora desta FUP por já terem sido comunicadas como Entregue. */
+      jaComunicadas: string[];
     };
 
 type Item = { tipo?: string; entrega?: string; texto?: string };
@@ -56,8 +59,8 @@ const item = (i: Item, comRotulo = false): ItemMudou => ({
   texto: (i.texto ?? "").trim(),
 });
 
-/** Sem `comparacao` (análise antiga): null, e a tela fica sem o bloco. */
-export function montarComparacao(comparacao: unknown): BlocoComparacao | null {
+/** Sem `comparacao` (análise antiga): null, e a tela fica sem o bloco. `pacote`: o da mesma análise. */
+export function montarComparacao(comparacao: unknown, pacote?: unknown): BlocoComparacao | null {
   const c = comparacao as Bruta | null | undefined;
   if (!c || typeof c !== "object") return null;
   if (c.primeira_fup) return { primeiraFup: true };
@@ -78,6 +81,7 @@ export function montarComparacao(comparacao: unknown): BlocoComparacao | null {
     atencaoMais: atencao.slice(ATENCAO_VISIVEIS),
     avancos: (t?.avancos ?? []).map((a) => item(a)),
     novidades: (t?.novidades ?? []).map((n) => item(n)),
+    jaComunicadas: ((pacote as Partial<Pacote> | null | undefined)?.ja_comunicadas ?? []).map((e) => e.nome),
   };
 }
 

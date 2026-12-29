@@ -298,17 +298,14 @@ export async function gravarPacote(
   });
 }
 
-/** SPEC-037, RN37, RN38: FUP anterior do projeto = Análise aprovada no Ciclo finalizado mais recente
- *  (pela data de referência) em que ele teve Análise aprovada, dentro do mesmo Trimestre do ciclo atual.
- *  Ciclos abertos não contam. `trimestre` = primeiro e último dia do trimestre do ciclo atual (RN19). */
-export async function buscarFupAnterior(
+/** RN37, RN38: Análises aprovadas do projeto em Ciclos finalizados do trimestre, até a data do ciclo atual. */
+function fupsDoTrimestre(
   projetoId: string,
   cicloAtual: { id: string; data_referencia: string },
   trimestre: { inicio: string; fim: string },
 ) {
-  if (!UUID.test(projetoId) || !UUID.test(cicloAtual.id)) return null;
   const limite = cicloAtual.data_referencia < trimestre.fim ? cicloAtual.data_referencia : trimestre.fim;
-  const a = await db.analise.findFirst({
+  return {
     where: {
       projeto_id: projetoId,
       status: "aprovada",
@@ -319,6 +316,31 @@ export async function buscarFupAnterior(
       },
     },
     orderBy: [{ ciclo_fup: { data_referencia: "desc" } }, { aprovada_em: "desc" }],
+  } satisfies Prisma.AnaliseFindManyArgs;
+}
+
+/** SPEC-044, RN46: pacotes das FUPs finalizadas do projeto no trimestre, da mais recente para a mais antiga. */
+export async function buscarPacotesDasFups(
+  projetoId: string,
+  cicloAtual: { id: string; data_referencia: string },
+  trimestre: { inicio: string; fim: string },
+) {
+  if (!UUID.test(projetoId) || !UUID.test(cicloAtual.id)) return [];
+  const lista = await db.analise.findMany({ ...fupsDoTrimestre(projetoId, cicloAtual, trimestre), select: { pacote: true } });
+  return lista.map((a) => a.pacote).filter((p) => p !== null);
+}
+
+/** SPEC-037, RN37, RN38: FUP anterior do projeto = Análise aprovada no Ciclo finalizado mais recente
+ *  (pela data de referência) em que ele teve Análise aprovada, dentro do mesmo Trimestre do ciclo atual.
+ *  Ciclos abertos não contam. `trimestre` = primeiro e último dia do trimestre do ciclo atual (RN19). */
+export async function buscarFupAnterior(
+  projetoId: string,
+  cicloAtual: { id: string; data_referencia: string },
+  trimestre: { inicio: string; fim: string },
+) {
+  if (!UUID.test(projetoId) || !UUID.test(cicloAtual.id)) return null;
+  const a = await db.analise.findFirst({
+    ...fupsDoTrimestre(projetoId, cicloAtual, trimestre),
     select: { id: true, ciclo_fup_id: true, aprovada_em: true, pacote: true, conteudo: true, ciclo_fup: { select: { data_referencia: true } } },
   });
   if (!a || !a.aprovada_em) return null;

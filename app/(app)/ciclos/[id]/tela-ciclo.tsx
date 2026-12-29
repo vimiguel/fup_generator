@@ -283,7 +283,7 @@ export function TelaCiclo({
                   <>
                     {aberta.status === "revisar" && <h3>Análise gerada, pronta para revisar</h3>}
                     {aberta.status === "revisar" && aberta.comparacao && <OQueMudou bloco={aberta.comparacao} />}
-                    {aberta.leitura && aberta.status !== "revisar" ? (
+                    {aberta.status === "revisar" ? null : aberta.leitura ? (
                       <>
                         <h3>Notion lido em {aberta.leitura.lidoEm}</h3>
                         {aberta.leitura.vazios.length === 0 ? (

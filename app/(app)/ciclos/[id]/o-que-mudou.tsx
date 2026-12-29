@@ -101,6 +101,22 @@ export function OQueMudou({ bloco }: { bloco: BlocoComparacao }) {
           </div>
         </>
       )}
+      {bloco.jaComunicadas.length > 0 && (
+        <>
+          {/* SPEC-044, RN46 */}
+          <h4 className="mudou-titulo">
+            Já comunicadas como entregues, fora desta FUP (
+            {bloco.jaComunicadas.length})
+          </h4>
+          <ul className="mudou-itens">
+            {bloco.jaComunicadas.map((nome, n) => (
+              <li key={n} className="mudou-item">
+                {nome}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </DestaqueMudou>
   );
 }

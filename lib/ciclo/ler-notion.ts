@@ -1,7 +1,8 @@
 // Ler o Notion no ciclo e guardar o pacote (SPEC-019). Só a aplicação lê, sem LLM (D3); o pacote é guardado
 // antes de qualquer geração ("etapa de segurança" do Miro). Ler de novo substitui o rascunho (RN29).
 import { limitesDoTrimestre } from "../analise/estruturar";
-import { buscarFupAnterior, buscarProjetoNoCiclo, gravarPacote } from "../db";
+import { historicoDasEntregas } from "../comparacao/comunicadas";
+import { buscarFupAnterior, buscarPacotesDasFups, buscarProjetoNoCiclo, gravarPacote } from "../db";
 import { ErroConexaoNotion, ErroConfiguracaoNotion, type LeitorNotion } from "../notion/api";
 import { ERRO_CONEXAO, ERRO_CONFIGURACAO } from "../notion/conferir-trimestre";
 import { ErroLeituraNotion, lerPacote } from "../notion/ler-pacote";
@@ -43,16 +44,16 @@ export async function lerNotionNoCiclo(
 
   // RN41: com FUP anterior (RN37), o período começa na aprovação dela, mesmo havendo aprovação mais recente
   // em ciclo aberto. Sem FUP anterior, vale a RN03: da última análise aprovada; sem ela, a semana corrente.
-  const fupAnterior = await buscarFupAnterior(
-    projetoId,
-    { id: cicloId, data_referencia: dados.ciclo.data_referencia },
-    limitesDoTrimestre(alvo.ano, alvo.trimestre),
-  );
+  const cicloAtual = { id: cicloId, data_referencia: dados.ciclo.data_referencia };
+  const limites = limitesDoTrimestre(alvo.ano, alvo.trimestre);
+  const fupAnterior = await buscarFupAnterior(projetoId, cicloAtual, limites);
+  // RN46, RN47: todas as FUPs finalizadas do trimestre, não só a última.
+  const historico = historicoDasEntregas((await buscarPacotesDasFups(projetoId, cicloAtual, limites)) as unknown as Pacote[]);
   const periodo = periodoDaAnalise(fupAnterior ? fupAnterior.aprovada_em : dados.ultimaAprovadaEm, agora);
 
   let pacote: Pacote;
   try {
-    pacote = await lerPacote(trimestre, periodo, ler);
+    pacote = await lerPacote(trimestre, periodo, ler, historico);
   } catch (e) {
     if (e instanceof ErroConfiguracaoNotion) return { ok: false, erro: ERRO_CONFIGURACAO };
     if (e instanceof ErroLeituraNotion) return { ok: false, erro: `${e.message} Confira a conexão da página no Notion.` };

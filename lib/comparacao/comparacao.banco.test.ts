@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ClienteModelo } from "../agentes/cliente";
 import { gerarAnaliseNoCiclo } from "../ciclo/gerar-analise";
 import { lerNotionNoCiclo } from "../ciclo/ler-notion";
-import { buscarFupAnterior, db } from "../db";
+import { buscarFupAnterior, buscarPacotesDasFups, db } from "../db";
 import type { LeitorNotion } from "../notion/api";
 import type { Pacote } from "../notion/pacote";
 import type { Comparacao } from "./diferencas";
@@ -276,5 +276,21 @@ describe("FUP anterior e o que mudou (SPEC-037)", () => {
     const [a] = await db.analise.findMany({ where: { ciclo_fup_id: atual, projeto_id: p } });
     expect(a.conteudo).toBeNull();
     expect(a.comparacao).toBeNull();
+  });
+
+  it("SPEC-044 (RN46): histórico traz todas as FUPs finalizadas do trimestre, da mais recente para a mais antiga, sem ciclo aberto nem outro trimestre", async () => {
+    const p = await criarProjeto();
+    for (const [data, status, nome] of [
+      ["2026-09-20", "finalizado", "Q3"],
+      ["2026-11-15", "finalizado", "FUP 1"],
+      ["2026-12-01", "finalizado", "FUP 2"],
+      ["2026-12-08", "aberto", "Aberta"],
+    ] as const) {
+      const c = await criarCiclo(data, status, [p]);
+      await analise(c, p, "aprovada", `${data}T12:00:00Z`, [{ nome, status: "Entregue" }]);
+    }
+    const atual = await criarCiclo("2026-12-15", "aberto", [p]);
+    const pacotes = (await buscarPacotesDasFups(p, { id: atual, data_referencia: "2026-12-15" }, Q4)) as unknown as Pacote[];
+    expect(pacotes.map((x) => x.entregas[0].nome)).toEqual(["FUP 2", "FUP 1"]);
   });
 });
